@@ -86,6 +86,15 @@ No channel is assumed when the request names none. Ask the gate questions instea
 - Custom thumbnail: `film.py thumb` writes a local thumbnail (1080x1920 for Shorts) beside `film.py`. Setting it on YouTube can fail with HTTP 403 until the channel is phone-verified for custom thumbnails in YouTube Studio; if rejected, keep the local file, tell the user, and set it after verification rather than retrying blindly. When the user wants to generate their own, give one copy-paste 9:16 image prompt in chat (golden zodiac wheel, Mesha ram emblem, Shani planet, big date-hook text in the lower third, no deity figures, no faces).
 - Title, description and thumbnail: titles are Hinglish date/event hooks within 100 characters (reference: `Mesha Rashifal 2027 | 3 June Ko Bada Turn, Shani Entry!`). Descriptions follow the reference structure — hook line, bullet breakdown by graha, key chapters from `chapters.txt`, entertainment disclaimer that the video is traditional-jyotish guidance for information/entertainment and not guaranteed prediction or financial/medical advice, hashtags. The finale slide also carries the same disclaimer as one short Roman line.
 
+### Stickman reference film recipe (mandatory starting point)
+
+- Reference films: `examples/stickman_demo.py` (Umbrella Friend), `examples/stickman_balloon_demo.py` (Red Balloon), `examples/stickman_wallet_demo.py` (Lost Wallet) — 60 s wordless 9:16 Shorts, 12 scenes × 5 s each. Every future stickman film starts from one of these and improves it; never regress to the old 25 s landscape demo or to muted `finish="stick"` unless the user explicitly asks for classic/archival.
+- Format: `Film(preset="shorts", finish="vibrant_stick", fade_in=.6, fade_out=.8)`, constructed **before** any `Cam`; sizes read from `techcm.core` (`C.H`) afterwards. Native portrait layout, never a crop or letterbox of a landscape film. Characters `s=1.1-1.15`; street feet line `GY=int(H*.79)`, room floor `FY=int(H*.82)`; wide zoom 1.0, push 1.1-1.5, close-up 1.7-2.0; feet above ~0.85H on screen.
+- One world per set, one timeline function per character (`S.T` film time), every scene only a camera (`bounds` default canvas). Set defaults derive ground/floor from `H`; pass `max_h=` to `st.reflect` in portrait.
+- Acting: planted-foot `st.walk` only; footsteps from `walk["plants"]` via `st.step_cues(...)`. Face-clear hand keys only (`wave`, `up`, `wave_low`, `hold_up`, `reach`, `offer`); `mood_at(a, b, u)` for emotional turns. Props driven from the hand: `hold=` with `phone`, `cup`, `umbrella`, `wallet`; `balloon` anchored at a hand point.
+- Palettes: `golden` (street sunset), `festival` (park), `dawn`/`golden` finale; night room with lamp rim. Sound: valid beds only (`rain`, `street`, `room`, `wind`, `warm`, `hopeful`, `night` — no `park` bed; park = `wind` + grass steps).
+- Prebuilt scaffold: `python3 scripts/new_film.py stickman <folder> [demo|balloon|wallet]`. QA: storyboard **plus** settled stills (storyboard samples 45%, mid-animation) — faces, raised hands, ground contact, portrait feet zone.
+
 ## Mandatory QA Workflow
 
 Before declaring any video complete:

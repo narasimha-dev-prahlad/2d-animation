@@ -1,6 +1,6 @@
 # TechCM Creative - 2D Animation (skill)
 
-One skill that makes four kinds of animated video from code: 2D water animation, documentary evidence-board videos, stickman stories, and Ottoman-Empire-style map history videos.
+One skill that makes five kinds of animated video from code: 2D water animation, documentary evidence-board videos, stickman stories, Ottoman-Empire-style map history videos, and Vedic astrology/Rashifal videos.
 
 ## Download
 
@@ -18,14 +18,14 @@ Click the link above and the zip saves straight to your computer.
 
 ## How a video gets made
 
-Pick a style, pick one of the suggested topics, pick 1, 3 or 6 minutes, copy the voiceover text into ElevenLabs or any voice tool, upload the MP3, and the skill renders the finished 1080p video with sound effects.
+Pick a style, pick one of the suggested topics, pick 1, 3 or 6 minutes, copy the voiceover text into ElevenLabs or any voice tool, upload the MP3, and the skill renders the finished video with sound effects. New films default to vertical Shorts (1080x1920); stickman also ships three ready 60-second wordless stories (Umbrella Friend, Red Balloon, Lost Wallet).
 
 ## What is inside
 
 - `SKILL.md` - the instructions the assistant follows.
 - `references/` - script, topics, motion and per-style guides.
 - `scripts/techcm/` - the rendering engine (Python, numpy, pycairo, ffmpeg; works offline).
-- `examples/` - one short worked film per style. Run `python3 examples/water_demo.py all` to render a sample.
+- `examples/` - one worked film per style, plus two extra stickman prebuilt stories. Run `python3 examples/stickman_demo.py storyboard` to preview the stickman starter.
 - `assets/` - fonts, sound effects and map data, stored as text so the skill can be uploaded.
 
 Licence: MIT. Third-party material is listed in `references/credits.md`.

@@ -23,7 +23,7 @@ Follow stages in order. Ask one thing at a time and wait for the answer. Skip an
 
 ### Stage 1 - Pick style and color look
 
-Show the four styles as a short numbered list and ask which **color look** they want:
+Show the five styles as a short numbered list and ask which **color look** they want:
 - **Vibrant YouTube** *(default recommended)* — richer colors, stronger contrast, glowing highlights, lighter vignette (built for high CTR & mobile viewing).
 - **Classic Archival** — muted earthy/sepia tones for restrained documentary mood.
 
@@ -37,8 +37,8 @@ Confirm all three before writing the script:
 
 | Format | Preset | Resolution | Best for |
 |---|---|---|---|
-| **YouTube Long-Form** *(default)* | `yt1080` (or `yt1440`) | 1920x1080 (16:9) | 1m, 3m, 6m stories & explainers |
-| **YouTube Shorts / Reels** | `shorts` | 1080x1920 (9:16) | 30-60 s vertical hooks |
+| **YouTube Shorts / Reels** *(default)* | `shorts` | 1080x1920 (9:16) | 30-60 s vertical hooks |
+| **YouTube Long-Form** | `yt1080` (or `yt1440`) | 1920x1080 (16:9) | only on explicit request: 1m, 3m, 6m stories & explainers |
 
 | Length | Approximate words | Scenes | Rough render time |
 |---|---|---|---|
@@ -63,10 +63,10 @@ Read `references/script-playbook.md` and the chosen style guide. Verify every da
 Read `references/engine.md` and `references/voiceover-and-sound.md`:
 
 1. **Check the machine:** `python3 SKILL/scripts/doctor.py` (use `.venv/bin/python` when present). Report missing dependencies clearly, plus Bengali font / `gi` shaping status.
-2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire|astrology> work`.
+2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire|astrology> work`. Stickman prebuilt stories: `new_film.py stickman work demo|balloon|wallet` (Umbrella Friend, Red Balloon, Lost Wallet; 60 s wordless 9:16).
 3. **Align the voiceover:** save exact spoken text as `work/script.txt`, then run `python3 SKILL/scripts/align.py voice.mp3 work/script.txt --out work/timing.json`. Bengali (`\u0980-\u09ff`) and Devanagari (`\u0900-\u097f`) akshara weighting are built in. Show the user a concise timing table.
 4. **Build `work/film.py`:**
-   - Use `Film(preset="yt1080"|"shorts"|"yt1440", finish="vibrant_<style>")` (never monkey-patch `_C.W, _C.H`).
+   - Use `Film(preset="shorts"|"yt1080"|"yt1440", finish="vibrant_<style>")` (never monkey-patch `_C.W, _C.H`).
    - For Empire films, call `em.set_palette("vibrant")` (or `"classic"`).
    - For Board films, prefer `cork_warm` / `dossier_navy` / `paper_bright` / `slate_teal` and `grade="warm"` or `"color"` when color helps storytelling.
    - Pin every scene and mark to `timing.json` (`T[i].start`, `T.at("phrase")`). Add `film.voice("voice.mp3")`, beds, and cues.

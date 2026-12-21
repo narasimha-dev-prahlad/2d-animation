@@ -37,11 +37,11 @@ from pathlib import Path
 SKILL = Path(r"...")                               # set by new_film.py
 sys.path.insert(0, str(SKILL / "scripts"))
 from techcm import *                               # core: motion, drawing, text, Cam, Film, Timing
-from techcm import water as wt                     # or board, vintage, stick, empire, geo
+from techcm import water as wt                     # or board, vintage, stick, empire, astro, geo
 
 T = Timing.load("timing.json")                     # T[i].start / .end / .dur / .text ; T.at("spoken phrase")
 film = Film(preset="yt1080", finish="vibrant_water") # preset: yt1080 | yt1440 | shorts | square
-                                                   # finish: vibrant_<style> | golden_hour | water | board | stick | empire | clean
+                                                   # finish: vibrant_<style> | golden_hour | water | board | stick | empire | astro | clean
 
 cam = Cam([(0, 960, 540, 1.0, 0), (6, 1000, 560, 1.12, 0, "io")], hand=6)
 

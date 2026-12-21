@@ -166,10 +166,38 @@ def check_astro_style():
     print("OK  astro style (12 Rashis, Kundli, wheel, orbits, shorts, cosmic audio)")
 
 
+def check_stickman():
+    # Portrait defaults must track H, face-clear hands, mood blend, step cues, new props.
+    set_canvas(*CANVAS_PRESETS["shorts"])
+    import techcm.stick as S_
+    assert S_.HANDS["wave"][0] >= 60 and S_.HANDS["up"][0] >= 40, "raised hands must clear the face"
+    for k in ("reach", "offer", "hold_up", "wave_low"): assert k in S_.HANDS, f"missing hand {k}"
+    mid = S_.mood_at("sad", "happy", .5)
+    assert abs(mid[0] - (S_.MOODS["sad"][0] + S_.MOODS["happy"][0]) / 2) < 1e-9, "mood_at blend wrong"
+    w = S_.walk(0, 0, 4, 100, 500, 4)
+    cues = S_.step_cues(w, "grass")
+    assert len(cues) == 4 and cues[0][1]["surface"] == "grass" and cues[0][0] == w["plants"][0] - .03
+    s, ctx = layer(1080, 1920, alpha=False)
+    S_.street(ctx, 1.0, "golden"); S_.park(ctx, 1.0, "festival"); S_.room(ctx, 1.0, night=True)
+    gy = int(1920 * .79)
+    for mood in S_.MOODS:
+        for hand in ("wave", "up", "call", "chin", "head", "cover", "reach", "offer"):
+            S_.person(ctx, 300, gy, 1.12, 1.0, "hero", 1, mood, dict(r=hand), rim="#FFD49A")
+    S_.person(ctx, 300, gy, 1.12, 1.0, "hero", 1, S_.mood_at("sad", "happy", .5), dict(r="hold_up"), hold=lambda c, x, y: S_.umbrella(c, x, y, 1.0))
+    S_.person(ctx, 700, gy, .8, 1.0, "kid", -1, "happy", dict(r="offer"), hold=lambda c, x, y: S_.wallet(c, x, y, open_=True))
+    S_.balloon(ctx, 540, gy - 200, 1.0)
+    S_.reflect(ctx, lambda c: S_.person(c, 540, gy, 1.12, 1.0, "hero"), gy + 6, .15, max_h=220)
+    set_canvas(*CANVAS_PRESETS["yt1080"])
+    s, ctx = layer(1920, 1080, alpha=False)
+    S_.street(ctx, 1.0, "golden"); S_.room(ctx, 1.0, night=True)
+    print("OK  stickman (portrait defaults, face-clear hands, mood blend, step cues, props)")
+
+
 if __name__ == "__main__":
     check_timing_bengali_and_srt()
     check_canvas_and_color_grade()
     check_board_load_image()
     check_film_youtube_helpers()
     check_astro_style()
+    check_stickman()
     print("ALL SELF-CHECKS PASSED")

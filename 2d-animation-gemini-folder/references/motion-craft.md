@@ -51,7 +51,7 @@ These are the habits a motion designer uses to lift flat shapes into something t
 - **Three planes** in every scene: far (low contrast, lighter or bluer), mid, near. Far things move less and are simpler.
 - **Soft focus for depth:** `soft(ctx, draw, blur=2)` for things deep in water or far behind.
 - **Light has a source.** Sun, lamp, window, screen: put a `glow()` on it and a rim or shaft from it. Stickman `rim=` and water sunbeams exist for this.
-- **Bloom, vignette and grain** come from the style's finish preset (`Film(finish="water" | "board" | "stick" | "empire")`). Do not change them per video: they are what makes two videos look like one channel.
+- **Bloom, vignette and grain** come from the style's finish preset (`Film(finish="vibrant_water" | "vibrant_board" | "vibrant_stick" | "vibrant_empire" | "vibrant_astro" | "golden_hour")` by default; classic `water|board|stick|empire|astro` only for archival requests). Do not change them per video: they are what makes two videos look like one channel.
 - **Flash** on impacts (`flash(ctx, pulse(t, t0, .03, .25))`), 1-3 frames of white or warm.
 
 ## 6. Colour and type

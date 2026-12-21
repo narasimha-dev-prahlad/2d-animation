@@ -26,8 +26,9 @@ MOODS = dict(   # mouth curve (-1 sad .. 1 smile), mouth open 0..1, brow (-1 ang
     neutral=(.15, 0, 0, 1), happy=(1, 0, .15, 1), laugh=(1, .5, .2, .8), sad=(-.8, 0, .9, .9), shock=(0, 1, .7, 1.35), angry=(-.5, .1, -1, .9),
     worried=(-.3, .1, .8, 1.1), smirk=(.6, 0, -.3, .9), tired=(-.2, 0, .4, .6), think=(.05, 0, .35, 1), cry=(-1, .35, 1, .8),
 )
-HANDS = dict(down=(0, 118), hip=(22, 62), up=(26, -120), wave=(58, -112), point=(118, -6), chin=(26, -44), head=(8, -96),
-             phone=(64, 22), call=(34, -58), chest=(30, 10), front=(84, 28), back=(-40, 88), pocket=(16, 72), cover=(22, -70), table=(92, 6))
+HANDS = dict(down=(0, 126), hip=(22, 62), up=(52, -110), wave=(72, -88), point=(118, -6), chin=(44, -36), head=(-24, -96),
+             phone=(64, 22), call=(40, -58), chest=(30, 10), front=(84, 28), back=(-40, 88), pocket=(16, 72), cover=(56, -28), table=(92, 6),
+             reach=(96, -10), offer=(88, 14), hold_up=(64, -30), wave_low=(76, -60))
 
 
 def _ik(root, tgt, l1, l2, bend):
@@ -66,6 +67,7 @@ def person(ctx, x, y, s=1.0, t=0.0, char="hero", face=1, mood="neutral", hands=N
     rim = colour of a back-light edge (sun, window, lamp); rim_side 1 = light from the right.
     hold = fn(ctx, hx, hy) drawn in the near hand (cup, phone, bag). Returns key points for props and camera."""
     C = CHARS[char] if isinstance(char, str) else char; M = MOODS[mood] if isinstance(mood, str) else mood
+    look = (clamp(look[0], -1, 1), clamp(look[1], -1, 1))
     br = 2.2 * math.sin(t * 1.9 + x * .01); bob = 0; ph = 0
     if walk: bob = -6 * abs(math.sin(walk["phase"] * math.pi)) * walk["k"]; ph = walk["phase"]
     hipy = -148 + crouch * 46 + (64 if sit else 0); shy = hipy - 108 + br * .5; lw = 17
@@ -77,7 +79,7 @@ def person(ctx, x, y, s=1.0, t=0.0, char="hero", face=1, mood="neutral", hands=N
         ctx.move_to(*root); ctx.line_to(*j); ctx.line_to(*e); stroke(ctx, OUT, w + 6, a)
         ctx.move_to(*root); ctx.line_to(*j); ctx.line_to(*e); stroke(ctx, col, w, a); return e
     # feet targets
-    if walk: f = [((fx - x) / s * face, -fl) for fx, fl in walk["feet"]]
+    if walk: f = [((fx - x) / s * face, -fl / s) for fx, fl in walk["feet"]]
     elif sit: f = [(58, 0), (78, 0)]
     else: f = [(-16 - crouch * 8, 0), (16 + crouch * 8, 0)]
     hip = (lean * .25, hipy + bob); sh = (lean, shy + bob)
@@ -85,7 +87,7 @@ def person(ctx, x, y, s=1.0, t=0.0, char="hero", face=1, mood="neutral", hands=N
         v = (hands or {}).get(k, default); v = HANDS[v] if isinstance(v, str) else v
         return sh[0] + v[0], sh[1] + v[1]
     sw = math.sin(ph * math.pi) * 34 * (walk["k"] if walk else 0)
-    dl, dr = (-sw - 4, 119 - abs(sw) * .25), (sw + 4, 119 - abs(sw) * .25)      # near full reach: a hanging arm is almost straight
+    dl, dr = (-sw - 4, 126 - abs(sw) * .25), (sw + 4, 126 - abs(sw) * .25)      # near full reach: a hanging arm is almost straight
     legc = C["legs"]; dark = shade(legc, -.25)
     hl = limb((sh[0] - 4, sh[1] + 6), hand("l", dl), 62, 60, 1, shade(C["top"], -.22))           # far arm
     for i in (0, 1):
@@ -140,7 +142,8 @@ SKY = dict(dusk=("#3B2F63", "#B3546B", "#F0A35E"), day=("#7EC4E0", "#BFE3EE", "#
            neon_night=("#08091A", "#1C133D", "#3B1E5C"))
 
 
-def sky(ctx, t, time="dusk", horizon=760, cam_x=0.0):
+def sky(ctx, t, time="dusk", horizon=None, cam_x=0.0):
+    if horizon is None: horizon = int(H * .704)
     a, b, c = SKY[time]; ctx.set_source(lin(0, 0, 0, horizon, [(0, a), (.6, b), (1, c)])); ctx.rectangle(0, 0, W, H); ctx.fill()
     sx = W * .68 - cam_x * .03
     if time in ("dusk", "dawn", "golden", "festival"): glow(ctx, sx, horizon - 40, 620, "#FFD49A", .58); ell(ctx, sx, horizon - 30, 70, 70); fill(ctx, "#FFE2B0", .95)
@@ -155,9 +158,10 @@ def sky(ctx, t, time="dusk", horizon=760, cam_x=0.0):
         rrect(ctx, cx, cy, w, 16, 8); fill(ctx, "#ffffff", .14); rrect(ctx, cx + w * .2, cy + 20, w * .6, 12, 6); fill(ctx, "#ffffff", .09)
 
 
-def street(ctx, t, time="dusk", cam_x=0.0, ground=820, wet=True, lamps=True):
+def street(ctx, t, time="dusk", cam_x=0.0, ground=None, wet=True, lamps=True):
     """City street at dusk/night/festival: sky, two skyline layers with glowing windows, lamps, pavement and a wet road."""
-    sky(ctx, t, time, ground - 30, cam_x); r = rng(9); dark = time in ("dusk", "night", "storm", "festival", "neon_night")
+    if ground is None: ground = int(H * .76)
+    sky(ctx, t, time, ground - 30, cam_x); r = rng(9); dark = time in ("dusk", "night", "storm", "festival", "neon_night", "golden")
     neon = time == "neon_night"
     for layer_, (par, col, hmin, hmax, al) in enumerate(((.25, mix(SKY[time][1], "#1B1730", .55), 180, 380, 1), (.55, mix(SKY[time][1], "#14111F", .82), 240, 520, 1))):
         bx = -200
@@ -194,18 +198,20 @@ def street(ctx, t, time="dusk", cam_x=0.0, ground=820, wet=True, lamps=True):
                 ctx.arc(0, 0, 170, 0, TAU); ctx.fill(); ctx.restore()
             rrect(ctx, lx + 44, ground - 354, 40, 14, 6); fill(ctx, "#FFE9BF" if dark else "#DDD")
     if wet and dark:
-        for i in range(-1, n_lamps):                         # long soft light smears on the wet road, never discs
+        for i in range(-1, n_lamps):                         # long soft light smears on the wet road, never discs or pills
             lx = i * 620 + 242 - cam_x % 620; lc = "#4EE8FF" if (neon and i % 2 == 0) else "#FFD9A0"
-            ctx.set_source(lin(0, ground + 60, 0, H, [(0, lc, .30), (1, lc, 0)])); rrect(ctx, lx - 26, ground + 64, 52, max(1, road_h - 4), 20); ctx.fill()
+            ctx.save(); ctx.set_operator(cairo.OPERATOR_SCREEN); ctx.translate(lx, ground + 66); ctx.scale(1.0, 0.22)
+            ctx.set_source(rad(0, 0, 0, max(30, min(260, road_h * 1.4)), [(0, lc, .30), (.5, lc, .12), (1, lc, 0)])); ctx.arc(0, 0, max(30, min(260, road_h * 1.4)), 0, TAU); ctx.fill(); ctx.restore()
         ctx.set_source(lin(0, ground + 60, 0, H, [(0, SKY[time][2], .22), (1, SKY[time][2], 0)])); ctx.rectangle(0, ground + 60, W, road_h); ctx.fill()
 
 
-def room(ctx, t, night=False, wall="#3F3A5C", floor_y=840, window=True, door_x=None, door_u=0.0):
+def room(ctx, t, night=False, wall="#3F3A5C", floor_y=None, window=True, door_x=None, door_u=0.0, window_y=190):
     """Interior: wall, skirting, floor, a window throwing a light shaft, optional door (door_u 0 closed .. 1 open)."""
+    if floor_y is None: floor_y = int(H * .777)
     ctx.rectangle(0, 0, W, floor_y); fill(ctx, wall if night else shade(wall, .35)); ctx.rectangle(0, floor_y, W, H - floor_y); fill(ctx, "#2A2540" if night else "#8C6E54")
     ctx.rectangle(0, floor_y - 22, W, 22); fill(ctx, shade(wall, -.25))
     if window:
-        ww, wh = min(420, int(W * .38)), 360; wx, wy = min(1180, max(40, W - ww - 60)), 190
+        ww, wh = min(420, int(W * .38)), 360; wx, wy = min(1180, max(40, W - ww - 60)), window_y
         lightc = "#C9D2FF" if night else "#FFE2B0"
         sky_k = "night" if night else "day"
         glow(ctx, wx + ww / 2, wy + wh / 2, ww * .85, lightc, .20)
@@ -215,16 +221,17 @@ def room(ctx, t, night=False, wall="#3F3A5C", floor_y=840, window=True, door_x=N
     if door_x is not None: door(ctx, door_x, floor_y, door_u)
 
 
-def office(ctx, t, night=True, floor_y=840):
+def office(ctx, t, night=True, floor_y=None):
     room(ctx, t, night, "#2E3550", floor_y)
     for i in range(3):
         sx = 160 + i * 300; ctx.rectangle(sx, 300, 220, 14); fill(ctx, "#1D1A2B")
         for k in range(6): ctx.rectangle(sx + 12 + k * 33, 300 - 50 - (k * 17 % 30), 24, 50 + (k * 17 % 30)); fill(ctx, ("#E8735A", "#3FA7A0", "#E0A938", "#8D6A9F")[k % 4], .8)
 
 
-def park(ctx, t, time="day", cam_x=0.0, ground=820):
+def park(ctx, t, time="day", cam_x=0.0, ground=None):
+    if ground is None: ground = int(H * .76)
     sky(ctx, t, time, ground, cam_x)
-    dark = time in ("dusk", "night", "storm", "festival", "neon_night")
+    dark = time in ("dusk", "night", "storm", "festival", "neon_night", "golden")
     for l, (par, col) in enumerate(((.2, "#7FA37A"), (.5, "#5C8A5E"))):
         pts = [(-60, H)] + [(x, ground - 60 + l * 30 - 50 * (noise1((x + cam_x * par) * .003, 30 + l) * .5 + .5)) for x in range(-60, W + 120, 60)] + [(W + 60, H)]
         poly(ctx, pts); fill(ctx, col if not dark else shade(col, -.42))
@@ -234,8 +241,9 @@ def park(ctx, t, time="day", cam_x=0.0, ground=820):
     for wi in range(first, last): tree(ctx, wi * step + 200 - cam_x * .8, ground + 10, 1.0, t + wi * 1.1, c=tc, rim=SKY[time][2] if dark else None)
 
 
-def void(ctx, t, c0="#2A2350", c1="#E79A8A", horizon=860):
+def void(ctx, t, c0="#2A2350", c1="#E79A8A", horizon=None):
     """Symbolic space: open sky, low horizon, a dark drop below. For metaphor beats (a choice, a journey, a loss)."""
+    if horizon is None: horizon = int(H * .796)
     ctx.set_source(lin(0, 0, 0, horizon, [(0, c0), (1, c1)])); ctx.rectangle(0, 0, W, H); ctx.fill()
     ctx.set_source(lin(0, horizon, 0, H, [(0, shade(c0, -.3)), (1, "#0B0914")])); ctx.rectangle(0, horizon, W, H - horizon); ctx.fill()
     ctx.set_source(lin(0, horizon - 120, 0, horizon, [(0, "#FFE2B0", 0), (1, "#FFE2B0", .35)])); ctx.rectangle(0, horizon - 120, W, 120); ctx.fill()
@@ -246,11 +254,12 @@ def shaft(ctx, quad, c="#FFE2B0", a=.16):
     ctx.set_source(lin(quad[0][0], quad[0][1], quad[3][0], quad[3][1], [(0, c, a), (1, c, 0)])); poly(ctx, quad); ctx.fill()
 
 
-def reflect(ctx, draw, ground_y, a=.22):
+def reflect(ctx, draw, ground_y, a=.22, max_h=None):
     """Mirror whatever draw(ctx) paints below ground_y as a soft wet-floor reflection. Call before drawing the real thing."""
     def d(c):
         c.translate(0, 2 * ground_y); c.scale(1, -1); draw(c)
-    ctx.save(); ctx.rectangle(0, ground_y, W, H - ground_y); ctx.clip(); soft(ctx, d, blur=2, a=a); ctx.restore()
+    rh = H - ground_y if max_h is None else max(1, min(H - ground_y, int(max_h)))
+    ctx.save(); ctx.rectangle(0, ground_y, W, rh); ctx.clip(); soft(ctx, d, blur=2, a=a); ctx.restore()
 
 
 def rain(ctx, t, amount=1.0, slant=.18, c="#C9D2FF"):
@@ -364,4 +373,49 @@ def bubble(ctx, x, y, w, h, u=1.0, draw=None, tail=(-30, 70), c="#F4F1E8"):
     for i, (dx, rr) in enumerate(((tail[0], 9), (tail[0] * .55, 14))): ell(ctx, dx, h / 2 + tail[1] - i * 26, rr, rr); fs(ctx, c, OUT, 4)
     rrect(ctx, -w / 2, -h / 2, w, h, min(w, h) * .32); fs(ctx, c, OUT, 5)
     if draw: ctx.save(); ctx.translate(-w / 2, -h / 2); ctx.rectangle(0, 0, w, h); ctx.clip(); draw(ctx); ctx.restore()
+    ctx.restore()
+
+
+# ====================================================================== acting helpers (additive)
+def mood_at(a, b, u):
+    """Blend between two MOODS keys (or tuples) at u 0..1. Pass result as person(mood=...)."""
+    ma = MOODS[a] if isinstance(a, str) else a; mb = MOODS[b] if isinstance(b, str) else b
+    return tuple(lerp(x, y, clamp(u)) for x, y in zip(ma, mb))
+
+
+def step_cues(walk, surface="concrete", gain=.8, pitch=.8, pan=0.0):
+    """[(time, kw), ...] for film.cue(t-0.03, \"step\", surface=surface, i=i, **kw) from walk plants."""
+    return [(p - .03, dict(surface=surface, i=i, gain=gain, pitch=pitch, pan=pan)) for i, p in enumerate(walk["plants"])]
+
+
+def umbrella(ctx, hx, hy, t=None, c="#3FA7A0", tilt=-.12):
+    """Umbrella in a hand point (hx, hy): pass hold=lambda c, x, y: st.umbrella(c, x, y, t)."""
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(tilt)
+    ctx.move_to(0, 0); ctx.line_to(0, -210); stroke(ctx, OUT, 7)
+    ctx.move_to(0, 0); ctx.curve_to(26, 6, 30, 26, 6, 34); stroke(ctx, OUT, 7)
+    pts = [(-150, -205)] + [(x0, -205 - 52 * math.cos(x0 / 150 * math.pi / 2)) for x0 in range(-150, 151, 30)] + [(150, -205)]
+    poly(ctx, pts + [(150, -190)] + [(x0, -190 - 8 * abs(math.sin(x0 / 60))) for x0 in range(150, -151, -30)]); fs(ctx, c, OUT, 4)
+    ctx.restore()
+
+
+def balloon(ctx, x, y, t=0.0, c="#E84A6F", s=1.0, sway=14):
+    """Balloon on a string anchored at (x, y) (a hand point). Sways gently with t."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    bx = sway * math.sin(t * 1.3); by = -190 + 10 * math.sin(t * 1.7)
+    ctx.move_to(0, 0); ctx.curve_to(bx * .4, by * .4, bx * .8, by * .75, bx, by + 58); stroke(ctx, OUT, 3.5, .8)
+    ell(ctx, bx, by, 62, 78); fs(ctx, c, OUT, 4)
+    ell(ctx, bx - 20, by - 26, 16, 26); fill(ctx, "#FFFFFF", .35)
+    poly(ctx, [(bx - 10, by + 74), (bx + 10, by + 74), (bx, by + 92)]); fs(ctx, shade(c, -.2), OUT, 3)
+    ctx.restore()
+
+
+def wallet(ctx, hx, hy, open_=False, c="#7A4A2B"):
+    """Wallet in a hand (hx, hy) or dropped on the ground: pass hold=lambda c, x, y: st.wallet(c, x, y)."""
+    ctx.save(); ctx.translate(hx, hy)
+    rrect(ctx, -52, -34, 104, 68, 10); fs(ctx, c, OUT, 4)
+    if open_:
+        rrect(ctx, -44, -26, 88, 52, 8); fill(ctx, "#E9D9B4")
+        for i in range(2): rrect(ctx, -30 + i * 34, -14, 26, 24, 4); fill(ctx, "#C9962B" if i == 0 else "#8FD3F4")
+    else:
+        rrect(ctx, 18, -12, 34, 24, 6); fs(ctx, shade(c, -.25), OUT, 3)
     ctx.restore()

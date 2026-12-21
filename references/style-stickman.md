@@ -1,6 +1,6 @@
 # Style 3 - Stickman story videos
 
-Flat 2D stick characters that act, in lit sets, shot like a short film. Module: `from techcm import stick as st`. Worked example: `examples/stickman_demo.py`. Finish: `Film(finish="stick")`.
+Flat 2D stick characters that act, in lit sets, shot like a short film. Module: `from techcm import stick as st`. Worked examples (60 s wordless 9:16 Shorts, 12 scenes each): `examples/stickman_demo.py` (Umbrella Friend), `examples/stickman_balloon_demo.py` (Red Balloon), `examples/stickman_wallet_demo.py` (Lost Wallet). Scaffold: `python3 scripts/new_film.py stickman <folder> [demo|balloon|wallet]`. Finish: `Film(preset="shorts", finish="vibrant_stick")` by default; `finish="stick"` is classic/archival only.
 
 ## The look (never bends)
 
@@ -16,7 +16,7 @@ Flat 2D stick characters that act, in lit sets, shot like a short film. Module: 
 - Always moving: breathing and blinks are built in; add a slow camera move to every shot.
 - **Walks use planted feet** (`st.walk`). Feet never slide. A walk accelerates, cruises and settles.
 - Change `face` only at a cut.
-- Hands: an idle arm just hangs (no hand drawn). A hand doing something gets a target and is drawn. Avoid raised-hand poses unless checked on a still.
+- Hands: an idle arm just hangs (no hand drawn). A hand doing something gets a target and is drawn. Raised poses use the face-clear keys (`wave`, `up`, `wave_low`, `hold_up`, `reach`, `offer`); never reuse old custom offsets like `(60, -112)` — they cross the face. Check every raised hand on a still.
 - Props are driven from the hand: pass `hold=` so the object stays in the grip.
 - A door opens first, then the character walks through.
 - Faces must read: check every mood on the first contact sheet.
@@ -52,13 +52,21 @@ def shot(t0, t1, keys, name, trans="cut"):
   - `talk=True` moves the mouth while the narrator speaks for that character. `look` turns the eyes and head.
 - `walk(t, t0, t1, x0, x1, steps)` -> dict for `person(walk=...)`, with `x` and `plants` (foot-down times: use them for `step` sounds).
 - Sets: `street(ctx, t, time="dusk"|"day"|"night"|"dawn"|"storm", cam_x=, ground=820)` (scroll long walks with `cam_x`), `room(ctx, t, night, wall, floor_y, window, door_x, door_u)`, `office(ctx, t, night)`, `park(ctx, t, time, cam_x)`, `void(ctx, t)` for symbolic beats, `sky(...)`.
-- Props: `table chair laptop phone cup door lamp bed tree bench car bubble`. `phone` and `cup` are made to pass as `hold=` (`hold=st.phone`, `hold=lambda c, x, y: st.cup(c, x, y, t)`).
+- Props: `table chair laptop phone cup door lamp bed tree bench car bubble umbrella balloon wallet`. `phone`, `cup`, `umbrella`, `wallet` are made to pass as `hold=` (`hold=st.phone`, `hold=lambda c, x, y: st.cup(c, x, y, t)`, `hold=lambda c, x, y: st.umbrella(c, x, y, t)`). `balloon(ctx, x, y, t)` anchors on a hand point.
+- Acting helpers: `mood_at(a, b, u)` blends two moods (use for shock->happy, sad->hopeful turns instead of hard cuts mid-scene); `step_cues(walk_dict, surface, gain, pitch, pan)` returns `[(t-0.03, kw)]` for `film.cue`.
+- Sets default their ground/floor/horizon from canvas height (`street ground=int(H*.76)`, `room floor_y=int(H*.777)`, `void horizon=int(H*.796)`), so landscape compositions stay put and portrait fills the frame. Explicit `ground=`/`floor_y=`/`horizon=` still win. `reflect(..., max_h=)` caps reflection height in portrait.
 - Light and weather: `rim=` on `person`, `shaft(ctx, quad, c, a)`, `reflect(ctx, draw_fn, ground_y)`, `rain(ctx, t, amount)`.
 - New props and sets: draw them with the core helpers in the same palette and outline (`st.OUT`, 4-5 px). Add sets; do not restyle the existing ones.
 
+## Portrait Shorts (default)
+
+- Build native portrait: `Film(preset="shorts", finish="vibrant_stick")` **before** any `Cam` (bounds snapshot the canvas at construction). Read sizes from `techcm.core` (`C.W`, `C.H`) after that call; never star-imported `W`/`H`.
+- Compose for 1080 wide: characters at `s=1.1-1.15`, feet line `GY=int(H*.79)` on street, room floor `FY=int(H*.82)`. Wide shot = zoom 1.0 (view locks to canvas centre — compose for it), push 1.1-1.5, close-up 1.7-2.0. Camera keys: centre near `(540, 980-1100)`. Feet must land above the Shorts UI zone (screen y <= ~0.85H); verify on stills, not from key numbers (bounds clamp silently).
+- One world per set: fix positions once, every scene is a camera on that world. Prefill nothing — native portrait sets paint the full 1080 width.
+
 ## Shots and length
 
-- 8-11 shots per 30 seconds. Vary wide, medium and close; a close-up is `zoom` 1.8-2.3 on the same world.
+- 60 s = 10-12 scenes of ~5 s. Never rush: one beat per scene, hold the reaction. Vary wide, medium and close on the same world; close-up zoom 1.7-2.0 in portrait (1.8-2.3 only in landscape).
 - Plan in this order before any code: one sentence a distracted viewer would understand; a beat sheet (action, feeling, camera, sound per beat); the world's fixed positions; the shot list with times from the voiceover.
 - **Symbolic beats** (the set falls away into `st.void` and the feeling is shown as one image: a path, two doors, falling leaves): none under a minute; at most one per minute after that; 3-8 s each; only where the line already contains the image.
 - 1 minute = one location. 3 minutes = two or three locations. 6 minutes = four or five, returning to the first for the ending.
@@ -74,4 +82,5 @@ Real footsteps from `st.walk(...)["plants"]`, placed 0.03 s early: `film.cue(p -
 - [ ] Legs and arms bend the right way in every walk frame; feet on the ground line.
 - [ ] Characters keep the same distance from objects from shot to shot.
 - [ ] No black edge at any frame border; the camera stayed inside the set.
+- [ ] Portrait: feet above ~0.85H on screen, faces clear of raised hands, no pill-shaped wet smears.
 - [ ] No decorative circles anywhere.
