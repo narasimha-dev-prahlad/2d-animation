@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated film renders (keep scene scripts/timing, ignore media outputs)
+work-*/audio.wav
+work-*/voice.mp3
+work-*/final.mp4
+work-*/silent.mp4
+work-*/parts/
+work-*/stills/
+work-*/qc_sheet.jpg
+work-*/sheet.png
+*.mp4
+*.mp3
+*.wav

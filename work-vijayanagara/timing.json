@@ -1,0 +1,222 @@
+{
+ "duration": 70.78,
+ "sentences": [
+  {
+   "i": 0,
+   "text": "Terah sau chhattis mein, Tungabhadra nadi ke kinare, do bhai ek sheher basate hain.",
+   "start": 0.21,
+   "end": 7.12,
+   "pause_after": 1.53
+  },
+  {
+   "i": 1,
+   "text": "Naam — Vijayanagara.",
+   "start": 7.12,
+   "end": 9.21,
+   "pause_after": 1.03
+  },
+  {
+   "i": 2,
+   "text": "Unhe kya pata tha, yahin se do sau saal ka empire uthega.",
+   "start": 9.21,
+   "end": 14.48,
+   "pause_after": 1.08
+  },
+  {
+   "i": 3,
+   "text": "Pandrah sau nau se untees tak, Krishnadevaraya ka raj.",
+   "start": 14.48,
+   "end": 18.97,
+   "pause_after": 1.06
+  },
+  {
+   "i": 4,
+   "text": "Sheher sona ban gaya.",
+   "start": 18.97,
+   "end": 21.32,
+   "pause_after": 1.06
+  },
+  {
+   "i": 5,
+   "text": "Ek kilometre lamba bazaar, khule mein bikte nagine.",
+   "start": 21.32,
+   "end": 25.69,
+   "pause_after": 1.08
+  },
+  {
+   "i": 6,
+   "text": "Pandrah sau bees mein, Portuguese traveller Domingo Paes yahan aata hai.",
+   "start": 25.69,
+   "end": 31.59,
+   "pause_after": 1.48
+  },
+  {
+   "i": 7,
+   "text": "Woh likhta hai — yeh sheher Rome jitna bada hai.",
+   "start": 31.59,
+   "end": 35.92,
+   "pause_after": 1.5
+  },
+  {
+   "i": 8,
+   "text": "Lekin asli problem yeh nahi thi.",
+   "start": 35.92,
+   "end": 40.83,
+   "pause_after": 1.08
+  },
+  {
+   "i": 9,
+   "text": "Talikota.",
+   "start": 40.83,
+   "end": 41.08,
+   "pause_after": 0
+  },
+  {
+   "i": 10,
+   "text": "Teis January, pandrah sau pachpan.",
+   "start": 41.08,
+   "end": 44.14,
+   "pause_after": 1.06
+  },
+  {
+   "i": 11,
+   "text": "Dakkan ke paanch sultanate ek ho jaate hain.",
+   "start": 44.14,
+   "end": 48.35,
+   "pause_after": 1.6
+  },
+  {
+   "i": 12,
+   "text": "Ek din mein fauj bikhar jaati hai, aur Rama Raya maar diye jaate hain.",
+   "start": 48.35,
+   "end": 54.18,
+   "pause_after": 1.47
+  },
+  {
+   "i": 13,
+   "text": "Paanch mahine tak sheher loota aur jala.",
+   "start": 54.18,
+   "end": 57.64,
+   "pause_after": 1.09
+  },
+  {
+   "i": 14,
+   "text": "Phir kabhi koi wapas nahi aaya.",
+   "start": 57.64,
+   "end": 60.64,
+   "pause_after": 1.08
+  },
+  {
+   "i": 15,
+   "text": "Aaj wahan chaalis square kilometre mein sirf khandahar hain.",
+   "start": 60.64,
+   "end": 64.07,
+   "pause_after": 0
+  },
+  {
+   "i": 16,
+   "text": "Jo sheher Rome jaisa tha — woh ab yaadon mein zinda hai.",
+   "start": 64.07,
+   "end": 70.78,
+   "pause_after": 1.58
+  }
+ ],
+ "silences": [
+  [
+   0.0,
+   0.21
+  ],
+  [
+   1.58,
+   1.85
+  ],
+  [
+   5.59,
+   7.12
+  ],
+  [
+   8.17,
+   9.21
+  ],
+  [
+   10.32,
+   10.62
+  ],
+  [
+   13.4,
+   14.48
+  ],
+  [
+   16.42,
+   16.62
+  ],
+  [
+   17.92,
+   18.97
+  ],
+  [
+   20.26,
+   21.32
+  ],
+  [
+   24.61,
+   25.69
+  ],
+  [
+   26.91,
+   27.16
+  ],
+  [
+   30.12,
+   31.59
+  ],
+  [
+   34.42,
+   35.92
+  ],
+  [
+   38.04,
+   39.11
+  ],
+  [
+   39.74,
+   40.83
+  ],
+  [
+   43.09,
+   44.14
+  ],
+  [
+   46.74,
+   48.35
+  ],
+  [
+   50.43,
+   50.76
+  ],
+  [
+   52.71,
+   54.18
+  ],
+  [
+   56.55,
+   57.64
+  ],
+  [
+   59.57,
+   60.64
+  ],
+  [
+   64.23,
+   65.81
+  ],
+  [
+   67.53,
+   67.77
+  ],
+  [
+   69.37,
+   70.78
+  ]
+ ]
+}

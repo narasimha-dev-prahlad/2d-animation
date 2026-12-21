@@ -1,0 +1,76 @@
+# Style 3 - Stickman story videos
+
+Flat 2D stick characters that act, in lit sets, shot like a short film. Module: `from techcm import stick as st`. Worked example: `examples/stickman_demo.py`. Finish: `Film(finish="stick")`.
+
+## The look (never bends)
+
+- Warm and restrained: purple to coral to amber dusk sky, teal accents, warm windows, rim light, vignette, fine grain.
+- Characters: round head, hoodie body, thick stick limbs with a dark outline. Hero = cream face, coral hoodie. Friend = black head with light eyes, mustard hoodie. Others in `st.CHARS` (`woman stranger boss kid elder villain`). Add one by copying a colour entry; never change proportions.
+- No decorative circles: no bokeh, sparkles, floating dots or glowing balls. Reflections are long soft smears.
+- Depth from layers, light shafts, glow on real light sources, and wet-floor reflections.
+- No speech text and no subtitles. Thought/idea icons go in `st.bubble`. Short on-screen words only when the script needs a label.
+
+## Motion rules
+
+- Always moving: breathing and blinks are built in; add a slow camera move to every shot.
+- **Walks use planted feet** (`st.walk`). Feet never slide. A walk accelerates, cruises and settles.
+- Change `face` only at a cut.
+- Hands: an idle arm just hangs (no hand drawn). A hand doing something gets a target and is drawn. Avoid raised-hand poses unless checked on a still.
+- Props are driven from the hand: pass `hold=` so the object stays in the grip.
+- A door opens first, then the character walks through.
+- Faces must read: check every mood on the first contact sheet.
+
+## One world, one timeline
+
+Fix every position once. Write one function per character that returns their state at film time `t`, and one `world(ctx, t)` that draws the set and everyone in it. Every shot is then only a camera on that world, so nothing jumps between cuts. Keep screen direction fixed and include one wide shot that shows where everyone is.
+
+```python
+GY = 930                                                    # ground line
+def hero(t):
+    w = st.walk(t, 0.4, 4.6, 260, 1010, steps=7)            # planted-foot walk from x=260 to x=1010
+    return dict(x=w["x"], walk=w if w["moving"] else None, mood="sad" if t < 15 else "happy")
+
+def world(ctx, t):
+    st.street(ctx, t, "dusk")
+    def people(c):
+        h = hero(t); st.person(c, h["x"], GY, 1.0, t, "hero", 1, h["mood"], walk=h["walk"], rim="#FFD49A")
+    st.reflect(ctx, people, GY + 6); people(ctx)            # wet-floor reflection, then the real thing
+    st.rain(ctx, t)
+
+def shot(t0, t1, keys, name, trans="cut"):
+    cam = Cam([(k[0] - t0,) + tuple(k[1:]) for k in keys], hand=4)
+    @film.scene(t0, t1, name=name, trans=trans)
+    def s(ctx, t, S): cam.apply(ctx, t); world(ctx, S.T)
+```
+
+## Functions
+
+- `person(ctx, x, y, s, t, char, face=1|-1, mood, hands, walk, look=(dx, dy), lean, sit, crouch, talk, blink_at, rim, rim_side, hold)` - feet on `y`, about 300 px tall at `s=1`. Returns points: `head`, `hand_r`, `hand_l`, `hip`, `top`.
+  - `mood`: `neutral happy laugh sad shock angry worried smirk tired think cry`, or a tuple `(mouth -1..1, open 0..1, brow -1..1, eye size)`.
+  - `hands=dict(r=..., l=...)`: a name (`down hip up wave point chin head phone call chest front back pocket cover table`) or an `(x, y)` offset from the shoulder, x = forward. `r` is the near arm.
+  - `talk=True` moves the mouth while the narrator speaks for that character. `look` turns the eyes and head.
+- `walk(t, t0, t1, x0, x1, steps)` -> dict for `person(walk=...)`, with `x` and `plants` (foot-down times: use them for `step` sounds).
+- Sets: `street(ctx, t, time="dusk"|"day"|"night"|"dawn"|"storm", cam_x=, ground=820)` (scroll long walks with `cam_x`), `room(ctx, t, night, wall, floor_y, window, door_x, door_u)`, `office(ctx, t, night)`, `park(ctx, t, time, cam_x)`, `void(ctx, t)` for symbolic beats, `sky(...)`.
+- Props: `table chair laptop phone cup door lamp bed tree bench car bubble`. `phone` and `cup` are made to pass as `hold=` (`hold=st.phone`, `hold=lambda c, x, y: st.cup(c, x, y, t)`).
+- Light and weather: `rim=` on `person`, `shaft(ctx, quad, c, a)`, `reflect(ctx, draw_fn, ground_y)`, `rain(ctx, t, amount)`.
+- New props and sets: draw them with the core helpers in the same palette and outline (`st.OUT`, 4-5 px). Add sets; do not restyle the existing ones.
+
+## Shots and length
+
+- 8-11 shots per 30 seconds. Vary wide, medium and close; a close-up is `zoom` 1.8-2.3 on the same world.
+- Plan in this order before any code: one sentence a distracted viewer would understand; a beat sheet (action, feeling, camera, sound per beat); the world's fixed positions; the shot list with times from the voiceover.
+- **Symbolic beats** (the set falls away into `st.void` and the feeling is shown as one image: a path, two doors, falling leaves): none under a minute; at most one per minute after that; 3-8 s each; only where the line already contains the image.
+- 1 minute = one location. 3 minutes = two or three locations. 6 minutes = four or five, returning to the first for the ending.
+
+## Sound
+
+Real footsteps from `st.walk(...)["plants"]`, placed 0.03 s early: `film.cue(p - .03, "step", surface="concrete", i=i, pitch=.8)`. The set's own ambience bed (`street`, `rain`, `room`, `night`, `wind`). Doors, cloth, cups and impacts from `sfx(file=...)`. No music unless the user asks; then `warm`, `sad` or `hopeful` at low gain. No bright sounds in tense scenes.
+
+## Check on the contact sheet
+
+- [ ] Faces read as the intended emotion; brows not accidentally angry.
+- [ ] Hands touch what they hold; nothing crosses a face.
+- [ ] Legs and arms bend the right way in every walk frame; feet on the ground line.
+- [ ] Characters keep the same distance from objects from shot to shot.
+- [ ] No black edge at any frame border; the camera stayed inside the set.
+- [ ] No decorative circles anywhere.
