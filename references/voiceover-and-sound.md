@@ -66,7 +66,9 @@ If the user uploads their own music track, add `film.music_file("track.mp3", gai
 
 ## 4. The mix
 
-`film.audio()` (part of `all`) builds `audio.wav`: effects, beds and voice, with effects and beds ducked under speech automatically. The final step normalises the whole film to about -14 LUFS, the level YouTube expects.
+`film.audio()` (part of `all`) builds `audio.wav`: effects, beds and voice, with effects and beds ducked under speech automatically. The final mux step runs **two-pass `loudnorm`** targeting `-14 LUFS` / `-1.0 dBTP` (with single-pass fallback) so YouTube loudness stays consistent without pumping on short clips.
+
+Bengali (`\u0980-\u09ff`) and Devanagari (`\u0900-\u097f`) narration are both weighted by akshara in `scripts/align.py`. Run `python3 film.py srt --out captions.srt` to export YouTube-ready subtitles from `timing.json`.
 
 It prints a report: number of effects and beds, whether a voice is present, RMS levels, peak and spectral centroid. Put the key numbers in the delivery note and say plainly: **these were measured, not heard**. Ask the user to listen once and tell you if the effects or the bed should come up or down; then change the `gain=` values and run `python3 film.py mux` (no re-render needed).
 

@@ -5,7 +5,7 @@ Deep-sea documentary look: flat vector animals with a dark outline, lit water, a
 ## The look (never changes)
 
 - Outline ink `wt.INK`, 2.8 px, on every animal, person and boat. Flat fills with one soft top-light. No gradients on characters beyond that.
-- Water palettes: `ocean` (default), `deep`, `polar`, `dusk`, `night`, `river` (murky green, for Ganga, Sundarbans, Chambal).
+- Water palettes: `tropical`, `sunset`, `biolum`, `emerald_river` *(vibrant YouTube set)*, plus `ocean` (default), `deep`, `polar`, `dusk`, `night`, `river` (murky green, for Ganga, Sundarbans, Chambal). Use `Film(finish="vibrant_water")` for richer color pop and lighter vignette.
 - Accent amber `#F5C242` = measurement. HUD navy `#081B29` with cyan line art. Journal cream `#F2EAD3` with crimson `#C93B2B` ink.
 - Labels: `cond` bold caps with tracking, `mono` for data. Short English or Hinglish, 2-4 words, no bottom subtitles.
 - Sound: bubbles, low whooshes, sonar, HUD blips and data ticks, stamp thuds. Bed `underwater` below the surface, `surface` above. No music unless asked.

@@ -4,7 +4,8 @@ A living parchment map with real coastlines, where territory spreads like ink, a
 
 ## The look (never changes)
 
-- Aged paper, brown-black ink outlines (`em.INK`), muted washes. Colours: `em.RED BLUE GREEN GOLD PURPLE ORANGE`. One colour per power for the whole video; the main empire is red unless there is a reason.
+- Aged paper, brown-black ink outlines (`em.INK`). Call `em.set_palette("vibrant")` *(default for YouTube)* for rich sapphire sea, sunlit parchment, royal crimson/emerald/gold, or `em.set_palette("classic")` for muted archival wash. Finish preset: `Film(finish="vibrant_empire")` (or `"empire"`).
+- `basemap()` adds a subtle shallow turquoise coastal shelf glow for sharp mobile contrast. `title_card()` and `medallion()` include soft rim glow and portrait clamping.
 - Type: `title` (Cinzel Decorative) for years and titles, `sc` small caps for places, italic `serif` for seas and dates.
 - Every map frame has the atlas `em.frame`, and usually the `em.year_plate` top-left. Add `em.compass` on wide maps.
 - Figures are paper cut-outs: simple shapes, one eye dot, clothing tells who they are. No portraits of real faces.

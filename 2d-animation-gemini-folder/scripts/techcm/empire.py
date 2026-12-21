@@ -15,6 +15,22 @@ from .core import cairo
 INK = "#3A2A1C"
 PAPER, PAPER_D, SEA, LAND = "#E9D9B4", "#C9A96E", "#C7C3A4", "#EADFC0"
 RED, BLUE, GREEN, GOLD, PURPLE, ORANGE = "#A8392B", "#35607E", "#5C7A46", "#C9962B", "#6B4A7D", "#D0742A"
+PALETTES = dict(
+    classic=dict(INK="#3A2A1C", PAPER="#E9D9B4", PAPER_D="#C9A96E", SEA="#C7C3A4", LAND="#EADFC0",
+                 RED="#A8392B", BLUE="#35607E", GREEN="#5C7A46", GOLD="#C9962B", PURPLE="#6B4A7D", ORANGE="#D0742A"),
+    vibrant=dict(INK="#2B1C12", PAPER="#F5E4B8", PAPER_D="#D7B26B", SEA="#1E6091", LAND="#F1E2B8",
+                 RED="#C93028", BLUE="#1F6F9F", GREEN="#2E7D4F", GOLD="#E6A817", PURPLE="#7B3F8F", ORANGE="#E86F1A"),
+)
+
+
+def set_palette(name="vibrant"):
+    """Switch empire map/scene palette globally ('vibrant' for YouTube pop, 'classic' for muted archival)."""
+    if name not in PALETTES: raise KeyError(f"unknown palette '{name}'. Have: {sorted(PALETTES)}")
+    p = PALETTES[name]; globals().update(p)
+    _PARCH.clear()
+    return p
+
+
 _PARCH = {}
 
 
@@ -32,9 +48,10 @@ class MapCam:
         return geo.Proj((lon - w / 2, lat - h / 2, lon + w / 2, lat + h / 2), (dx, dy, W, H))
 
 
-def parchment(ctx, tone=PAPER, burn=.55, seed=1):
-    """Aged paper: mottled stains, fibres and darkened edges. Built once, then reused every frame."""
-    key = (tone, burn, seed)
+def parchment(ctx, tone=None, burn=.45, seed=1):
+    """Aged paper: mottled stains, fibres and darkened edges. Built once per (W, H, tone, burn, seed), then reused."""
+    tone = PAPER if tone is None else tone
+    key = (W, H, tone, burn, seed)
     if key not in _PARCH:
         s, c = layer(W, H, alpha=False); src(c, tone); c.paint(); r = rng(seed)
         for _ in range(90):
@@ -45,22 +62,28 @@ def parchment(ctx, tone=PAPER, burn=.55, seed=1):
             c.move_to(x, y); c.line_to(x + math.cos(a) * l, y + math.sin(a) * l); stroke(c, "#6B4A22", .8, r.uniform(.04, .12))
         for fx in (W / 3, 2 * W / 3):
             c.set_source(lin(fx - 14, 0, fx + 14, 0, [(0, "#000", 0), (.5, "#3A2410", .10), (.55, "#fff", .08), (1, "#fff", 0)])); c.rectangle(fx - 14, 0, 28, H); c.fill()
-        c.set_source(rad(W / 2, H / 2, H * .42, W * .62, [(0, "#3A2410", 0), (.7, "#3A2410", burn * .35), (1, "#1E1206", burn)])); c.rectangle(0, 0, W, H); c.fill()
+        r0 = min(W, H) * .42; r1 = math.hypot(W, H) * .56
+        c.set_source(rad(W / 2, H / 2, min(r0, r1 - 1), r1, [(0, "#3A2410", 0), (.7, "#3A2410", burn * .32), (1, "#1E1206", burn)])); c.rectangle(0, 0, W, H); c.fill()
         _PARCH[key] = s
     paint(ctx, _PARCH[key])
 
 
-def basemap(ctx, P, t=0.0, rivers=True, waves=True, land_c=LAND, sea_c=SEA):
-    """Sea wash + engraved wave ticks + real land with shaded coasts, lakes and rivers. Call after parchment()."""
-    src(ctx, sea_c, .55); ctx.rectangle(0, 0, W, H); ctx.fill()
+def basemap(ctx, P, t=0.0, rivers=True, waves=True, land_c=None, sea_c=None):
+    """Sea wash + shallow coastal shelf glow + wave ticks + real land with shaded coasts, lakes and rivers."""
+    land_c = LAND if land_c is None else land_c
+    sea_c = SEA if sea_c is None else sea_c
+    src(ctx, sea_c, .58); ctx.rectangle(0, 0, W, H); ctx.fill()
     if waves:
         b = P.box; step = max(.5, round((b[2] - b[0]) / 26, 1)); lon = math.floor(b[0] / step) * step
         while lon < b[2]:
-            lat = math.floor(b[1] / step) * step; i = 0
+            lat = math.floor(b[1] / step) * step
             while lat < b[3]:
                 x, y = P.xy(lon + (step / 2 if int(lat / step) % 2 else 0), lat); k = 9 + 2 * math.sin(t * 1.2 + lon + lat)
-                ctx.move_to(x - k, y); ctx.curve_to(x - k / 2, y - 5, x, y + 5, x + k, y); stroke(ctx, "#6E7F86", 1.4, .34); lat += step; i += 1
+                ctx.move_to(x - k, y); ctx.curve_to(x - k / 2, y - 5, x, y + 5, x + k, y); stroke(ctx, shade(sea_c, .35), 1.4, .34); lat += step
             lon += step
+    # Subtle coastal shelf glow outside the land silhouette for crisp sea/land contrast
+    geo.land(ctx, P); stroke(ctx, shade(sea_c, .45), 26, .22)
+    geo.land(ctx, P); stroke(ctx, shade(sea_c, .58), 11, .30)
     ctx.save(); geo.land(ctx, P); ctx.clip(); src(ctx, land_c); ctx.paint()
     for lw, a in ((34, .05), (20, .07), (9, .10)):         # darker band hugging the coast, like old engraved maps
         geo.land(ctx, P); stroke(ctx, "#7A5A2E", lw, a)
@@ -69,7 +92,7 @@ def basemap(ctx, P, t=0.0, rivers=True, waves=True, land_c=LAND, sea_c=SEA):
     geo.lakes(ctx, P); fill(ctx, sea_c, .9, keep=True); stroke(ctx, INK, 1.4, .6)
     if rivers:
         for r in geo.rivers(P):
-            if len(r) > 1: poly(ctx, r, False); stroke(ctx, "#5E7F8E", 2.0, .55)
+            if len(r) > 1: poly(ctx, r, False); stroke(ctx, "#4E829B", 2.2, .62)
 
 
 def territory(ctx, P, rings, c=RED, u=1.0, origin=None, t=0.0, a=.5, hatch=True, edge=True):
@@ -175,19 +198,24 @@ def year_plate(ctx, value, x=90, y=70, label=None, u=1.0, w=420):
     ctx.restore()
 
 
-def title_card(ctx, title, sub=None, u=1.0, y=H / 2, c=RED):
-    """Centre ribbon cartouche for the film title or a chapter name."""
+def title_card(ctx, title, sub=None, u=1.0, y=None, c=None):
+    """Centre ribbon cartouche for the film title or a chapter name. Adapts cleanly to landscape and portrait."""
     if u <= 0: return
-    e = ease_out(seg(u, 0, .5), 4); w = 1180 * e; h = 190
+    c = RED if c is None else c
+    y = H / 2 if y is None else y
+    e = ease_out(seg(u, 0, .5), 4); max_cw = min(1180, W - 200); w = max_cw * e; h = min(190, int(H * 0.18))
+    tail = 70 * e
     ctx.save(); ctx.translate(W / 2, y)
+    glow(ctx, 0, 0, max_cw * .52, shade(c, .45), .18 * e)
     drop_shadow(ctx, -w / 2, -h / 2, w, h, 6, 24, .5, 12)
-    for sg in (-1, 1):
-        poly(ctx, [(sg * w / 2, -h / 2 + 34), (sg * (w / 2 + 70), -h / 2 + 34), (sg * (w / 2 + 40), 17), (sg * (w / 2 + 70), h / 2 + 0), (sg * w / 2, h / 2)]); fs(ctx, shade(c, -.3), INK, 3)
+    if tail > 4:
+        for sg in (-1, 1):
+            poly(ctx, [(sg * w / 2, -h / 2 + 34), (sg * (w / 2 + tail), -h / 2 + 34), (sg * (w / 2 + tail * .57), 17), (sg * (w / 2 + tail), h / 2), (sg * w / 2, h / 2)]); fs(ctx, shade(c, -.3), INK, 3)
     ctx.rectangle(-w / 2, -h / 2, w, h); fs(ctx, c, INK, 3)
     ctx.rectangle(-w / 2 + 12, -h / 2 + 12, max(0, w - 24), h - 24); stroke(ctx, "#F3E7C6", 2, .8)
     ctx.rectangle(-w / 2, -h / 2, w, h); ctx.clip()
-    text(ctx, title, 0, 18 if sub else 30, 92, "#F7EED6", "title", align="center", a=seg(u, .35, .8), max_w=1080)
-    if sub: text(ctx, sub, 0, 66, 30, "#F7EED6", "sc", align="center", a=seg(u, .5, 1), track=.25, max_w=1050)
+    text(ctx, title, 0, 18 if sub else 30, 92, "#F7EED6", "title", align="center", a=seg(u, .35, .8), max_w=max_cw - 100)
+    if sub: text(ctx, sub, 0, 66, 30, "#F7EED6", "sc", align="center", a=seg(u, .5, 1), track=.25, max_w=max_cw - 120)
     ctx.restore()
 
 
@@ -207,20 +235,22 @@ def frame(ctx, a=.9, m=34):
         ctx.rectangle(cx - 12, cy - 12, 24, 24); fs(ctx, RED, INK, 2.4, a)
 
 
-def medallion(ctx, x, y, r, u, role="sultan", name=None, sub=None, t=0.0, c=GOLD, **fig):
+def medallion(ctx, x, y, r, u, role="sultan", name=None, sub=None, t=0.0, c=None, **fig):
     """Round portrait frame with a ruler's bust and a name ribbon. Pops in with overshoot."""
-    if u <= 0: return
+    if u <= 0 or r <= 0: return
+    c = GOLD if c is None else c
     k = max(.05, back_out(seg(u, 0, .45), 2)); ctx.save(); ctx.translate(x, y); ctx.scale(k, k)
+    glow(ctx, 0, 0, r * 1.45, c, .16 * seg(u, 0, .5))
     drop_shadow(ctx, -r, -r, 2 * r, 2 * r, r, 20, .5, 10)
     ell(ctx, 0, 0, r, r); fs(ctx, "#F3E7C6", INK, 4); ctx.save(); ell(ctx, 0, 0, r - 6, r - 6); ctx.clip()
     ctx.set_source(lin(0, -r, 0, r, [(0, "#D9C28E"), (1, "#B78F4E")])); ctx.paint()
     figure(ctx, 0, r * 2.42, r / 95, t, role=role, pose="stand", **fig); ctx.restore()
     ell(ctx, 0, 0, r, r); stroke(ctx, c, 9); ell(ctx, 0, 0, r + 7, r + 7); stroke(ctx, INK, 2.4); ell(ctx, 0, 0, r - 6, r - 6); stroke(ctx, INK, 2)
     if name:
-        al = seg(u, .4, .9); w = max(r * 2.3, text_w(ctx, name, "sc", r * .34) + 60); h = r * .5
+        al = seg(u, .4, .9); w = min(r * 3.8, max(r * 2.3, text_w(ctx, name, "sc", r * .34) + 60)); h = r * .5
         poly(ctx, [(-w / 2 - 22, r * .82), (w / 2 + 22, r * .82), (w / 2, r * .82 + h / 2), (w / 2 + 22, r * .82 + h), (-w / 2 - 22, r * .82 + h), (-w / 2, r * .82 + h / 2)]); fs(ctx, RED, INK, 3, al)
-        text(ctx, name, 0, r * .82 + h * .68, r * .34, "#F7EED6", "sc", align="center", a=al)
-        if sub: text(ctx, sub, 0, r * .82 + h + r * .34, r * .25, INK, "serif", italic=True, align="center", a=al, shadow=(PAPER, 0, 0, 1))
+        text(ctx, name, 0, r * .82 + h * .68, r * .34, "#F7EED6", "sc", align="center", a=al, max_w=w - 28)
+        if sub: text(ctx, sub, 0, r * .82 + h + r * .34, r * .25, INK, "serif", italic=True, align="center", a=al, shadow=(PAPER, 0, 0, 1), max_w=w)
     ctx.restore()
 
 
@@ -444,13 +474,13 @@ def skyline(ctx, x, y, s=1.0, style="ottoman", c="#8F7A5C", a=1.0, seed=3):
         for bx, rr in ((-120, 150), (160, 100), (-330, 80)):
             box(bx - rr, 2 * rr, rr * .7); ctx.new_path(); ctx.arc(bx, -rr * .7, rr, math.pi, TAU); fill(ctx, c, a); ctx.rectangle(bx - 3, -rr * 1.7 - 36, 6, 40); fill(ctx, c, a)
         for mx in (-300, 40, 290, 420):
-            box(mx - 9, 18, 330); poly(ctx, [(mx - 12, -330), (mx, -400), (mx + 12, -330)]); fill(ctx, c, a); box(mx - 16, 32, 8); ctx.rectangle(mx - 16, -250, 32, 8); fill(ctx, c, a)
+            box(mx - 9, 18, 330); poly(ctx, [(mx - 12, -330), (mx, -400), (mx + 12, -330)]); fill(ctx, c, a); ctx.rectangle(mx - 16, -250, 32, 8); fill(ctx, c, a)
     elif style == "mughal":
         for bx, rr in ((0, 130), (-300, 70), (300, 70)):
             box(bx - rr * 1.1, rr * 2.2, rr * 1.1); poly(ctx, spline_pts([(bx - rr * .8, -rr * 1.1), (bx - rr, -rr * 1.7), (bx - rr * .5, -rr * 2.3), (bx, -rr * 2.7), (bx + rr * .5, -rr * 2.3), (bx + rr, -rr * 1.7), (bx + rr * .8, -rr * 1.1)], 6)); fill(ctx, c, a)
             ctx.rectangle(bx - 3, -rr * 2.7 - 40, 6, 44); fill(ctx, c, a)
         for mx in (-470, -170, 170, 470):
-            box(mx - 12, 24, 250); ctx.new_path(); ctx.arc(mx, -262, 22, math.pi, TAU); fill(ctx, c, a); box(mx - 20, 40, 8)
+            box(mx - 12, 24, 250); ctx.new_path(); ctx.arc(mx, -250, 22, math.pi, TAU); fill(ctx, c, a); ctx.rectangle(mx - 20, -254, 40, 8); fill(ctx, c, a)
     elif style == "temple":
         for bx, hh, ww in ((0, 420, 150), (-280, 280, 110), (290, 240, 100)):
             poly(ctx, spline_pts([(bx - ww, 0), (bx - ww * .8, -hh * .55), (bx - ww * .3, -hh * .92), (bx, -hh), (bx + ww * .3, -hh * .92), (bx + ww * .8, -hh * .55), (bx + ww, 0)], 5)); fill(ctx, c, a)
@@ -489,13 +519,16 @@ def backdrop(ctx, t, mood="day", ground_y=820, ground="#B89B62", hills=3, cam_x=
             glow(ctx, ax, 420, 300, sk[2], .25)
             ctx.rectangle(ax + 150, 120, 110, ground_y - 120); fs(ctx, "#7A4E38", INK, 3); ctx.rectangle(ax + 140, 300, 130, 26); fs(ctx, GOLD, INK, 2.4)
         ctx.rectangle(0, ground_y, W, H - ground_y); fs(ctx, "#6E4638", INK, 3)
-        for i in range(-2, 14): poly(ctx, [(i * 180 - cam_x * .6 % 180, ground_y), (i * 180 + 90 - cam_x * .6 % 180, ground_y), (i * 240 + 60 - cam_x * .6 % 180, H), (i * 240 - 80 - cam_x * .6 % 180, H)]); fill(ctx, "#8A5A42", .5 if i % 2 else 0)
+        for i in range(-2, int(W / 160) + 4):
+            off = cam_x * .6 % 360
+            x0 = i * 180 - off
+            poly(ctx, [(x0, ground_y), (x0 + 90, ground_y), (x0 + 115, H), (x0 - 25, H)]); fill(ctx, "#8A5A42", .45 if i % 2 else .12)
         return
     sx, sy = W * .74 - cam_x * .05, 250 if mood != "dusk" else 520
     glow(ctx, sx, sy, 520, sk[2], .5); ell(ctx, sx, sy, 64, 64); fill(ctx, sk[2], .95)
     r = rng(6)
     for i in range(6):
-        cx = (r.uniform(0, W + 400) + t * (10 + i * 3) - cam_x * .1) % (W + 400) - 200; cy = r.uniform(90, 360); cw = r.uniform(160, 300)
+        cx = (r.uniform(0, W + 400) + t * (10 + i * 3) - cam_x * .1) % (W + 400) - 200; cy = r.uniform(90, min(360, ground_y * .5)); cw = r.uniform(160, 300)
         for k in range(4): ell(ctx, cx + k * cw * .22, cy + (8 if k % 2 else 0), cw * .26, cw * .11); fill(ctx, "#FFFFFF" if mood not in ("night", "storm") else "#8A8E99", .34)
     for l in range(hills):
         k = (l + 1) / hills; base = ground_y - (hills - l) * 62; col = mix(sk[1], ground, .25 + .6 * k)
@@ -503,5 +536,6 @@ def backdrop(ctx, t, mood="day", ground_y=820, ground="#B89B62", hills=3, cam_x=
         poly(ctx, pts); fill(ctx, shade(col, -.05 * l))
     ctx.rectangle(0, ground_y, W, H - ground_y); fill(ctx, ground)
     ctx.set_source(lin(0, ground_y, 0, H, [(0, "#000", 0), (1, "#3A2410", .35)])); ctx.rectangle(0, ground_y, W, H - ground_y); ctx.fill()
-    for i in range(40):
-        gx = (r.uniform(0, W + 200) - cam_x) % (W + 200) - 100; gy = r.uniform(ground_y + 14, H - 10); ctx.move_to(gx, gy); ctx.line_to(gx + r.uniform(30, 90), gy); stroke(ctx, shade(ground, -.25), 2.4, .45)
+    if H - 10 > ground_y + 14:
+        for i in range(40):
+            gx = (r.uniform(0, W + 200) - cam_x) % (W + 200) - 100; gy = r.uniform(ground_y + 14, H - 10); ctx.move_to(gx, gy); ctx.line_to(gx + r.uniform(30, 90), gy); stroke(ctx, shade(ground, -.25), 2.4, .45)

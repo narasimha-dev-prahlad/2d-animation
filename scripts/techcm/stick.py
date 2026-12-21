@@ -134,26 +134,31 @@ def person(ctx, x, y, s=1.0, t=0.0, char="hero", face=1, mood="neutral", hands=N
 
 # ====================================================================== sets (one world each; the camera moves, the set does not)
 SKY = dict(dusk=("#3B2F63", "#B3546B", "#F0A35E"), day=("#7EC4E0", "#BFE3EE", "#F4EBD0"), night=("#0E1230", "#232A55", "#4A4F8A"),
-           dawn=("#5A5B9A", "#E79A8A", "#FBD49B"), storm=("#2E3340", "#4D5566", "#7A8494"))
+           dawn=("#5A5B9A", "#E79A8A", "#FBD49B"), storm=("#2E3340", "#4D5566", "#7A8494"),
+           # Vibrant YouTube-ready sky palettes
+           golden=("#2F4878", "#D97A4A", "#FFD27D"), festival=("#1B1442", "#8E2F6B", "#FF9B42"),
+           neon_night=("#08091A", "#1C133D", "#3B1E5C"))
 
 
 def sky(ctx, t, time="dusk", horizon=760, cam_x=0.0):
     a, b, c = SKY[time]; ctx.set_source(lin(0, 0, 0, horizon, [(0, a), (.6, b), (1, c)])); ctx.rectangle(0, 0, W, H); ctx.fill()
     sx = W * .68 - cam_x * .03
-    if time in ("dusk", "dawn"): glow(ctx, sx, horizon - 40, 620, "#FFD49A", .55); ell(ctx, sx, horizon - 30, 70, 70); fill(ctx, "#FFE2B0", .95)
+    if time in ("dusk", "dawn", "golden", "festival"): glow(ctx, sx, horizon - 40, 620, "#FFD49A", .58); ell(ctx, sx, horizon - 30, 70, 70); fill(ctx, "#FFE2B0", .95)
     elif time == "day": glow(ctx, sx, 200, 500, "#FFF6D8", .5); ell(ctx, sx, 200, 60, 60); fill(ctx, "#FFF9E6")
-    elif time == "night":
-        ell(ctx, sx, 190, 54, 54); fill(ctx, "#EDEAD8"); glow(ctx, sx, 190, 380, "#C9D2FF", .3); r = rng(3)
-        for _ in range(70): ell(ctx, r.uniform(0, W), r.uniform(0, horizon - 120), 1.6, 1.6); fill(ctx, "#fff", r.uniform(.2, .8) * (.6 + .4 * math.sin(t * 2 + r.uniform(0, 6))))
-    r = rng(5)
+    elif time in ("night", "neon_night"):
+        ell(ctx, sx, 190, 54, 54); fill(ctx, "#EDEAD8"); glow(ctx, sx, 190, 380, "#C9D2FF" if time == "night" else "#4EE8FF", .32); r = rng(3)
+        star_h = max(40, horizon - 120)
+        for _ in range(70): ell(ctx, r.uniform(0, W), r.uniform(0, star_h), 1.6, 1.6); fill(ctx, "#fff", r.uniform(.2, .8) * (.6 + .4 * math.sin(t * 2 + r.uniform(0, 6))))
+    r = rng(5); cloud_lo, cloud_hi = min(120, max(20, horizon * .2)), max(140, horizon - 220)
     for i in range(5):                                       # long flat cloud bands, never puffy balls
-        cx = (r.uniform(0, W + 600) + t * (6 + i * 2) - cam_x * .05) % (W + 600) - 300; cy = r.uniform(120, horizon - 220); w = r.uniform(260, 520)
-        rrect(ctx, cx, cy, w, 16, 8); fill(ctx, "#ffffff", .13); rrect(ctx, cx + w * .2, cy + 20, w * .6, 12, 6); fill(ctx, "#ffffff", .09)
+        cx = (r.uniform(0, W + 600) + t * (6 + i * 2) - cam_x * .05) % (W + 600) - 300; cy = r.uniform(cloud_lo, max(cloud_lo + 10, cloud_hi)); w = r.uniform(260, 520)
+        rrect(ctx, cx, cy, w, 16, 8); fill(ctx, "#ffffff", .14); rrect(ctx, cx + w * .2, cy + 20, w * .6, 12, 6); fill(ctx, "#ffffff", .09)
 
 
 def street(ctx, t, time="dusk", cam_x=0.0, ground=820, wet=True, lamps=True):
-    """City street at dusk: sky, two skyline layers with warm windows, lamps, pavement and a wet road. Characters stand on y=ground+70 .. 960."""
-    sky(ctx, t, time, ground - 30, cam_x); r = rng(9); dark = time in ("dusk", "night", "storm")
+    """City street at dusk/night/festival: sky, two skyline layers with glowing windows, lamps, pavement and a wet road."""
+    sky(ctx, t, time, ground - 30, cam_x); r = rng(9); dark = time in ("dusk", "night", "storm", "festival", "neon_night")
+    neon = time == "neon_night"
     for layer_, (par, col, hmin, hmax, al) in enumerate(((.25, mix(SKY[time][1], "#1B1730", .55), 180, 380, 1), (.55, mix(SKY[time][1], "#14111F", .82), 240, 520, 1))):
         bx = -200
         while bx < W + 2600:
@@ -162,25 +167,34 @@ def street(ctx, t, time="dusk", cam_x=0.0, ground=820, wet=True, lamps=True):
                 ctx.rectangle(sx, ground - h, w, h + 4); fill(ctx, col)
                 for wy in range(int(ground - h + 28), int(ground - 40), 46):
                     for wx in range(int(sx + 20), int(sx + w - 26), 40):
-                        if r.random() < (.38 if dark else .12): ctx.rectangle(wx, wy, 20, 26); fill(ctx, "#FFD08A" if dark else "#DCEFF5", .85 if layer_ else .5)
+                        if r.random() < (.38 if dark else .12):
+                            wc = ("#4EE8FF" if (wx + wy) % 80 == 0 else "#FF4FA3") if neon else ("#FFD08A" if dark else "#DCEFF5")
+                            if dark and layer_: glow(ctx, wx + 10, wy + 13, 38, wc, .18)
+                            ctx.rectangle(wx, wy, 20, 26); fill(ctx, wc, .90 if layer_ else .52)
                         else: r.random()
             else:
                 for _ in range(int((h - 68) / 46 + 1) * int((w - 46) / 40 + 1)): r.random(); r.random()
             bx += w + r.uniform(6, 40)
-    ctx.rectangle(0, ground, W, 60); fill(ctx, "#3A3550" if dark else "#B9B4A6"); ctx.rectangle(0, ground + 60, W, H - ground - 60); fill(ctx, "#211E33" if dark else "#8E8A80")
+    road_h = max(1, H - ground - 60)
+    ctx.rectangle(0, ground, W, 60); fill(ctx, "#3A3550" if dark else "#B9B4A6"); ctx.rectangle(0, ground + 60, W, road_h); fill(ctx, "#211E33" if dark else "#8E8A80")
     ctx.move_to(0, ground + 60); ctx.line_to(W, ground + 60); stroke(ctx, "#15131F", 5)
+    n_lamps = max(6, int(W / 620) + 3)
     if lamps:
-        for i in range(-1, 6):
+        for i in range(-1, n_lamps):
             lx = i * 620 + 180 - cam_x % 620
             ctx.move_to(lx, ground + 60); ctx.line_to(lx, ground - 330); ctx.line_to(lx + 60, ground - 350); stroke(ctx, "#15131F", 9)
             if dark:
-                glow(ctx, lx + 62, ground - 340, 300, "#FFD9A0", .5); ctx.set_source(lin(lx + 62, ground - 340, lx + 62, ground + 60, [(0, "#FFD9A0", .22), (1, "#FFD9A0", 0)]))
+                lc = "#4EE8FF" if (neon and i % 2 == 0) else "#FFD9A0"
+                glow(ctx, lx + 62, ground - 340, 300, lc, .52); ctx.set_source(lin(lx + 62, ground - 340, lx + 62, ground + 60, [(0, lc, .24), (1, lc, 0)]))
                 poly(ctx, [(lx + 50, ground - 340), (lx + 74, ground - 340), (lx + 240, ground + 60), (lx - 120, ground + 60)]); ctx.fill()
+                # Warm ground bounce pool under the lamp cone
+                ctx.save(); ctx.set_operator(cairo.OPERATOR_SCREEN); ell(ctx, lx + 62, ground + 56, 150, 22); fill(ctx, lc, .22); ctx.restore()
             rrect(ctx, lx + 44, ground - 354, 40, 14, 6); fill(ctx, "#FFE9BF" if dark else "#DDD")
     if wet and dark:
-        for i in range(-1, 6):                               # long soft light smears on the wet road, never discs
-            lx = i * 620 + 242 - cam_x % 620; ctx.set_source(lin(0, ground + 60, 0, H, [(0, "#FFD9A0", .30), (1, "#FFD9A0", 0)])); rrect(ctx, lx - 26, ground + 64, 52, H - ground - 60, 20); ctx.fill()
-        ctx.set_source(lin(0, ground + 60, 0, H, [(0, SKY[time][2], .22), (1, SKY[time][2], 0)])); ctx.rectangle(0, ground + 60, W, H - ground - 60); ctx.fill()
+        for i in range(-1, n_lamps):                         # long soft light smears on the wet road, never discs
+            lx = i * 620 + 242 - cam_x % 620; lc = "#4EE8FF" if (neon and i % 2 == 0) else "#FFD9A0"
+            ctx.set_source(lin(0, ground + 60, 0, H, [(0, lc, .30), (1, lc, 0)])); rrect(ctx, lx - 26, ground + 64, 52, max(1, road_h - 4), 20); ctx.fill()
+        ctx.set_source(lin(0, ground + 60, 0, H, [(0, SKY[time][2], .22), (1, SKY[time][2], 0)])); ctx.rectangle(0, ground + 60, W, road_h); ctx.fill()
 
 
 def room(ctx, t, night=False, wall="#3F3A5C", floor_y=840, window=True, door_x=None, door_u=0.0):
@@ -188,8 +202,11 @@ def room(ctx, t, night=False, wall="#3F3A5C", floor_y=840, window=True, door_x=N
     ctx.rectangle(0, 0, W, floor_y); fill(ctx, wall if night else shade(wall, .35)); ctx.rectangle(0, floor_y, W, H - floor_y); fill(ctx, "#2A2540" if night else "#8C6E54")
     ctx.rectangle(0, floor_y - 22, W, 22); fill(ctx, shade(wall, -.25))
     if window:
-        wx, wy, ww, wh = 1180, 190, 420, 360; lightc = "#C9D2FF" if night else "#FFE2B0"
-        ctx.rectangle(wx, wy, ww, wh); ctx.set_source(lin(0, wy, 0, wy + wh, [(0, SKY["night" if night else "dusk"][0]), (1, SKY["night" if night else "dusk"][2])])); ctx.fill()
+        ww, wh = min(420, int(W * .38)), 360; wx, wy = min(1180, max(40, W - ww - 60)), 190
+        lightc = "#C9D2FF" if night else "#FFE2B0"
+        sky_k = "night" if night else "day"
+        glow(ctx, wx + ww / 2, wy + wh / 2, ww * .85, lightc, .20)
+        ctx.rectangle(wx, wy, ww, wh); ctx.set_source(lin(0, wy, 0, wy + wh, [(0, SKY[sky_k][0]), (1, SKY[sky_k][2])])); ctx.fill()
         ctx.rectangle(wx, wy, ww, wh); stroke(ctx, "#1D1A2B", 12); ctx.move_to(wx + ww / 2, wy); ctx.line_to(wx + ww / 2, wy + wh); ctx.move_to(wx, wy + wh / 2); ctx.line_to(wx + ww, wy + wh / 2); stroke(ctx, "#1D1A2B", 8)
         shaft(ctx, [(wx, wy), (wx + ww, wy), (wx + ww - 380, H), (wx - 560, H)], lightc, .16 + .02 * math.sin(t * .7))
     if door_x is not None: door(ctx, door_x, floor_y, door_u)
@@ -204,11 +221,14 @@ def office(ctx, t, night=True, floor_y=840):
 
 def park(ctx, t, time="day", cam_x=0.0, ground=820):
     sky(ctx, t, time, ground, cam_x)
+    dark = time in ("dusk", "night", "storm", "festival", "neon_night")
     for l, (par, col) in enumerate(((.2, "#7FA37A"), (.5, "#5C8A5E"))):
         pts = [(-60, H)] + [(x, ground - 60 + l * 30 - 50 * (noise1((x + cam_x * par) * .003, 30 + l) * .5 + .5)) for x in range(-60, W + 120, 60)] + [(W + 60, H)]
-        poly(ctx, pts); fill(ctx, col if time == "day" else shade(col, -.45))
-    ctx.rectangle(0, ground, W, H - ground); fill(ctx, "#4E7A4E" if time == "day" else "#243528")
-    for i in range(-1, 5): tree(ctx, i * 560 + 200 - cam_x * .8 % 560, ground + 10, 1.0, t + i)
+        poly(ctx, pts); fill(ctx, col if not dark else shade(col, -.42))
+    ctx.rectangle(0, ground, W, H - ground); fill(ctx, "#4E7A4E" if not dark else "#243528")
+    tc = "#3F6B4A" if not dark else "#243C2E"
+    step = 560; first = int((cam_x * .8 - 400) // step); last = int((cam_x * .8 + W + 400) // step) + 1
+    for wi in range(first, last): tree(ctx, wi * step + 200 - cam_x * .8, ground + 10, 1.0, t + wi * 1.1, c=tc, rim=SKY[time][2] if dark else None)
 
 
 def void(ctx, t, c0="#2A2350", c1="#E79A8A", horizon=860):
@@ -231,9 +251,9 @@ def reflect(ctx, draw, ground_y, a=.22):
 
 
 def rain(ctx, t, amount=1.0, slant=.18, c="#C9D2FF"):
-    r = rng(12)
+    r = rng(12); pad = abs(H * slant) + 200
     for i in range(int(170 * amount)):
-        x0, sp, ln, ph = r.uniform(-200, W), r.uniform(1500, 2300), r.uniform(26, 60), r.uniform(0, 1)
+        x0, sp, ln, ph = r.uniform(-pad, W + pad), r.uniform(1500, 2300), r.uniform(26, 60), r.uniform(0, 1)
         y = ((t * sp / H + ph) % 1) * (H + 200) - 100; x = x0 + y * slant
         ctx.move_to(x, y); ctx.line_to(x + ln * slant, y + ln); stroke(ctx, c, 2, .34)
 
@@ -280,8 +300,14 @@ def door(ctx, x, floor_y, u=0.0, c="#6B4F3A", h=430, w=210):
 
 def lamp(ctx, x, floor_y, on=True, h=330):
     ctx.move_to(x, floor_y); ctx.line_to(x, floor_y - h); stroke(ctx, OUT, 10); ell(ctx, x, floor_y, 46, 10); fill(ctx, OUT)
+    if on:
+        ctx.set_source(lin(x, floor_y - h + 80, x, floor_y, [(0, "#FFD9A0", .26), (1, "#FFD9A0", 0)]))
+        poly(ctx, [(x - 62, floor_y - h + 80), (x + 62, floor_y - h + 80), (x + 165, floor_y), (x - 165, floor_y)]); ctx.fill()
+        ctx.save(); ctx.set_operator(cairo.OPERATOR_SCREEN); ell(ctx, x, floor_y + 4, 145, 22); fill(ctx, "#FFD9A0", .24); ctx.restore()
     poly(ctx, [(x - 44, floor_y - h), (x + 44, floor_y - h), (x + 70, floor_y - h + 80), (x - 70, floor_y - h + 80)]); fs(ctx, "#F2D9A0" if on else "#6B6470", OUT, 4)
-    if on: glow(ctx, x, floor_y - h + 70, 420, "#FFD9A0", .5)
+    if on:
+        ell(ctx, x, floor_y - h + 80, 68, 11); fill(ctx, "#FFF4CC", .75)
+        glow(ctx, x, floor_y - h + 65, 420, "#FFD9A0", .52)
 
 
 def bed(ctx, x, floor_y, w=560):
@@ -289,9 +315,26 @@ def bed(ctx, x, floor_y, w=560):
     rrect(ctx, x - w / 2 - 16, floor_y - 210, 30, 210, 10); fs(ctx, "#4A3A5A", OUT, 4); rrect(ctx, x - w / 2 + 26, floor_y - 150, 130, 44, 20); fs(ctx, "#F4F1E8", OUT, 4)
 
 
-def tree(ctx, x, y, s=1.0, t=0.0, c="#3F6B4A"):
-    sw = 6 * math.sin(t * .8); ctx.move_to(x, y); ctx.line_to(x + sw * .3, y - 190 * s); stroke(ctx, OUT, 26 * s); ctx.move_to(x, y); ctx.line_to(x + sw * .3, y - 190 * s); stroke(ctx, "#5A4030", 18 * s)
-    blob(ctx, [(x - 130 * s + sw, y - 220 * s), (x - 90 * s + sw, y - 360 * s), (x + sw, y - 420 * s), (x + 100 * s + sw, y - 350 * s), (x + 130 * s + sw, y - 220 * s), (x + sw, y - 170 * s)]); fs(ctx, c, OUT, 5)
+def tree(ctx, x, y, s=1.0, t=0.0, c="#3F6B4A", rim=None):
+    """Layered foliage tree with ground contact shadow, forked trunk, shaded clusters and soft highlight crown."""
+    sw = 6 * math.sin(t * .8) * s
+    ell(ctx, x, y + 4 * s, 92 * s, 13 * s); fill(ctx, "#000000", .18)
+    # Trunk and fork branches
+    ctx.move_to(x, y); ctx.line_to(x + sw * .25, y - 190 * s); stroke(ctx, OUT, 26 * s)
+    ctx.move_to(x, y); ctx.line_to(x + sw * .25, y - 190 * s); stroke(ctx, "#5A4030", 18 * s)
+    ctx.move_to(x + 3 * s, y - 12 * s); ctx.line_to(x + sw * .25 + 3 * s, y - 170 * s); stroke(ctx, shade("#5A4030", .22), 5 * s, .7)
+    for dx, dy in ((-48, -230), (48, -225)):
+        ctx.move_to(x + sw * .2, y - 155 * s); ctx.line_to(x + dx * s + sw * .6, y + dy * s); stroke(ctx, OUT, 14 * s)
+        ctx.move_to(x + sw * .2, y - 155 * s); ctx.line_to(x + dx * s + sw * .6, y + dy * s); stroke(ctx, "#5A4030", 9 * s)
+    # Back shadow lobes, mid canopy cluster, and sunward highlight tufts
+    lobes = [(-86, -242, 74, 62), (82, -238, 72, 60), (-42, -310, 78, 66), (44, -304, 76, 64), (0, -248, 96, 70)]
+    dark_c = shade(c, -.24); hi_c = mix(c, rim, .35) if rim else shade(c, .22)
+    for dx, dy, rx, ry in lobes:
+        ell(ctx, x + dx * s + sw * .85, y + (dy + 12) * s, rx * s, ry * s); fs(ctx, dark_c, OUT, 4.5 * s)
+    for i, (dx, dy, rx, ry) in enumerate(lobes):
+        ell(ctx, x + dx * s + sw * (.85 + .08 * i), y + dy * s, rx * .92 * s, ry * .9 * s); fill(ctx, c)
+    for dx, dy, rx, ry in ((-38, -328, 48, 34), (24, -334, 42, 30), (62, -264, 34, 24)):
+        ell(ctx, x + dx * s + sw * 1.1, y + dy * s, rx * s, ry * s); fill(ctx, hi_c, .75)
 
 
 def bench(ctx, x, y, w=360, c="#6B4F3A"):

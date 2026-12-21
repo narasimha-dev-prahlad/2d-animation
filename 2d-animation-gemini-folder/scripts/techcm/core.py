@@ -42,6 +42,28 @@ import numpy as np  # noqa: E402
 W, H, FPS = 1920, 1080, 30
 TAU = math.tau
 
+CANVAS_PRESETS = dict(
+    yt1080=(1920, 1080),
+    yt1440=(2560, 1440),
+    shorts=(1080, 1920),
+    square=(1080, 1080),
+)
+
+
+def set_canvas(w, h, fps=None):
+    """Set canvas size (and optional fps) across core and any already-imported techcm modules."""
+    import sys
+    global W, H, FPS
+    W, H = int(w), int(h)
+    if fps is not None: FPS = int(fps)
+    _GRAIN.clear(); _VIG.clear()
+    for mod_name in ("techcm", "techcm.film", "techcm.water", "techcm.board", "techcm.stick", "techcm.empire", "techcm.vintage"):
+        m = sys.modules.get(mod_name)
+        if m is not None:
+            m.W, m.H = W, H
+            if fps is not None and hasattr(m, "FPS"): m.FPS = FPS
+    return W, H
+
 # font roles -> bundled families (fontconfig falls back to a system font if one is missing)
 FONTS = dict(sans="Poppins", display="Anton", cond="Barlow Condensed", serif="IM FELL English",
              sc="IM FELL English SC", title="Cinzel Decorative", type="Special Elite",
@@ -396,6 +418,46 @@ def typed(s, u):
     return s[:int(round(len(s) * clamp(u)))]
 
 
+def has_indic(s):
+    """True if s contains Devanagari or Bengali characters (which need Pango/HarfBuzz shaping)."""
+    return any("\u0900" <= ch <= "\u09ff" for ch in s)
+
+
+_PANGO_WARNED = False
+
+
+def text_shaped(ctx, s, x, y, size=40, c="#ffffff", role="sans", align="left", a=1.0, max_w=None):
+    """Draw complex-script text (Bengali/Devanagari) via PangoCairo when gi is installed; falls back to text()."""
+    global _PANGO_WARNED
+    if not s or a <= 0: return 0
+    try:
+        import gi
+        gi.require_version("Pango", "1.0")
+        gi.require_version("PangoCairo", "1.0")
+        from gi.repository import Pango, PangoCairo
+        fam = "Noto Sans Bengali" if any("\u0980" <= ch <= "\u09ff" for ch in s) else FONTS.get(role, role)
+        layout = PangoCairo.create_layout(ctx)
+        layout.set_text(s, -1)
+        desc = Pango.FontDescription.from_string(f"{fam} {max(1, size):.1f}")
+        layout.set_font_description(desc)
+        pw, ph = layout.get_pixel_size()
+        if max_w and pw > max_w:
+            size = size * max_w / pw
+            layout.set_font_description(Pango.FontDescription.from_string(f"{fam} {max(1, size):.1f}"))
+            pw, ph = layout.get_pixel_size()
+        x0 = x - pw / 2 if align == "center" else x - pw if align == "right" else x
+        src(ctx, c, a)
+        ctx.move_to(x0, y - ph * 0.78)
+        PangoCairo.show_layout(ctx, layout)
+        ctx.new_path()
+        return pw
+    except Exception:
+        if not _PANGO_WARNED:
+            print("techcm: gi/PangoCairo unavailable; complex Indic text will not shape properly.")
+            _PANGO_WARNED = True
+        return text(ctx, s, x, y, size, c, role, align=align, a=a, max_w=max_w)
+
+
 def text_block(ctx, s, x, y, max_w, size=40, c="#ffffff", role="sans", lh=1.3, u=1.0, align="left", a=1.0, **kw):
     """Wrapped paragraph with optional type-on (u). Returns [(line, x0, baseline_y, width)] for exact underlines."""
     lines = wrap(ctx, s, max_w, role, size, kw.get("bold", False), kw.get("italic", False))
@@ -441,9 +503,9 @@ def blurred(draw, w, h, blur=3):
     return s, k
 
 
-def soft(ctx, draw, blur=3, a=1.0, w=W, h=H, op=None):
+def soft(ctx, draw, blur=3, a=1.0, w=None, h=None, op=None):
     """Draw something out of focus / as a soft shadow or glow. Works in the current transform's device space."""
-    s, k = blurred(draw, w, h, blur); paint(ctx, s, 0, 0, a, k, op)
+    s, k = blurred(draw, W if w is None else w, H if h is None else h, blur); paint(ctx, s, 0, 0, a, k, op)
 
 
 def glow(ctx, x, y, r, c, a=0.6):
@@ -463,10 +525,11 @@ def drop_shadow(ctx, x, y, w, h, r=10, blur=18, a=0.45, dy=10):
 class Cam:
     """2D film camera over a world. keys: [(t, cx, cy, zoom, rot_deg[, ease])]. Zoom eases in log space."""
 
-    def __init__(self, keys=None, hand=0.0, seed=1, bounds=(0, 0, W, H)):
+    def __init__(self, keys=None, hand=0.0, seed=1, bounds="canvas"):
         """bounds = the world rectangle the camera may show; the view is kept inside it so no empty edge ever appears.
         Zoom must be >= screen/world (1.0 for a 1920x1080 world). bounds=None switches the guard off."""
-        self.keys = keys or [(0, W / 2, H / 2, 1, 0)]; self.hand = hand; self.seed = seed; self.shakes = []; self.bounds = bounds
+        self.keys = keys or [(0, W / 2, H / 2, 1, 0)]; self.hand = hand; self.seed = seed; self.shakes = []
+        self.bounds = (0, 0, W, H) if bounds == "canvas" else bounds
 
     def shake(self, t0, amp=18, dur=0.5):
         self.shakes.append((t0, amp, dur)); return self
@@ -525,12 +588,34 @@ def grain(ctx, fi, amount=0.10, size=2, hold=2):
 
 
 def vignette(ctx, strength=0.45, c="#000000", inner=0.45):
-    key = (strength, c, inner)
+    key = (W, H, strength, c, inner)
     if key not in _VIG:
-        s, v = layer(W // 4, H // 4); v.scale(.25, .25)
-        v.set_source(rad(W / 2, H / 2, H * inner, math.hypot(W, H) / 2 * 1.05, [(0, c, 0), (.6, c, strength * .35), (1, c, strength)]))
+        s, v = layer(max(1, W // 4), max(1, H // 4)); v.scale(.25, .25)
+        r0 = min(W, H) * inner; r1 = math.hypot(W, H) / 2 * 1.05
+        v.set_source(rad(W / 2, H / 2, min(r0, r1 - 1), r1, [(0, c, 0), (.6, c, strength * .35), (1, c, strength)]))
         v.rectangle(0, 0, W, H); v.fill(); _VIG[key] = s
     paint(ctx, _VIG[key], 0, 0, 1, 4)
+
+
+def color_grade(surface, sat=1.0, contrast=1.0, brightness=0.0, warmth=0.0):
+    """Fast vectorized grade on a Cairo BGRX/BGRA surface: saturation, contrast, brightness, warmth."""
+    if sat == 1.0 and contrast == 1.0 and brightness == 0.0 and warmth == 0.0: return
+    sh, sw = surface.get_height(), surface.get_width()
+    arr = np.ndarray((sh, sw, 4), np.uint8, surface.get_data())
+    bgr = arr[..., :3].astype(np.float32) * (1.0 / 255.0)
+    if sat != 1.0:
+        lum = (0.114 * bgr[..., 0] + 0.587 * bgr[..., 1] + 0.299 * bgr[..., 2])[..., None]
+        bgr = lum + (bgr - lum) * sat
+    if contrast != 1.0:
+        bgr = (bgr - 0.5) * contrast + 0.5
+    if brightness != 0.0:
+        bgr = bgr + brightness
+    if warmth != 0.0:
+        bgr[..., 2] += warmth * 0.65   # red
+        bgr[..., 1] += warmth * 0.12   # green slight lift
+        bgr[..., 0] -= warmth * 0.55   # blue
+    arr[..., :3] = np.clip(bgr * 255.0, 0, 255).astype(np.uint8)
+    surface.mark_dirty()
 
 
 def bloom(ctx, surface, amount=0.18, thr=0.62):
@@ -580,4 +665,10 @@ FINISH = dict(  # per-style finishing presets: change numbers, not the pipeline
     stick=dict(grain=.045, vignette=.42, bloom=.20),
     empire=dict(grain=.06, vignette=.48, bloom=.08),
     clean=dict(grain=0, vignette=0, bloom=0),
+    # Vibrant YouTube-ready presets (higher color richness, lighter vignette, punchier bloom)
+    vibrant_water=dict(grain=.025, vignette=.30, bloom=.24, sat=1.22, contrast=1.08, warmth=.02),
+    vibrant_board=dict(grain=.03, vignette=.36, bloom=.16, sat=1.18, contrast=1.10, warmth=.04),
+    vibrant_stick=dict(grain=.025, vignette=.28, bloom=.28, sat=1.20, contrast=1.08, warmth=.05),
+    vibrant_empire=dict(grain=.03, vignette=.32, bloom=.14, sat=1.25, contrast=1.10, warmth=.05),
+    golden_hour=dict(grain=.025, vignette=.28, bloom=.26, sat=1.24, contrast=1.08, warmth=.10),
 )

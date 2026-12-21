@@ -1,5 +1,6 @@
 .venv/
 __pycache__/
+.pytest_cache/
 *.pyc
 *.pyo
 
@@ -10,8 +11,19 @@ work-*/final.mp4
 work-*/silent.mp4
 work-*/parts/
 work-*/stills/
+work-*/storyboard/
 work-*/qc_sheet.jpg
 work-*/sheet.png
+work-*/storyboard.png
+work-*/thumbnail.jpg
+work-*/captions.srt
+work-*/chapters.txt
+**/stills/
+**/storyboard/
+doctor_fonts.png
+thumbnail.jpg
+captions.srt
+chapters.txt
 *.mp4
 *.mp3
 *.wav

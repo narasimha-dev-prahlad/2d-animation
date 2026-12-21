@@ -22,6 +22,11 @@ PAL = dict(   # sky top, sky low, water top, water mid, water deep, light ray
     dusk=("#3B2F55", "#E08A5B", "#255E73", "#123C50", "#061723", "#FFD9A8"),
     night=("#0B1424", "#1F3148", "#123748", "#0A2330", "#030C13", "#8FB8D8"),
     river=("#8C9A86", "#D8D6B8", "#5E7F62", "#35523F", "#14231B", "#E6E9B8"),   # murky green: Ganga, Sundarbans, Chambal
+    # Vibrant YouTube-ready palettes
+    tropical=("#2E9FD6", "#A9E8F5", "#1EB4C4", "#0C6E85", "#042C3D", "#E8FCFF"),
+    sunset=("#4C2B6F", "#FF9A56", "#1C6E8C", "#0D3B59", "#051829", "#FFD89B"),
+    biolum=("#080E21", "#1B2E4E", "#0C3B5E", "#052038", "#020B16", "#4CF2FF"),
+    emerald_river=("#6FA892", "#E6E2B0", "#2E966C", "#185E45", "#08291E", "#F4F0A8"),
 )
 
 
@@ -42,7 +47,8 @@ def ocean(ctx, t, surf_y=180, pal="ocean", cam_x=0.0, rays=True, sun=None):
     ctx.set_source(lin(0, max(0, surf_y - 10), 0, H, [(0, p[2]), (.5, p[3]), (1, p[4])])); ctx.fill()
     top = max(0, surf_y)
     if rays:
-        for i, (bx, wt, wb, op) in enumerate([(260, 95, 250, .09), (580, 135, 320, .12), (940, 85, 230, .08), (1280, 145, 350, .11), (1620, 105, 270, .08)]):
+        for i, (fx, wt, wb, op) in enumerate([(.14, 95, 250, .11), (.30, 135, 320, .14), (.49, 85, 230, .10), (.67, 145, 350, .13), (.84, 105, 270, .10)]):
+            bx = fx * W
             x1 = (bx + 38 * math.sin(t * .7 + i * 1.3) - cam_x * .25) % (W + 300) - 150; x2 = x1 + 210
             k = op * (.8 + .2 * math.sin(t * 1.1 + i * 2.1))
             ctx.set_source(lin(x1, top, x2, H, [(0, p[5], k), (1, p[5], 0)]))
@@ -383,10 +389,11 @@ def boat(ctx, x, surf_y, t, s=1.0, kind="fishing", flip=False, a=1.0):
 # ====================================================================== MODE 2: top-down water
 def ocean_top(ctx, t, pal="ocean", cam=(0, 0)):
     """Looking straight down at open water: gradient, drifting caustic net and glints."""
-    p = PAL[pal]; ctx.set_source(rad(W * .5, H * .45, 100, W * .75, [(0, p[2]), (.55, p[3]), (1, p[4])])); ctx.rectangle(0, 0, W, H); ctx.fill()
-    for i in range(13):
+    p = PAL[pal] if isinstance(pal, str) else pal
+    ctx.set_source(rad(W * .5, H * .45, 100, math.hypot(W, H) * .6, [(0, p[2]), (.55, p[3]), (1, p[4])])); ctx.rectangle(0, 0, W, H); ctx.fill()
+    for i in range(int(H / 96) + 3):
         pts = [(x, i * 96 - 40 + 30 * math.sin((x + cam[0]) * .007 + t * .9 + i * 1.9) + 18 * math.sin((x + cam[0]) * .019 - t * 1.3 + i)) for x in range(-40, W + 80, 40)]
-        poly(ctx, pts, False); stroke(ctx, p[5], 2.4, .085)
+        poly(ctx, pts, False); stroke(ctx, p[5], 2.4, .095)
     r = rng(8)
     for i in range(40):
         gx, gy, ph = r.uniform(0, W), r.uniform(0, H), r.uniform(0, 6); k = max(0, math.sin(t * 2.2 + ph)) ** 6
@@ -428,16 +435,17 @@ def dim_bar(ctx, x0, x1, y, label, u=1.0, c=AMBER, size=44, a=1.0):
     e = ease_out(u); mx = (x0 + x1) / 2; xa, xb = lerp(mx, x0, e), lerp(mx, x1, e)
     ctx.move_to(xa, y); ctx.line_to(xb, y); stroke(ctx, c, 3, a)
     for xx in (xa, xb): ctx.move_to(xx, y - 16); ctx.line_to(xx, y + 16); stroke(ctx, c, 3, a)
-    w = text_w(ctx, label, "cond", size, True, track=.04)
-    w = min(w, (x1 - x0) * 1.6);
-    text(ctx, typed(label, seg(u, .35, 1)), mx - w / 2, y + size + 22, size, c, "cond", True, a=a, track=.04, shadow=("#000000", 0, 3, .5))
+    max_lw = max(80, abs(x1 - x0) * 1.6)
+    sz = fit(ctx, label, max_lw, "cond", size, True, track=.04)
+    w = text_w(ctx, label, "cond", sz, True, track=.04)
+    text(ctx, typed(label, seg(u, .35, 1)), mx - w / 2, y + sz + 22, sz, c, "cond", True, a=a, track=.04, shadow=("#000000", 0, 3, .5))
 
 
 # ====================================================================== MODE 4: navy blueprint HUD
 def hud_bg(ctx, t, title=None, sub=None, u=1.0, grid=60):
     """Engineering sheet: navy field, square grid, four corner brackets, a slow scan line and an optional title block."""
     src(ctx, NAVY); ctx.paint()
-    ctx.set_source(rad(W / 2, H / 2, 100, W * .7, [(0, "#12354A", .9), (1, "#12354A", 0)])); ctx.rectangle(0, 0, W, H); ctx.fill()
+    ctx.set_source(rad(W / 2, H / 2, 100, math.hypot(W, H) * .6, [(0, "#12354A", .9), (1, "#12354A", 0)])); ctx.rectangle(0, 0, W, H); ctx.fill()
     for i in range(0, W + grid, grid):
         ctx.move_to(i, 0); ctx.line_to(i, H); stroke(ctx, "#5FA8C8", 1, .22 if (i // grid) % 4 == 0 else .09)
     for j in range(0, H + grid, grid):
@@ -448,9 +456,9 @@ def hud_bg(ctx, t, title=None, sub=None, u=1.0, grid=60):
     for cx, cy, sx, sy_ in ((m, m, 1, 1), (W - m, m, -1, 1), (m, H - m, 1, -1), (W - m, H - m, -1, -1)):
         ctx.move_to(cx + sx * l, cy); ctx.line_to(cx, cy); ctx.line_to(cx, cy + sy_ * l); stroke(ctx, "#ffffff", 5, .95, cap="square")
     if title:
-        text(ctx, typed(title, seg(u, 0, .6)), 104, 132, 58, "#ffffff", "cond", True, track=.06)
-        if sub: text(ctx, typed(sub, seg(u, .3, 1)), 106, 176, 28, CYAN, "mono", a=.9, track=.05)
-        ctx.move_to(104, 196); ctx.line_to(104 + 420 * ease_out(u), 196); stroke(ctx, AMBER, 4)
+        text(ctx, typed(title, seg(u, 0, .6)), 104, 132, 58, "#ffffff", "cond", True, track=.06, max_w=W - 208)
+        if sub: text(ctx, typed(sub, seg(u, .3, 1)), 106, 176, 28, CYAN, "mono", a=.9, track=.05, max_w=W - 212)
+        ctx.move_to(104, 196); ctx.line_to(104 + min(420, W - 208) * ease_out(u), 196); stroke(ctx, AMBER, 4)
 
 
 def callout(ctx, p, q, label, sub=None, u=1.0, c="#ffffff", size=34, side=1):
@@ -487,9 +495,9 @@ def donut(ctx, cx, cy, r, frac, label, u=1.0, c=AMBER, sub=None):
 
 def stages(ctx, labels, u, y=760, active=None, c=AMBER):
     """Three (or more) progression cards joined by arrows, lighting up one by one."""
-    n = len(labels); w = min(440, (W - 240) / n - 40); x0 = (W - (n * w + (n - 1) * 60)) / 2
+    n = len(labels); gap = 60; w = max(120, min(440, (W - 240 - (n - 1) * gap) / n)); x0 = (W - (n * w + (n - 1) * gap)) / 2
     for i, lab in enumerate(labels):
-        uu = stagger(u, i, n, .8); x = x0 + i * (w + 60); on = active is None or i <= active
+        uu = stagger(u, i, n, .8); x = x0 + i * (w + gap); on = active is None or i <= active
         if uu <= 0: continue
         ctx.save(); k = max(.05, back_out(seg(uu, 0, .6))); ctx.translate(x + w / 2, y + 60); ctx.scale(k, k); ctx.translate(-w / 2, -60)
         rrect(ctx, 0, 0, w, 120, 12); fill(ctx, "#0D2A3D", .95, keep=True); stroke(ctx, c if on else "#3B6077", 3)
@@ -515,6 +523,7 @@ def stamp(ctx, x, y, label, t, t0, c=CRIMSON, angle=-9, size=110, a=1.0):
     if d < 0: return
     k = max(.05, 1 + 1.6 * (1 - ease_out(clamp(d / .16), 4))) * (1 + .05 * math.exp(-d * 9) * math.sin(d * 40)); al = a * clamp(d / .08)
     ctx.save(); ctx.translate(x, y); ctx.rotate(math.radians(angle)); ctx.scale(k, k)
+    ctx.push_group()  # isolate DEST_OUT worn-ink holes so they never punch through the underlying scene
     w = text_w(ctx, label, "display", size, track=.05) + size * .7; h = size * 1.45
     rrect(ctx, -w / 2, -h / 2, w, h, 12); stroke(ctx, c, size * .09, al * .92)
     rrect(ctx, -w / 2 + size * .13, -h / 2 + size * .13, w - size * .26, h - size * .26, 8); stroke(ctx, c, size * .03, al * .8)
@@ -523,6 +532,7 @@ def stamp(ctx, x, y, label, t, t0, c=CRIMSON, angle=-9, size=110, a=1.0):
     ctx.set_operator(cairo.OPERATOR_DEST_OUT)
     for _ in range(46):
         ell(ctx, r.uniform(-w / 2, w / 2), r.uniform(-h / 2, h / 2), r.uniform(2, 9), r.uniform(1, 4)); fill(ctx, "#000", .55)
+    ctx.pop_group_to_source(); ctx.set_operator(cairo.OPERATOR_OVER); ctx.paint()
     ctx.restore()
 
 
@@ -531,11 +541,11 @@ def journal(ctx, t, lines, u, date=None, underline=None, ink_u=0.0, title=None, 
     """Old expedition notebook on a dark desk. lines = list of strings, written on over u (0..1).
     underline=(line_index, 'exact phrase') draws a crimson ink line under that phrase as ink_u goes 0 -> 1.
     sketch(ctx) optionally draws a small ink drawing in the page's bottom-right corner (page is 1460 x 860; keep the sketch right of x=900, below y=520)."""
-    ctx.set_source(rad(W / 2, H / 2, 200, W * .75, [(0, "#3A2B20"), (1, "#120C08")])); ctx.rectangle(0, 0, W, H); ctx.fill()
-    for i in range(18):                                   # desk wood grain
+    ctx.set_source(rad(W / 2, H / 2, 200, math.hypot(W, H) * .6, [(0, "#3A2B20"), (1, "#120C08")])); ctx.rectangle(0, 0, W, H); ctx.fill()
+    for i in range(int(H / 64) + 3):                      # desk wood grain
         yy = i * 64 + 20 * noise1(i, 3); poly(ctx, [(x, yy + 8 * noise1(x * .004 + i, 5)) for x in range(0, W + 80, 80)], False); stroke(ctx, "#000000", 3, .12)
-    pw, ph = 1460, 860; drift = 6 * math.sin(t * .4)
-    ctx.save(); ctx.translate(W / 2, H / 2 + drift * .4); ctx.rotate(math.radians(tilt + .15 * math.sin(t * .3))); k = 1 + .02 * smooth(u); ctx.scale(k, k); ctx.translate(-pw / 2, -ph / 2)
+    pw, ph = 1460, 860; drift = 6 * math.sin(t * .4); fit_s = min(1.0, (W - 80) / pw, (H - 120) / ph)
+    ctx.save(); ctx.translate(W / 2, H / 2 + drift * .4); ctx.rotate(math.radians(tilt + .15 * math.sin(t * .3))); k = fit_s * (1 + .02 * smooth(u)); ctx.scale(k, k); ctx.translate(-pw / 2, -ph / 2)
     drop_shadow(ctx, 0, 0, pw, ph, 6, 34, .6, 18)
     ctx.rectangle(0, 0, pw, ph); fill(ctx, CREAM)
     ctx.set_source(lin(0, 0, pw, ph, [(0, "#ffffff", .25), (.5, "#ffffff", 0), (1, "#8A6A3A", .22)])); ctx.rectangle(0, 0, pw, ph); ctx.fill()

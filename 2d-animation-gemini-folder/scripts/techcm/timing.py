@@ -35,10 +35,14 @@ def sentences(text):
 
 
 def weight(s):
-    """Rough spoken length of a sentence: syllables for Roman text, letters for Devanagari, extra for digits and pauses."""
+    """Rough spoken length of a sentence: syllables for Roman text, aksharas for Devanagari/Bengali, extra for digits and pauses."""
     w = 0
     for word in s.split():
-        if re.search(r"[ऀ-ॿ]", word): w += max(1, len(re.findall(r"[ऄ-हक़-ॡ]", word)) - len(re.findall("्", word)))
+        if re.search(r"[\u0900-\u097f]", word):
+            w += max(1, len(re.findall(r"[\u0904-\u0939\u0958-\u0961]", word)) - len(re.findall("\u094d", word)))
+        elif re.search(r"[\u0980-\u09ff]", word):
+            # Bengali consonants + independent vowels, subtracting virama (্) conjuncts
+            w += max(1, len(re.findall(r"[\u0985-\u0994\u0995-\u09b9\u09dc-\u09df]", word)) - len(re.findall("\u09cd", word)))
         elif re.search(r"\d", word): w += 2 * len(re.findall(r"\d", word))
         else: w += max(1, len(re.findall(r"[aeiouy]+", word.lower())))
     return w + 0.6 * len(re.findall(r"[,;:—-]", s))
@@ -78,6 +82,13 @@ class _S:
     def __init__(self, d): self.__dict__.update(d); self.dur = self.end - self.start
 
 
+def _srt_ts(t):
+    t = max(0.0, float(t))
+    ms = int(round(t * 1000))
+    hh, rem = divmod(ms, 3600000); mm, rem = divmod(rem, 60000); ss, mmm = divmod(rem, 1000)
+    return f"{hh:02d}:{mm:02d}:{ss:02d},{mmm:03d}"
+
+
 class Timing:
     """Loaded timing.json. T[i] = sentence i (.start .end .dur .text). T.at('phrase') = when that phrase is spoken."""
 
@@ -93,6 +104,15 @@ class Timing:
         if not hits: raise KeyError(f"'{phrase}' is not in the script")
         s = hits[min(nth, len(hits) - 1)]; k = s.text.lower().index(phrase.lower()) / max(1, len(s.text))
         return round(s.start + (s.dur - min(s.pause_after, s.dur * .5)) * k, 2)
+
+    def export_srt(self, out_path):
+        """Write sentence-level SRT subtitles ready for YouTube Studio upload."""
+        lines = []
+        for idx, s in enumerate(self.s, 1):
+            end = max(s.start + 0.25, s.end - min(0.08, s.pause_after * 0.5))
+            lines.append(f"{idx}\n{_srt_ts(s.start)} --> {_srt_ts(end)}\n{s.text.strip()}\n")
+        Path(out_path).write_text("\n".join(lines), encoding="utf-8")
+        return Path(out_path)
 
 
 def main():

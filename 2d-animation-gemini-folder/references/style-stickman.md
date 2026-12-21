@@ -4,7 +4,8 @@ Flat 2D stick characters that act, in lit sets, shot like a short film. Module: 
 
 ## The look (never bends)
 
-- Warm and restrained: purple to coral to amber dusk sky, teal accents, warm windows, rim light, vignette, fine grain.
+- Warm and vibrant: `SKY` includes `golden` (vivid sunset), `festival` (indigo/magenta/marigold), and `neon_night` (electric cyan/pink accents) alongside `dusk`, `day`, `night`, `dawn`, and `storm`. Use `Film(finish="vibrant_stick")` for stronger glow and lighter vignette.
+- Trees render with ground contact shadows, forked trunks, multi-tier shaded foliage, and optional rim highlight. Streetlamps and room lamps cast warm floor bounce pools.
 - Characters: round head, hoodie body, thick stick limbs with a dark outline. Hero = cream face, coral hoodie. Friend = black head with light eyes, mustard hoodie. Others in `st.CHARS` (`woman stranger boss kid elder villain`). Add one by copying a colour entry; never change proportions.
 - No decorative circles: no bokeh, sparkles, floating dots or glowing balls. Reflections are long soft smears.
 - Depth from layers, light shafts, glow on real light sources, and wet-floor reflections.

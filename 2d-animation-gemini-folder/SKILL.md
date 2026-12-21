@@ -1,91 +1,108 @@
 ---
-name: techcm-2d-animation
-description: TechCM Creative 2D animation studio. Makes 1080p animated videos from code in four styles - water documentary, evidence board, stickman story, and animated empire maps - for Indian audiences in Hinglish.
+name: 2d-animation
+description: TechCM Creative 2D animation studio for YouTube and Shorts. Generates vibrant, high-contrast 1080p/1440p/9:16 animated videos entirely from code in four styles - 2D water documentary, evidence-board documentary, stickman story, and animated-map empire history - supporting Bengali, Hinglish, Hindi, and English narration with sound effects, thumbnails, SRT captions, and chapters.
 ---
-# TechCM Creative - 2D Animation
-
-One skill, four video styles, one pipeline: **pick a style -> pick a viral topic -> pick a length -> get the voiceover script -> upload the voiceover -> get the finished video with sound effects.** Every frame is drawn by code from the bundled TechCM engine (`scripts/techcm/`), so each style looks the same in every video. Nothing is downloaded and no AI video tool is used.
-
-## Opening banner
-
-The first line of your first reply in a conversation that uses this skill is exactly this heading, before anything else:
 
 # **TECHCM CREATIVE - 2D ANIMATION STUDIO**
 
+One skill, four video styles, one YouTube-ready pipeline: **pick style + color look -> pick viral topic -> pick format, length & language -> get voiceover script -> upload voiceover -> get finished video, thumbnail, SRT captions, chapters & sound effects.** Every frame is drawn by code from `scripts/techcm/`, offline and deterministic.
+
 ## The four styles
 
-| # | Style | What it looks like | Engine module | Style guide |
-|---|---|---|---|---|
-| 1 | **2D Water Animation** | Flat vector sea creatures in lit water, top-down shots, amber wireframe size comparisons, navy blueprint HUD, journal cards | `techcm.water` | `references/style-water.md` |
-| 2 | **Documentary** | One camera gliding over an evidence board: pinned photos, documents, maps, red string, marker circles, stamps, vintage film inserts | `techcm.board`, `techcm.vintage` | `references/style-documentary.md` |
-| 3 | **Stickman** | Stick characters that act, in lit dusk sets with rim light, rain and reflections | `techcm.stick` | `references/style-stickman.md` |
-| 4 | **Empire** (Ottoman-Empire kind) | A living parchment map with real coastlines, territory spreading like ink, campaign arrows, battles, a rolling year, plus illustrated scenes of rulers, armies, forts and ships | `techcm.empire` | `references/style-empire.md` |
+| # | Style | What it looks like | Engine module | Vibrant preset | Style guide |
+|---|---|---|---|---|---|
+| 1 | **2D Water Animation** | Flat vector sea creatures in vivid lit water, top-down shots, amber wireframe size comparisons, navy blueprint HUD, journal cards | `techcm.water` | `vibrant_water` (`tropical`, `sunset`, `biolum`, `emerald_river`) | `references/style-water.md` |
+| 2 | **Documentary** | One camera gliding over a lit evidence board: pinned photos, documents, maps, red string, marker circles, stamps, vintage film inserts | `techcm.board`, `techcm.vintage` | `vibrant_board` (`cork_warm`, `dossier_navy`, `paper_bright`, `slate_teal`) | `references/style-documentary.md` |
+| 3 | **Stickman** | Stick characters that act, in vibrant lit sets with layered trees, rim light, lamp bounce, rain, and wet-floor reflections | `techcm.stick` | `vibrant_stick` (`golden`, `festival`, `neon_night`) | `references/style-stickman.md` |
+| 4 | **Empire** (animated map history) | Living parchment map with real coastlines, coastal glow, spreading ink territory, campaign arrows, battles, rolling year, plus illustrated scenes | `techcm.empire` | `vibrant_empire` (`em.set_palette("vibrant")`) | `references/style-empire.md` |
 
 ## The pipeline
 
-Follow the stages in order. Ask one thing at a time and wait for the answer. If the user has already given a later-stage input (a style, a topic, a length, a finished voiceover), skip the stages it answers.
+Follow stages in order. Ask one thing at a time and wait for the answer. Skip any stage the user already answered.
 
-### Stage 1 - Ask which style
+### Stage 1 - Pick style and color look
 
-After the banner, ask which kind of video they want and show the four choices as a numbered list with one line each (the table above, shortened). Do nothing else until they choose. "2D animation" with no further detail means: ask this question.
+Show the four styles as a short numbered list and ask which **color look** they want:
+- **Vibrant YouTube** *(default recommended)* — richer colors, stronger contrast, glowing highlights, lighter vignette (built for high CTR & mobile viewing).
+- **Classic Archival** — muted earthy/sepia tones for restrained documentary mood.
 
-### Stage 2 - Suggest topics that are going viral now
+### Stage 2 - Suggest viral topics
 
-Read `references/topics-playbook.md`. Search the web for what is getting views right now in the chosen style's niche, then suggest **6 topics** in a table: a curiosity-driven Hinglish title, the one-line hook, why it is working now, and a clickable source. At least two must have a clear Indian angle. Offer "or tell me your own topic". Every topic must be a real, checkable story or fact. Ask them to pick one by number.
+Read `references/topics-playbook.md`. Search the web for what performs right now in the chosen niche, then suggest **6 topics** in a table: curiosity-driven title (in the user's target language/audience), one-line hook, thumbnail concept, why it works now, and a clickable source. Offer "or tell me your own topic". Every topic must be a real, checkable story or fact.
 
-### Stage 3 - Ask the length: 1 minute, 3 minutes or 6 minutes
+### Stage 3 - Pick format, length, and language
 
-Always ask this before writing anything. Offer exactly these three choices and say what each means:
+Confirm all three before writing the script:
 
-| Length | Words (Hinglish) | Scenes | Rough render time |
+| Format | Preset | Resolution | Best for |
+|---|---|---|---|
+| **YouTube Long-Form** *(default)* | `yt1080` (or `yt1440`) | 1920x1080 (16:9) | 1m, 3m, 6m stories & explainers |
+| **YouTube Shorts / Reels** | `shorts` | 1080x1920 (9:16) | 30-60 s vertical hooks |
+
+| Length | Approximate words | Scenes | Rough render time |
 |---|---|---|---|
 | **1 minute** | 130-145 | 8-12 | a few minutes |
 | **3 minutes** | 390-430 | 22-32 | 10-25 minutes |
 | **6 minutes** | 790-860 | 45-60 | 25-60 minutes |
 
-In the same message, say the narration will be in Hinglish unless they ask for Hindi or English. Do not write the script until the length is confirmed. A custom length is fine if they ask for one.
+Supported narration languages: **Bengali**, **Hinglish**, **Hindi**, **English** (ask which; remember on-screen labels stay short Roman-script unless `doctor.py` confirms `gi` / Pango shaping is installed).
 
-### Stage 4 - Write the script and give the voiceover text
+### Stage 4 - Write the script and voiceover text
 
-Read `references/script-playbook.md` and the chosen style guide. Search to verify every date, name, number and comparison. Then deliver, in this order:
-
-1. **Voiceover text** - only the spoken words, in one copy block, ready to paste into ElevenLabs or any text-to-speech site. No timestamps, labels, sound notes or scene notes inside it. Numbers written as they are spoken.
-2. An offer of the same text in **Devanagari**, which many Hindi voices pronounce better.
-3. **Shot plan** - a table with one row per sentence or beat: what is on screen, which engine function draws it, camera, and sound. This is the director's version and is never pasted into a voice tool.
-4. **Sources** for the facts.
-5. The next step, in one line: generate the voiceover from the text, download the MP3 or WAV, and upload it here. Mention they can ask for a storyboard first.
-
-If they ask for a storyboard, build the film file now with estimated timings and run `python3 film.py storyboard`: the frames come from the real engine, so what they approve is what they get. Use the image tool only if code cannot run.
+Read `references/script-playbook.md` and the chosen style guide. Verify every date, name, number, and comparison via web search. Deliver in this order:
+1. **Voiceover text** — only the spoken words in one copy block ready for ElevenLabs or any TTS tool. No timestamps, labels, sound notes, or bracketed cues inside it. Numbers written as spoken.
+2. Offer script-native text (**Bengali script** for Bengali voices, **Devanagari** for Hindi voices) if helpful for TTS pronunciation.
+3. **Shot plan** — table with one row per sentence/beat: visual, engine function, palette/mode, camera move, and sound cue.
+4. **Thumbnail hook** — one short 2-4 word visual title + frame idea.
+5. **Verified sources**.
+6. Next step: generate the voiceover (MP3/WAV) and provide it here (or request a `storyboard` first).
 
 ### Stage 5 - Voiceover in, video out
 
-When the audio file arrives, read `references/engine.md` and `references/voiceover-and-sound.md`, then:
+Read `references/engine.md` and `references/voiceover-and-sound.md`:
 
-1. **Check the machine:** `python3 SKILL/scripts/doctor.py`. `SKILL` is the absolute path of the folder holding this file; find it once and reuse it. If doctor says NOT READY, stop and say exactly what is missing; offer the script and shot plan, which need no rendering. If the skill's files are readable to you but are not on the code environment's disk, write `scripts/techcm/*.py`, `scripts/*.py` and the style's example there yourself, copying them exactly, plus `assets/geo.json` for map videos; without `assets/fonts.json` and `assets/sfx.json` the engine still runs, using system fonts and synthesized sounds, and you must tell the user that.
-2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire> work` creates `work/film.py` from that style's worked example.
-3. **Time the voiceover:** save the exact voiceover text as `work/script.txt`, then `python3 SKILL/scripts/align.py voice.mp3 work/script.txt --out work/timing.json`. Listen to the audio yourself as well if you can, and correct any sentence start that is clearly off. Show the user a short timing table.
-4. **Write the film:** replace the example scenes in `work/film.py` with this video's scenes. Take every scene boundary and every mark from `timing.json` (`T[i].start`, `T.at("spoken phrase")`), never from the word-count estimate. Add `film.voice("voice.mp3")`, the sound cues and the beds. Keep the engine untouched: compose its functions; draw extra props with the same helpers and palette.
-5. **Check stills before rendering:** `python3 film.py stills t1,t2,...` at the busiest moment of every scene, then open `sheet.png` and look. Fix what is wrong and repeat. Two rounds is normal. Use the checklist in the style guide.
-6. **Render:** `python3 film.py all --out final.mp4`. It renders in chunks across the CPU cores, mixes the sound, and writes `final.mp4` plus `qc_sheet.jpg`. If the command times out, **run the same command again**: finished chunks are kept and it resumes. For 3 and 6 minute videos expect several runs; keep going until it prints `FINAL`. Tell the user the expected wait before you start. After a fix, `--redo 42-50` re-renders only those seconds. If the file must be smaller, add `--crf 26`.
+1. **Check the machine:** `python3 SKILL/scripts/doctor.py` (use `.venv/bin/python` when present). Report missing dependencies clearly, plus Bengali font / `gi` shaping status.
+2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire> work`.
+3. **Align the voiceover:** save exact spoken text as `work/script.txt`, then run `python3 SKILL/scripts/align.py voice.mp3 work/script.txt --out work/timing.json`. Bengali (`\u0980-\u09ff`) and Devanagari (`\u0900-\u097f`) akshara weighting are built in. Show the user a concise timing table.
+4. **Build `work/film.py`:**
+   - Use `Film(preset="yt1080"|"shorts"|"yt1440", finish="vibrant_<style>")` (never monkey-patch `_C.W, _C.H`).
+   - For Empire films, call `em.set_palette("vibrant")` (or `"classic"`).
+   - For Board films, prefer `cork_warm` / `dossier_navy` / `paper_bright` / `slate_teal` and `grade="warm"` or `"color"` when color helps storytelling.
+   - Pin every scene and mark to `timing.json` (`T[i].start`, `T.at("phrase")`). Add `film.voice("voice.mp3")`, beds, and cues.
+   - Never edit engine files inside a film file; compose helpers cleanly.
+5. **Visual QA before full render:** run `python3 film.py stills t1,t2,...` at every busy beat, open `sheet.png`, and fix:
+   - Clipped stamps, cards, or labels outside safe margins.
+   - Overlapping cards or text colliding with faces/elements.
+   - Sparse/empty flat frames lacking depth, light source, or motion.
+   - Text overflow or unreadable font size (<34 px on 1080p).
+   Repeat until clean (two rounds is normal).
+6. **Render (YouTube-ready):** `python3 film.py all --out final.mp4` (defaults to `--profile youtube`: H.264 High Level 4.2, BT.709 color tags, `crf 19`, `maxrate 12M`, two-pass `-14 LUFS` / `-1.0 dBTP`, `+faststart`). Chunked and resumable: re-run the same command after a timeout. Use `--redo a-b` after targeted fixes, or `--profile small` for compact previews.
 
-Never deliver a slideshow of still images, a zoom over a picture, or a shorter video than the voiceover. If rendering truly cannot finish, say so and give what exists.
+### Stage 6 - Check and YouTube Delivery Pack
 
-### Stage 6 - Check and deliver
-
-Open `qc_sheet.jpg` (frames from the encoded file) and check it against the style guide's checklist. Then show the MP4 with a short note: length, resolution, what the sound contains, and the measured loudness from the mix report. Say plainly that you measured the sound but cannot hear it, so they should listen once. Do not claim checks you did not run. Offer three title options and a thumbnail idea in the same style.
+1. Inspect `qc_sheet.jpg` (frames from the encoded MP4) against the style checklist.
+2. Generate YouTube publishing assets:
+   - `python3 film.py thumb --at <best-sec> --title "<2-4 WORD HOOK>" --out thumbnail.jpg`
+   - `python3 film.py srt --out captions.srt` (ready for YouTube Studio CC upload)
+   - `python3 film.py chapters --out chapters.txt` (paste into YouTube description)
+3. Deliver:
+   - `final.mp4` note: length, resolution, profile, sound summary, and measured loudness from mix report. State plainly that audio was **measured, not heard**.
+   - **3 high-CTR YouTube title options** + **description template with chapters & sources**.
+   - `thumbnail.jpg` and `captions.srt` paths.
+   - Optional: offer burned-in styled captions only if the user explicitly asks (SRT upload is preferred for long-form YouTube).
 
 ## Rules that hold in every style
 
-- **Consistency is the product.** Each style has one palette, one set of fonts (bundled in `assets/fonts.json`), one character build and one finish preset. Do not restyle them per video, and do not rewrite engine code inside a film file. A new video is new scenes made from the same parts.
-- **Motion quality.** Read `references/motion-craft.md` before writing scenes. Nothing is ever frozen; every move has an ease; every reveal has a sound; marks land on the spoken word.
-- **Language.** Hinglish narration in Roman script by default, the way an Indian YouTube storyteller talks. On-screen labels are short Roman-script English or Hinglish, 2-4 words, never full subtitles. Devanagari on screen only if asked, and only after the test in `references/engine.md`.
-- **Facts.** Real stories only, verified by search, with sources. Mark approximations on screen (`BORDERS APPROXIMATE`, `~`). Death and casualty numbers must be sourced and shown soberly.
-- **People.** Never use or fetch a real person's photo unless the user supplies one they have the right to use. Use the built-in silhouette, an illustrated figure, or a generated period-style picture. No likenesses of living people in stickman or empire figures.
-- **Care.** Respectful when a story touches religion, caste, regions, communities or real tragedies. No stereotypes. Never draw prophets, deities or holy figures as characters; show places, objects and maps instead. Violence stays non-graphic: flashes, smoke, silhouettes, intertitles.
-- **Maps of India** come from the bundled data, which draws India with its official outline. Do not redraw India's border by hand.
-- **Originality.** Reference videos the user shares are for patterns only (length, pacing, structure). Never copy a premise, line, shot or look from someone else's video.
-- **Sound.** Effects on by default in every style. Music bed off by default for water, on (dark drone) for documentary, off for stickman, on (epic bed) for empire; follow what the user asks. No downloaded music.
-- **Branding.** No watermark or channel logo in the video unless the user asks.
+- **Consistency & polish.** Use one palette, bundled font roles, and one finish preset per video. Default to **Vibrant YouTube** presets unless classic/archival is requested.
+- **Motion quality.** Read `references/motion-craft.md`. Every move eases, nothing freezes, every reveal has a sound cue placed 1-2 frames early, marks land on spoken words.
+- **Language & shaping.** Support Bengali, Hinglish, Hindi, and English narration. On-screen labels stay short (2-4 words) Roman-script unless `doctor.py` confirms `gi` / PangoCairo is installed for Indic shaping (`core.text_shaped`).
+- **Facts.** Verify real stories via search with clickable sources. Mark approximations on screen (`BORDERS APPROXIMATE`, `~`). Keep casualty counts sober and sourced.
+- **People.** Never fetch photos of real people. Use silhouettes, illustrated figures, or user-supplied/generated images.
+- **Care.** Respectful handling of religion, communities, and tragedies. Never draw prophets, deities, or holy figures as characters; show places, objects, books, ships, and maps. Violence stays non-graphic.
+- **Maps of India.** Always come from bundled `assets/geo.json` (official outline). Never redraw India's border by hand.
+- **Originality.** Reference videos inform pacing and structure only. Never copy lines, shots, or looks.
+- **Sound.** SFX on by default. Music beds: off for water/stickman unless asked, `drone` for documentary, `epic` low for empire. No downloaded copyrighted music.
+- **Branding.** No watermark or channel logo unless requested.
 
 ## What to read, and when
 
@@ -93,11 +110,11 @@ Open `qc_sheet.jpg` (frames from the encoded file) and check it against the styl
 |---|---|
 | `references/topics-playbook.md` | Stage 2 |
 | `references/script-playbook.md` | Stage 4 |
-| `references/style-<name>.md` | Stage 4, for the chosen style only |
+| `references/style-<name>.md` | Stage 4, chosen style |
 | `references/motion-craft.md` | Before writing scenes |
-| `references/engine.md` | Stage 5: the toolkit, commands, long renders, gotchas |
-| `references/voiceover-and-sound.md` | Stage 5: timing, sound design, the mix |
-| `examples/<style>_demo.py` | The worked example for the style: copy its structure |
-| `references/credits.md` | If asked what this is built on |
+| `references/engine.md` | Stage 5: presets, commands, encoding, gotchas |
+| `references/voiceover-and-sound.md` | Stage 5: timing, Bengali weights, sound design, mix |
+| `examples/<style>_demo.py` | Worked example to copy structure from |
+| `references/credits.md` | Attribution & licences |
 
-Tool names differ between assistants. "Search the web", "run code", "show the file" and "look at the image" mean whichever tools this environment provides for those jobs.
+Tool names vary across assistants ("search the web", "run code", "view image"). Use whichever tools the current environment provides.

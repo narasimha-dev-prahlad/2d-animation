@@ -20,28 +20,34 @@ from .water import stamp as _stamp
 RED = "#D0312D"
 WW, WH = 5000, 4100
 SURF = dict(cork=("#8A6238", "#6E4B28"), map=("#16282A", "#0F1D1F"), paper=("#EAE3D2", "#D9CFB8"), dossier=("#2A2B2E", "#1B1C1E"),
-            chalk=("#1E2A24", "#141C18"), digital=("#0B0D10", "#050608"))
+            chalk=("#1E2A24", "#141C18"), digital=("#0B0D10", "#050608"),
+            # Richer YouTube-ready surfaces
+            cork_warm=("#B67B43", "#7F4F24"), dossier_navy=("#24364E", "#121E2E"),
+            paper_bright=("#F7F0DC", "#E4D7B6"), slate_teal=("#1B434E", "#0E262E"))
 
 
 def load_image(path, w, h):
-    """Any image file -> cairo surface, cover-cropped to w x h (uses PIL if present, otherwise ffmpeg)."""
+    """Any image file -> cairo surface, cover-cropped to w x h (uses film.ffmpeg() including imageio_ffmpeg fallback)."""
+    from .film import ffmpeg
     path = str(path); w, h = int(w), int(h)
-    if not path.lower().endswith(".png") or True:
-        tmp = Path(tempfile.gettempdir()) / f"techcm_img_{abs(hash((path, w, h)))}.png"
-        if not tmp.exists():
-            ff = shutil.which("ffmpeg")
-            subprocess.run([ff, "-y", "-v", "error", "-i", path, "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}", "-frames:v", "1", str(tmp)], check=True)
-        return cairo.ImageSurface.create_from_png(str(tmp))
+    tmp = Path(tempfile.gettempdir()) / f"techcm_img_{abs(hash((path, w, h)))}.png"
+    if not tmp.exists():
+        subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", path, "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}", "-frames:v", "1", str(tmp)], check=True)
+    return cairo.ImageSurface.create_from_png(str(tmp))
 
 
-def archival(ctx, w, h, tone="#E6D7B4", strength=1.0):
-    """Grade whatever is already drawn in (0,0,w,h) like an old silver print: drop the colour, warm it, darken the edges."""
+def archival(ctx, w, h, tone="#E6D7B4", strength=1.0, mode="silver"):
+    """Grade (0,0,w,h). mode: 'silver' (desaturated archival), 'warm' (gentle golden tint keeping color), 'color' (clean contrast)."""
     ctx.save(); ctx.rectangle(0, 0, w, h); ctx.clip()
-    ctx.set_operator(cairo.OPERATOR_HSL_SATURATION); src(ctx, "#808080", strength); ctx.paint()
-    ctx.set_operator(cairo.OPERATOR_MULTIPLY); src(ctx, tone, .9); ctx.paint()
-    ctx.set_operator(cairo.OPERATOR_OVER); ctx.set_source(rad(w / 2, h / 2, min(w, h) * .3, max(w, h) * .75, [(0, "#000", 0), (1, "#1A120A", .45)])); ctx.paint()
-    r = rng(int(w + h))
-    for _ in range(int(w * h / 900)): ell(ctx, r.uniform(0, w), r.uniform(0, h), 1.2, 1.2); fill(ctx, "#fff" if r.random() > .5 else "#000", .12)
+    if mode == "silver":
+        ctx.set_operator(cairo.OPERATOR_HSL_SATURATION); src(ctx, "#808080", strength); ctx.paint()
+        ctx.set_operator(cairo.OPERATOR_MULTIPLY); src(ctx, tone, .9); ctx.paint()
+    elif mode == "warm":
+        ctx.set_operator(cairo.OPERATOR_SOFT_LIGHT); src(ctx, tone, .45 * strength); ctx.paint()
+    ctx.set_operator(cairo.OPERATOR_OVER); ctx.set_source(rad(w / 2, h / 2, min(w, h) * .35, max(w, h) * .78, [(0, "#000", 0), (1, "#1A120A", .35 if mode != "color" else .22)])); ctx.paint()
+    if mode == "silver":
+        r = rng(int(w + h))
+        for _ in range(int(w * h / 900)): ell(ctx, r.uniform(0, w), r.uniform(0, h), 1.2, 1.2); fill(ctx, "#fff" if r.random() > .5 else "#000", .12)
     ctx.restore()
 
 
@@ -100,26 +106,28 @@ class Board:
         if self._bg: return self._bg
         s, c = layer(WW // 2, WH // 2, alpha=False); c.scale(.5, .5); a, b = SURF[self.surface]; r = rng(self.seed)
         c.set_source(rad(WW / 2, WH / 2, 400, WW * .7, [(0, a), (1, b)])); c.paint()
-        n = dict(cork=5200, dossier=2600, chalk=2200, map=1500, paper=1200, digital=300)[self.surface]
+        n = dict(cork=5200, cork_warm=5200, dossier=2600, dossier_navy=2600, chalk=2200, map=1500, slate_teal=1500, paper=1200, paper_bright=1200, digital=300).get(self.surface, 1600)
         for _ in range(n):
             x, y = r.uniform(0, WW), r.uniform(0, WH)
-            if self.surface == "cork": ell(c, x, y, r.uniform(2, 9), r.uniform(2, 6)); fill(c, r.choice(("#3E2A14", "#B58A55", "#5A3C1E")), r.uniform(.15, .5))
+            if self.surface in ("cork", "cork_warm"): ell(c, x, y, r.uniform(2, 9), r.uniform(2, 6)); fill(c, r.choice(("#3E2A14", "#B58A55", "#5A3C1E")), r.uniform(.15, .5))
             elif self.surface == "chalk": c.move_to(x, y); c.line_to(x + r.uniform(-90, 90), y + r.uniform(-12, 12)); stroke(c, "#DDE6DF", r.uniform(4, 16), r.uniform(.008, .03))
             else: ell(c, x, y, r.uniform(20, 160), r.uniform(20, 120)); fill(c, "#ffffff" if r.random() > .5 else "#000000", r.uniform(.006, .02))
-        if self.surface in ("paper", "map", "digital"):
-            col = dict(paper="#8FA7B5", map="#7FB8B0", digital="#3C6E8C")[self.surface]
+        if self.surface in ("paper", "paper_bright", "map", "slate_teal", "digital"):
+            col = dict(paper="#8FA7B5", paper_bright="#94A8B8", map="#7FB8B0", slate_teal="#7AD4D0", digital="#3C6E8C")[self.surface]
             for i in range(0, WW, 100): c.move_to(i, 0); c.line_to(i, WH); stroke(c, col, 2, .18 if i % 500 else .32)
             for j in range(0, WH, 100): c.move_to(0, j); c.line_to(WW, j); stroke(c, col, 2, .18 if j % 500 else .32)
         if self.P:
-            c.save(); geo.land(c, self.P); fill(c, "#8FA79A" if self.surface == "map" else "#C9B98F", .5 if self.surface == "map" else .8, keep=True); stroke(c, "#D8E6DC" if self.surface == "map" else "#3A2A1C", 3, .7); c.restore()
+            c.save(); geo.land(c, self.P); fill(c, "#8FA79A" if self.surface in ("map", "slate_teal") else "#C9B98F", .55 if self.surface in ("map", "slate_teal") else .8, keep=True); stroke(c, "#D8E6DC" if self.surface in ("map", "slate_teal") else "#3A2A1C", 3, .75); c.restore()
             for rv in geo.rivers(self.P): poly(c, rv, False); stroke(c, "#5E8F9E", 3, .5)
+        # Subtle warm desk-lamp spotlight so dark boards stay readable and dimensional
+        c.set_source(rad(WW * .46, WH * .32, 120, WW * .55, [(0, "#FFE4B5", .12), (1, "#FFE4B5", 0)])); c.rectangle(0, 0, WW, WH); c.fill()
         self._bg = s; return s
 
     # ---- building
     def card(self, kind, x, y, w, rot=0.0, t0=0.0, image=None, draw=None, caption=None, title=None, lines=None, headline=None,
              date=None, h=None, grade=True, pin="pin", from_=(0, 260), size=None, hat=None):
         """kind: photo | polaroid | doc | note | news | map.  image=path or draw=fn(ctx,w,h) fills a picture area.
-        doc/note/news take title/headline + lines (strings). Returns the Card."""
+        grade: True/'silver' (old print), 'warm' (keeps rich color), 'color' (clean), or False. Returns the Card."""
         m = 26
         if kind in ("photo", "polaroid", "map"):
             ih = h or w * (.78 if kind != "polaroid" else .9); H_ = ih + (m * 2 if kind != "polaroid" else m + 150)
@@ -135,7 +143,7 @@ class Board:
             if image: c.scale(1 / k, 1 / k); c.set_source_surface(load_image(image, iw * k, ih * k), 0, 0); c.paint(); c.scale(k, k)
             elif draw: draw(c, iw, ih)
             else: silhouette(c, iw, ih, hat)
-            if grade: archival(c, iw, ih)
+            if grade: archival(c, iw, ih, mode=grade if isinstance(grade, str) else "silver")
             c.restore(); c.rectangle(m, m, iw, ih); stroke(c, "#2A1E14", 1.5, .5)
             if kind == "polaroid" and caption: text(c, caption, w / 2, ih + m + 96, 62, "#2B2118", "hand", align="center", max_w=w - 50)
         else:
@@ -238,7 +246,8 @@ class Board:
             if not (-200 < sx < W + 200 and -200 < sy < H + 200): continue
             tx, ty = sx + off[0], sy + off[1]; shown = typed(label, (t - t0) * 22 / max(1, len(label))) if not fin else label
             w = text_w(ctx, label, "mono", 34) + 36
-            ctx.move_to(sx, sy); ctx.line_to(tx + (0 if off[0] >= 0 else w), ty + 26); stroke(ctx, RED, 3, al); ell(ctx, sx, sy, 7, 7); fill(ctx, RED, al)
+            tx = clamp(tx, 36, max(36, W - w - 36)); ty = clamp(ty, 36, max(36, H - 88))
+            ctx.move_to(sx, sy); ctx.line_to(tx + (0 if tx >= sx else w), ty + 26); stroke(ctx, RED, 3, al); ell(ctx, sx, sy, 7, 7); fill(ctx, RED, al)
             ctx.rectangle(tx, ty, w, 52); fill(ctx, c, .92 * al); text(ctx, shown, tx + 18, ty + 38, 34, "#F4F1E8", "mono", a=al)
 
     def _pin(self, ctx, x, y):

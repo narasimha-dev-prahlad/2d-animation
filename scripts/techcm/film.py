@@ -3,12 +3,15 @@
 A film file builds a Film, adds scenes and sound cues, then calls film.run(). Commands:
   python film.py stills 2,5.5,9        -> stills/*.png + sheet.png   (check before rendering)
   python film.py storyboard            -> one frame per scene + storyboard.png
-  python film.py render [--jobs N] [--chunk 8] [--redo 12-20] [--fresh] [--crf 22]   -> silent.mp4
+  python film.py render [--jobs N] [--chunk 8] [--redo 12-20] [--fresh] [--crf 19] [--profile youtube|fast|small] -> silent.mp4
   python film.py audio                 -> audio.wav
+  python film.py thumb [--at SEC] [--title "TITLE"] [--sub "SUB"] [--out thumbnail.jpg]
+  python film.py srt [--timing timing.json] [--out captions.srt]
+  python film.py chapters [--out chapters.txt]
   python film.py all [--out x.mp4]     -> render + audio + final MP4 + qc_sheet.jpg
 Rendering is resumable: every chunk is its own file, so running the same command again continues.
 """
-import math, os, shutil, subprocess, sys, time
+import json, math, os, re, shutil, subprocess, sys, time
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -32,12 +35,24 @@ class Scene:
         self.dur = t1 - t0; self.u = 0.0; self.T = 0.0; self.fi = 0
 
 
+PROFILES = dict(
+    youtube=dict(preset="medium", crf=19, maxrate="12M", bufsize="24M", extra=("-profile:v", "high", "-level", "4.2", "-bf", "2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709")),
+    fast=dict(preset="veryfast", crf=22, maxrate="6M", bufsize="12M", extra=()),
+    small=dict(preset="veryfast", crf=26, maxrate="4M", bufsize="8M", extra=()),
+)
+
+
 class Film:
-    def __init__(self, dur=None, fps=30, finish="clean", bg="#000000", fade_in=0.4, fade_out=0.6, workdir=None):
+    def __init__(self, dur=None, fps=30, finish="clean", bg="#000000", fade_in=0.4, fade_out=0.6, workdir=None, preset=None, size=None):
+        if preset:
+            if preset not in C.CANVAS_PRESETS: raise KeyError(f"unknown preset '{preset}'. Have: {sorted(C.CANVAS_PRESETS)}")
+            C.set_canvas(*C.CANVAS_PRESETS[preset], fps=fps)
+        elif size:
+            C.set_canvas(size[0], size[1], fps=fps)
         self.fps, self.bg, self.fade_in, self.fade_out = fps, bg, fade_in, fade_out
         self.finish = dict(C.FINISH[finish]) if isinstance(finish, str) else dict(finish)
         self.scenes, self.overlays, self.cues, self.beds, self.voice_file = [], [], [], [], None
-        self._dur = dur; self.music = None; self.voice_at = 0.0; self.voice_gain = 0.0; self.crf = 22
+        self._dur = dur; self.music = None; self.voice_at = 0.0; self.voice_gain = 0.0; self.crf = 19; self.profile = "youtube"
         self.dir = Path(workdir or Path(sys.argv[0]).resolve().parent)
 
     # ---- building
@@ -101,6 +116,8 @@ class Film:
         if f.get("vignette"): C.vignette(ctx, f["vignette"])
         if f.get("grain"): C.grain(ctx, fi, f["grain"])
         if f.get("post"): f["post"](ctx, surf, T, fi)
+        if any(f.get(k, d) != d for k, d in (("sat", 1.0), ("contrast", 1.0), ("brightness", 0.0), ("warmth", 0.0))):
+            C.color_grade(surf, f.get("sat", 1.0), f.get("contrast", 1.0), f.get("brightness", 0.0), f.get("warmth", 0.0))
         k = min(C.seg(T, 0, self.fade_in) if self.fade_in else 1, C.seg(self.dur - T, 0, self.fade_out) if self.fade_out else 1)
         if k < 1: C.flash(ctx, 1 - C.smooth(k), "#000000")
         return surf
@@ -147,12 +164,13 @@ class Film:
     def _sheet(self, surfs, path, cols=3):
         cols = min(cols, len(surfs)); rows = math.ceil(len(surfs) / cols); tw = 1920 // cols; th = int(tw * H / W)
         S, c = C.layer(tw * cols, th * rows, alpha=False); C.src(c, "#111111"); c.paint()
+        bw = max(180, min(tw - 16, int(tw * 0.56)))
         for i, (t, s) in enumerate(surfs):
             x, y = (i % cols) * tw, (i // cols) * th
             c.save(); c.translate(x, y); c.scale(tw / W, th / H); c.set_source_surface(s, 0, 0); c.paint(); c.restore()
-            C.rrect(c, x + 8, y + 8, 150, 34, 6); C.fill(c, "#000000", .7)
+            C.rrect(c, x + 8, y + 8, bw, 34, 6); C.fill(c, "#000000", .72)
             sc = self._scene_at(t)
-            C.text(c, f"{t:.2f}s  {sc.name[:14]}", x + 16, y + 32, 20, "#ffffff", "mono", max_w=134)
+            C.text(c, f"{t:.2f}s  {sc.name[:24]}", x + 16, y + 32, 20, "#ffffff", "mono", max_w=bw - 16)
         S.write_to_png(str(path))
 
     def _scene_at(self, T):
@@ -165,19 +183,25 @@ class Film:
 
     def _render_range(self, a, b, path):
         tmp = str(path) + ".tmp.mp4"   # chunks are encoded once at delivery quality; the final step only joins them
-        p = subprocess.Popen([ffmpeg(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}",
-                              "-r", str(self.fps), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(self.crf),
-                              "-maxrate", "6M", "-bufsize", "12M", "-pix_fmt", "yuv420p", "-g", str(self.fps), tmp], stdin=subprocess.PIPE)
+        pf = PROFILES.get(self.profile, PROFILES["youtube"])
+        cmd = [ffmpeg(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}",
+               "-r", str(self.fps), "-i", "-", "-c:v", "libx264", "-preset", pf["preset"], "-crf", str(self.crf),
+               "-maxrate", pf["maxrate"], "-bufsize", pf["bufsize"], *pf["extra"], "-pix_fmt", "yuv420p", "-g", str(self.fps), tmp]
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         for fi in range(a, b):
             p.stdin.write(bytes(self.frame(fi).get_data()))
         p.stdin.close()
         if p.wait() == 0: os.replace(tmp, path)
 
-    def render(self, out="silent.mp4", jobs=0, chunk=8.0, redo=None, fresh=False, crf=22):
-        parts = self.dir / "parts"; self.crf = crf
-        if (parts / "crf.txt").exists() and (parts / "crf.txt").read_text() != str(crf): fresh = True
+    def render(self, out="silent.mp4", jobs=0, chunk=8.0, redo=None, fresh=False, crf=None, profile="youtube"):
+        parts = self.dir / "parts"
+        if profile not in PROFILES: raise KeyError(f"unknown profile '{profile}'. Have: {sorted(PROFILES)}")
+        self.profile = profile
+        self.crf = PROFILES[profile]["crf"] if crf is None else crf
+        sig = f"{profile}:{self.crf}:{W}x{H}:{self.fps}"
+        if (parts / "crf.txt").exists() and (parts / "crf.txt").read_text() != sig: fresh = True
         if fresh and parts.exists(): shutil.rmtree(parts)
-        parts.mkdir(exist_ok=True); (parts / "crf.txt").write_text(str(crf))
+        parts.mkdir(exist_ok=True); (parts / "crf.txt").write_text(sig)
         n = self.frames; step = max(1, int(chunk * self.fps)); todo = []; files = []
         for a in range(0, n, step):
             b = min(n, a + step); f = parts / f"c_{a:06d}_{b:06d}.mp4"; files.append(f)
@@ -211,16 +235,76 @@ class Film:
         m.export(self.dir / out); print(m.report())
         return self.dir / out
 
+    def _loudnorm_filter(self, audio_path, lufs=-14, tp=-1.0, lra=11):
+        """Measure audio with ffmpeg loudnorm pass 1, returning a linear two-pass filter string (or single-pass fallback)."""
+        p1 = subprocess.run([ffmpeg(), "-y", "-i", str(audio_path), "-af", f"loudnorm=I={lufs}:TP={tp}:LRA={lra}:print_format=json",
+                             "-f", "null", "-"], capture_output=True, text=True)
+        m = re.search(r"\{\s*\"input_i\"[\s\S]*?\}", p1.stderr)
+        if not m: return f"loudnorm=I={lufs}:TP={tp}:LRA={lra}"
+        try:
+            d = json.loads(m.group(0))
+            return (f"loudnorm=I={lufs}:TP={tp}:LRA={lra}:measured_I={d['input_i']}:measured_TP={d['input_tp']}:"
+                    f"measured_LRA={d['input_lra']}:measured_thresh={d['input_thresh']}:offset={d['target_offset']}:linear=true")
+        except Exception:
+            return f"loudnorm=I={lufs}:TP={tp}:LRA={lra}"
+
     def mux(self, silent="silent.mp4", audio="audio.wav", out="final.mp4", lufs=-14):
+        af = self._loudnorm_filter(self.dir / audio, lufs=lufs, tp=-1.0, lra=11)
         subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(self.dir / silent), "-i", str(self.dir / audio),
                         "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                        "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+                        "-af", af, "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
                         "-shortest", "-movflags", "+faststart", str(self.dir / out)], check=True)
         mb = (self.dir / out).stat().st_size / 1e6
         n = min(24, max(8, int(self.dur // 5)))
         subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(self.dir / out), "-vf",
                         f"fps={n}/{self.dur:.3f},scale=640:-1,tile={4}x{math.ceil(n / 4)}", "-frames:v", "1", str(self.dir / "qc_sheet.jpg")])
         print(f"FINAL {self.dir / out} | {self.dur:.1f}s, {mb:.0f} MB | QC sheet: {self.dir / 'qc_sheet.jpg'}", flush=True)
+
+    def thumb(self, at=None, title=None, sub=None, out="thumbnail.jpg", accent="#FFD23F"):
+        """Render a high-contrast YouTube thumbnail (1280x720 landscape, or 1080x1920 portrait) from a real frame."""
+        t = self.dur * 0.35 if at is None else float(at)
+        fi = min(self.frames - 1, max(0, int(round(t * self.fps))))
+        s = self.frame(fi); c = cairo.Context(s)
+        if title:
+            c.set_source(C.lin(0, H * 0.45, 0, H, [(0, "#000000", 0), (0.65, "#000000", 0.65), (1, "#000000", 0.88)]))
+            c.rectangle(0, H * 0.45, W, H * 0.55); c.fill()
+            sz = int(min(W, H) * 0.145)
+            ty = H * (0.80 if sub else 0.85)
+            tx = W / 2
+            C.text(c, title.upper(), tx, ty, sz, accent, "display", align="center", max_w=W * 0.90, shadow=("#000000", 6, 8, 0.92))
+            if sub:
+                C.text(c, sub.upper(), tx, ty + int(sz * 0.55), int(sz * 0.38), "#FFFFFF", "cond", bold=True, align="center",
+                       track=0.14, max_w=W * 0.85, shadow=("#000000", 3, 4, 0.85))
+        tmp_png = self.dir / ".thumb_tmp.png"
+        s.write_to_png(str(tmp_png))
+        tw, th = (1280, 720) if W >= H else (1080, 1920)
+        out_path = self.dir / out
+        subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(tmp_png), "-vf", f"scale={tw}:{th}",
+                        "-q:v", "2", str(out_path)], check=True)
+        tmp_png.unlink(missing_ok=True)
+        print(f"thumb: {out_path} ({tw}x{th} from {t:.2f}s)", flush=True)
+        return out_path
+
+    def srt(self, timing="timing.json", out="captions.srt"):
+        from .timing import Timing
+        t_path = Path(timing) if Path(timing).is_absolute() else self.dir / timing
+        out_path = Path(out) if Path(out).is_absolute() else self.dir / out
+        Timing.load(t_path).export_srt(out_path)
+        print(f"srt: {out_path}", flush=True)
+        return out_path
+
+    def chapters(self, out="chapters.txt"):
+        lines = []
+        for s in self.scenes:
+            mm, ss = divmod(max(0, int(round(s.t0))), 60)
+            label = s.name.replace("_", " ").strip().title() or "Scene"
+            lines.append(f"{mm:02d}:{ss:02d} {label}")
+        if not lines or not lines[0].startswith("00:00"):
+            lines.insert(0, "00:00 Intro")
+        out_path = self.dir / out
+        out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print(f"chapters: {out_path}\n" + "\n".join(lines), flush=True)
+        return out_path
 
     def run(self, argv=None):
         a = list(sys.argv[1:] if argv is None else argv); cmd = a[0] if a else "storyboard"
@@ -231,8 +315,11 @@ class Film:
         if cmd == "stills": self.stills([float(x) for x in a[1].split(",")])
         elif cmd == "storyboard": self.storyboard()
         elif cmd == "audio": self.audio()
+        elif cmd == "thumb": self.thumb(opt("--at", None, float), opt("--title", None), opt("--sub", None), opt("--out", "thumbnail.jpg"))
+        elif cmd == "srt": self.srt(opt("--timing", "timing.json"), opt("--out", "captions.srt"))
+        elif cmd == "chapters": self.chapters(opt("--out", "chapters.txt"))
         elif cmd in ("render", "all"):
-            self.render("silent.mp4", opt("--jobs", 0, int), opt("--chunk", 8.0, float), redo, "--fresh" in a, opt("--crf", 22, int))
+            self.render("silent.mp4", opt("--jobs", 0, int), opt("--chunk", 8.0, float), redo, "--fresh" in a, opt("--crf", None, int), opt("--profile", "youtube"))
             if cmd == "all":
                 self.audio(); self.mux(out=out)
         elif cmd == "mux": self.audio(); self.mux(out=out)

@@ -16,11 +16,14 @@ One continuous camera gliding over a big board of pinned evidence, with red mark
 | `Board("...")` | Look | Use for |
 |---|---|---|
 | `map` + `region=(lon0, lat0, lon1, lat1)` | Dark teal with a real map laid in | Events across places; `B.geo(lon, lat)` gives board positions for pins and strings |
-| `cork` | Classic corkboard | Crime, investigations |
-| `paper` | Cream grid paper | News, politics, business scandals |
-| `dossier` | Charcoal | Biographies, spy files |
+| `cork` / `cork_warm` | Classic or brighter sunlit corkboard | Crime, investigations |
+| `paper` / `paper_bright` | Cream or crisp warm grid paper | News, politics, business scandals |
+| `dossier` / `dossier_navy` | Charcoal or rich midnight navy | Biographies, spy files |
 | `chalk` | Green-black | Conspiracies, cold cases |
+| `slate_teal` | Luminous teal slate | Global/maritime mysteries |
 | `digital` | Near black grid | Tech, cyber, the modern turn |
+
+Use `Film(finish="vibrant_board")` and `grade="warm"` or `"color"` on picture cards for richer YouTube visuals (keep `grade=True` / `"silver"` for strict archival prints). All surfaces include a soft overhead desk-lamp spotlight, and screen-space `tag()` labels auto-clamp inside viewport margins.
 
 ## Building the board
 

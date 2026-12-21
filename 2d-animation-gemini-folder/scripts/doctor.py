@@ -32,7 +32,7 @@ ff = shutil.which("ffmpeg")
 if not ff and have("imageio_ffmpeg"):
     import imageio_ffmpeg; ff = imageio_ffmpeg.get_ffmpeg_exe()
 print(f"  ffmpeg   {'OK ' + ff if ff else 'MISSING  <- required'}"); ok &= bool(ff)
-for mod, why in (("PIL", "optional"), ("gi", "optional: Devanagari on-screen text via Pango"), ("faster_whisper", "optional: word-level voiceover timing")):
+for mod, why in (("PIL", "optional"), ("gi", "optional: Bengali/Devanagari on-screen text via Pango"), ("faster_whisper", "optional: word-level voiceover timing")):
     print(f"  {mod:8s} {'yes' if have(mod) else 'no'}   ({why})")
 if not ok:
     print("\nNOT READY. This skill needs python3 + numpy + pycairo + ffmpeg. Without them, deliver the script, storyboard table and\n"
@@ -48,13 +48,16 @@ if shutil.which("fc-list"):
     fams = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True).stdout
     missing = [f"{r} ({f})" for r, f in FONTS.items() if f not in fams]
     print(f"  fonts    {'all 9 bundled fonts registered' if not missing else 'NOT found, a system fallback will be used: ' + ', '.join(missing)}   (proof image: {out})")
+    bn_fams = subprocess.run(["fc-list", ":lang=bn", "family"], capture_output=True, text=True).stdout.strip().splitlines()
+    print(f"  bengali  {', '.join(sorted(set(bn_fams))) if bn_fams else 'no Bengali font found'}{' (install python3-gi + gir1.2-pango-1.0 to draw shaped Bengali on canvas)' if bn_fams and not have('gi') else ''}")
 else:
     print(f"  fonts    could not list fonts here; open {out} and check the nine lines look different from each other")
-f = Film(dur=1, workdir=Path.cwd(), finish="water")
+f = Film(dur=1, workdir=Path.cwd(), finish="vibrant_water")
 f.scene(0, 1, lambda ctx, t, S: (src(ctx, "#134B5E"), ctx.paint(), hand_circle(ctx, 960, 540, 300, 200, "#F5C242", 8, S.u)))
 t0 = time.time(); [f.frame(i) for i in range(6)]; per = (time.time() - t0) / 6
 jobs = max(1, min(os.cpu_count() or 2, 8))
 print(f"  speed    about {per * 1000:.0f} ms for a simple frame; plan on 0.10-0.30 s per frame per core for real scenes")
+print(f"  presets  {', '.join(CANVAS_PRESETS)}  |  profiles: youtube (BT.709 High), fast, small")
 for mins in (1, 3, 6):
     lo, hi = mins * 1800 * .10 / jobs / 60, mins * 1800 * .30 / jobs / 60
     print(f"           {mins} min video = {mins * 1800} frames -> roughly {lo:.0f}-{hi:.0f} min of rendering with {jobs} job(s)")
