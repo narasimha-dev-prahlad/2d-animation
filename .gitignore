@@ -4,6 +4,8 @@ __pycache__/
 *.pyc
 *.pyo
 
+v1
+
 # Generated film renders (keep scene scripts/timing, ignore media outputs)
 work-*/audio.wav
 work-*/voice.mp3
