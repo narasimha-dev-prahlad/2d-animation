@@ -1,13 +1,13 @@
 ---
 name: 2d-animation
-description: TechCM Creative 2D animation studio for YouTube and Shorts. Generates vibrant, high-contrast 1080p/1440p/9:16 animated videos entirely from code in four styles - 2D water documentary, evidence-board documentary, stickman story, and animated-map empire history - supporting Bengali, Hinglish, Hindi, and English narration with sound effects, thumbnails, SRT captions, and chapters.
+description: TechCM Creative 2D animation studio for YouTube and Shorts. Generates vibrant, high-contrast 1080p/1440p/9:16 animated videos entirely from code in five styles - 2D water documentary, evidence-board documentary, stickman story, animated-map empire history, and Vedic astrology/Rashifal - supporting Bengali, Hinglish, Hindi, and English narration with sound effects, thumbnails, SRT captions, and chapters.
 ---
 
 # **TECHCM CREATIVE - 2D ANIMATION STUDIO**
 
-One skill, four video styles, one YouTube-ready pipeline: **pick style + color look -> pick viral topic -> pick format, length & language -> get voiceover script -> upload voiceover -> get finished video, thumbnail, SRT captions, chapters & sound effects.** Every frame is drawn by code from `scripts/techcm/`, offline and deterministic.
+One skill, five video styles, one YouTube-ready pipeline: **pick style + color look -> pick viral topic -> pick format, length & language -> get voiceover script -> upload voiceover -> get finished video, thumbnail, SRT captions, chapters & sound effects.** Every frame is drawn by code from `scripts/techcm/`, offline and deterministic.
 
-## The four styles
+## The five styles
 
 | # | Style | What it looks like | Engine module | Vibrant preset | Style guide |
 |---|---|---|---|---|---|
@@ -15,6 +15,7 @@ One skill, four video styles, one YouTube-ready pipeline: **pick style + color l
 | 2 | **Documentary** | One camera gliding over a lit evidence board: pinned photos, documents, maps, red string, marker circles, stamps, vintage film inserts | `techcm.board`, `techcm.vintage` | `vibrant_board` (`cork_warm`, `dossier_navy`, `paper_bright`, `slate_teal`) | `references/style-documentary.md` |
 | 3 | **Stickman** | Stick characters that act, in vibrant lit sets with layered trees, rim light, lamp bounce, rain, and wet-floor reflections | `techcm.stick` | `vibrant_stick` (`golden`, `festival`, `neon_night`) | `references/style-stickman.md` |
 | 4 | **Empire** (animated map history) | Living parchment map with real coastlines, coastal glow, spreading ink territory, campaign arrows, battles, rolling year, plus illustrated scenes | `techcm.empire` | `vibrant_empire` (`em.set_palette("vibrant")`) | `references/style-empire.md` |
+| 5 | **Astrology** (Vedic Rashifal & Kundli) | Deep twinkling cosmos, rotating 12-sector Rashi Chakra, custom vector icons for all 12 Rashis, North Indian Kundli, Navagraha orbits, bhagya meters (mixes with styles 1–4) | `techcm.astro` | `vibrant_astro` (`cosmic`, `vedic_gold`, `midnight`) | `references/style-astrology.md` |
 
 ## The pipeline
 
@@ -62,7 +63,7 @@ Read `references/script-playbook.md` and the chosen style guide. Verify every da
 Read `references/engine.md` and `references/voiceover-and-sound.md`:
 
 1. **Check the machine:** `python3 SKILL/scripts/doctor.py` (use `.venv/bin/python` when present). Report missing dependencies clearly, plus Bengali font / `gi` shaping status.
-2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire> work`.
+2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire|astrology> work`.
 3. **Align the voiceover:** save exact spoken text as `work/script.txt`, then run `python3 SKILL/scripts/align.py voice.mp3 work/script.txt --out work/timing.json`. Bengali (`\u0980-\u09ff`) and Devanagari (`\u0900-\u097f`) akshara weighting are built in. Show the user a concise timing table.
 4. **Build `work/film.py`:**
    - Use `Film(preset="yt1080"|"shorts"|"yt1440", finish="vibrant_<style>")` (never monkey-patch `_C.W, _C.H`).

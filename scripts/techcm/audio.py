@@ -252,6 +252,13 @@ def pop(gain=.4): return tone(sweep(500, 1100, .05), .05) * env(int(.05 * SR), .
 def ding(freq=1568, gain=.3): return bell(freq, gain, 1.2)
 
 
+def chime(freq=880, gain=.38, dur=2.6):
+    """Shimmering cosmic chime for astrology reveals (fundamental + fifth + octave)."""
+    n = int(dur * SR)
+    s = (tone(freq, dur) * .55 + tone(freq * 1.5, dur) * .28 + tone(freq * 2.0, dur) * .20) * env(n, .004, dur, curve=2.6)
+    return reverb(s, 2.2, .52, dark=5500) * gain
+
+
 def arrow_fly(gain=.45): return whoosh(.35, 1500, 11000, gain, 14)
 
 
@@ -270,7 +277,7 @@ def sfx(file="impactwood-medium-000", pitch=1.0, lowpass=None, gain=1.0): return
 
 RECIPES = {k: v for k, v in globals().items() if callable(v) and k in (
     "whoosh swish impact boom riser tick keys stamp scratch paper shutter bubbles splash sonar blip data lock heartbeat sword swords "
-    "hooves cannon drum drums bell horn crowd thunder glitch pop ding arrow_fly ink gunshot step sfx").split()}
+    "hooves cannon drum drums bell horn crowd thunder glitch pop ding chime arrow_fly ink gunshot step sfx").split()}
 
 
 # ---------------------------------------------------------------- beds (looped ambience and music)
@@ -296,6 +303,13 @@ def bed_tile(name, seed=0):
     if name == "projector": return norm((np.sin(x * math.tau * 24) > .82) * noise(d, 900, 4500, 36) * .8 + noise(d, 3000, 9000, 37) * .15, .3)
     if name == "drone":        # dark documentary drone
         return norm(_pad([55, 82.4, 110], d, 500) + tone(55, d) * .5 * (.8 + .2 * np.sin(x * .6)), .45)
+    if name == "cosmic":       # shimmering celestial pad for astrology / Rashifal videos
+        return norm(_pad([110, 164.8, 220, 329.6], d, 1600) * (.82 + .18 * np.sin(x * .52))
+                    + tone(110, d) * .28 + tone(220.4, d) * .12 * (.5 + .5 * np.sin(x * .9)), .42)
+    if name == "tanpura":      # gentle Sa-Pa classical drone (C3 + G3 + C4)
+        p_ = np.sin(x * math.tau / 3.0)
+        return norm((tone(130.8, d) * .45 + tone(196.0, d) * .35 * (0.7 + 0.3 * p_)
+                     + tone(261.6, d) * .22 + tone(392.0, d) * .10 * (0.5 + 0.5 * np.sin(x * .7))), .38)
     if name == "pulse":        # ticking tension pulse, 100 bpm eighths
         out = np.zeros(n); t = tone(73.4, .16) * env(int(.16 * SR), .004, .16)
         for i in range(int(d / .3)): p = int(i * .3 * SR); out[p:p + len(t)] += t[:n - p] * (1 if i % 4 == 0 else .55)
@@ -314,7 +328,7 @@ def bed_tile(name, seed=0):
     raise KeyError(f"unknown bed '{name}'")
 
 
-BEDS = "underwater surface wind room air rain night street battle fire projector drone pulse warm sad tense hopeful epic".split()
+BEDS = "underwater surface wind room air rain night street battle fire projector drone cosmic tanpura pulse warm sad tense hopeful epic".split()
 
 
 # ---------------------------------------------------------------- the mix

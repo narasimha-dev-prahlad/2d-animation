@@ -57,7 +57,7 @@ def set_canvas(w, h, fps=None):
     W, H = int(w), int(h)
     if fps is not None: FPS = int(fps)
     _GRAIN.clear(); _VIG.clear()
-    for mod_name in ("techcm", "techcm.film", "techcm.water", "techcm.board", "techcm.stick", "techcm.empire", "techcm.vintage"):
+    for mod_name in ("techcm", "techcm.film", "techcm.water", "techcm.board", "techcm.stick", "techcm.empire", "techcm.vintage", "techcm.astro"):
         m = sys.modules.get(mod_name)
         if m is not None:
             m.W, m.H = W, H
@@ -665,11 +665,13 @@ FINISH = dict(  # per-style finishing presets: change numbers, not the pipeline
     board=dict(grain=.055, vignette=.62, bloom=.10),
     stick=dict(grain=.045, vignette=.42, bloom=.20),
     empire=dict(grain=.06, vignette=.48, bloom=.08),
+    astro=dict(grain=.03, vignette=.38, bloom=.26),
     clean=dict(grain=0, vignette=0, bloom=0),
     # Vibrant YouTube-ready presets (higher color richness, lighter vignette, punchier bloom)
     vibrant_water=dict(grain=.025, vignette=.30, bloom=.24, sat=1.22, contrast=1.08, warmth=.02),
     vibrant_board=dict(grain=.03, vignette=.36, bloom=.16, sat=1.18, contrast=1.10, warmth=.04),
     vibrant_stick=dict(grain=.025, vignette=.28, bloom=.28, sat=1.20, contrast=1.08, warmth=.05),
     vibrant_empire=dict(grain=.03, vignette=.32, bloom=.14, sat=1.25, contrast=1.10, warmth=.05),
+    vibrant_astro=dict(grain=.02, vignette=.26, bloom=.30, sat=1.22, contrast=1.08, warmth=.03),
     golden_hour=dict(grain=.025, vignette=.28, bloom=.26, sat=1.24, contrast=1.08, warmth=.10),
 )

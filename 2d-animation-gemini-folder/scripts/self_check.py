@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import numpy as np
 from techcm import *
-from techcm import board as bd, empire as em, stick as st, water as wt
+from techcm import astro as az, board as bd, empire as em, stick as st, water as wt
 from techcm.timing import Timing, weight
 
 
@@ -120,9 +120,56 @@ def check_film_youtube_helpers():
     print("OK  film thumb/chapters & water.stamp DEST_OUT isolation")
 
 
+def check_astro_style():
+    from techcm import audio
+    set_canvas(*CANVAS_PRESETS["yt1080"])
+    import techcm.astro as A_
+    assert (A_.W, A_.H) == (1920, 1080), f"Astro canvas sync failed: {(A_.W, A_.H)}"
+    assert len(az.RASHIS) == 12, "Expected 12 Rashis"
+    assert az.get_rashi("mesh")["slug"] == "mesha" and az.get_rashi("मीन")["slug"] == "meena"
+    assert az.get_rashi("aries")["num"] == 1 and az.get_rashi(12)["slug"] == "meena"
+
+    # Render all 12 Rashi icons, wheel, kundli, orbits, constellation, card, meter
+    s, ctx = layer(1920, 1080, alpha=False)
+    for pal in ("cosmic", "vedic_gold", "midnight"):
+        az.set_palette(pal)
+        az.cosmos(ctx, 1.5, stars=40)
+    az.set_palette("cosmic")
+    az.yantra_bg(ctx, 960, 540, 420, 1.5)
+    az.zodiac_wheel(ctx, 960, 540, 320, 1.5, active="mesha")
+    for idx, r_ in enumerate(az.RASHIS):
+        az.rashi_icon(ctx, 160 + (idx % 6) * 280, 260 + (idx // 6) * 420, 90, r_, t=1.2, u=1.0)
+        az.constellation(ctx, 960, 540, 120, 1.2, r_["slug"], u=1.0)
+    az.kundli(ctx, 480, 540, 440, lagna="mesha", planets={1: ["Su", "Gu"], 7: ["Sa"]}, highlight_houses=[1, 5, 9], title="LAGNA")
+    az.orbit_system(ctx, 1340, 540, 360, 1.5, highlight="guru")
+    az.rashi_card(ctx, "mesha", 1.5, u=1.0, sub="Test prediction")
+    az.bhagya_meter(ctx, 100, 900, 500, "CAREER", 88, 1.5, u=1.0)
+    az.planet_badge(ctx, 1700, 200, 70, "shani", 1.5, u=1.0)
+    az.transit_banner(ctx, "AAJ KA RASHIFAL", "TEST", u=1.0)
+
+    # Portrait (Shorts) canvas sync & render check
+    set_canvas(*CANVAS_PRESETS["shorts"])
+    assert (A_.W, A_.H) == (1080, 1920), f"Astro shorts canvas sync failed: {(A_.W, A_.H)}"
+    sp, pctx = layer(1080, 1920, alpha=False)
+    az.cosmos(pctx, 1.0, stars=30)
+    az.zodiac_wheel(pctx, 540, 620, 340, 1.0, active="meena")
+    az.rashi_card(pctx, "meena", 1.0, u=1.0, sub="Shubh din")
+    az.transit_banner(pctx, "MEENA RASHI", "SHORTS", u=1.0)
+    set_canvas(*CANVAS_PRESETS["yt1080"])
+
+    # Audio chime + cosmic/tanpura beds check
+    assert "chime" in audio.RECIPES and "cosmic" in audio.BEDS and "tanpura" in audio.BEDS
+    ch_sig = audio.RECIPES["chime"](dur=0.5)
+    cos_sig = audio.bed_tile("cosmic")
+    tan_sig = audio.bed_tile("tanpura")
+    assert len(ch_sig) > 0 and len(cos_sig) > 0 and len(tan_sig) > 0
+    print("OK  astro style (12 Rashis, Kundli, wheel, orbits, shorts, cosmic audio)")
+
+
 if __name__ == "__main__":
     check_timing_bengali_and_srt()
     check_canvas_and_color_grade()
     check_board_load_image()
     check_film_youtube_helpers()
+    check_astro_style()
     print("ALL SELF-CHECKS PASSED")

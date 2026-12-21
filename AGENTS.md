@@ -10,8 +10,8 @@ Project-level operating rules for AI coding agents working in `/home/lnp/PROJECT
   - `film.py` — `Film` timeline, canvas presets (`yt1080`, `yt1440`, `shorts`, `square`), transitions, chunked resumable rendering, YouTube encoding profiles (`youtube`, `fast`, `small`), two-pass `-14 LUFS` `loudnorm`, `thumb`, `srt`, `chapters`.
   - `audio.py` — Synthesized SFX, ambience/music beds, CC0 foley (`assets/sfx.json`), ducking, mix report.
   - `timing.py` — Sentence timing alignment (`weight()` supports Roman, Devanagari `\u0900-\u097f`, and Bengali `\u0980-\u09ff`) and `export_srt()`.
-  - `water.py`, `board.py`, `vintage.py`, `stick.py`, `empire.py`, `geo.py` — The four visual styles and offline Natural Earth maps (India official outline).
-- `examples/` — Worked reference films (`water_demo.py`, `documentary_demo.py`, `stickman_demo.py`, `empire_demo.py`).
+  - `water.py`, `board.py`, `vintage.py`, `stick.py`, `empire.py`, `astro.py`, `geo.py` — The five visual styles (water, documentary, stickman, empire, astrology) and offline Natural Earth maps (India official outline).
+- `examples/` — Worked reference films (`water_demo.py`, `documentary_demo.py`, `stickman_demo.py`, `empire_demo.py`, `astrology_demo.py`).
 - `references/` — Topic, script, motion, engine, audio, and per-style guides.
 - `assets/` — Base64-bundled fonts (`fonts.json`), maps (`geo.json`), and CC0 SFX (`sfx.json`).
 - `scripts/doctor.py` — Environment and Bengali font readiness check.
@@ -24,18 +24,45 @@ Project-level operating rules for AI coding agents working in `/home/lnp/PROJECT
 
 - Use `/home/lnp/PROJECTS/2d-animation/.venv/bin/python` (has `numpy`, `cairo`, `PIL`, `imageio_ffmpeg`).
 - Run `ffmpeg` through `techcm.film.ffmpeg()` so `imageio_ffmpeg` fallback works when system `ffmpeg` is absent.
-- Bengali fonts (`Noto Sans Bengali`, `Noto Serif Bengali`) are installed on the host. Complex Bengali/Devanagari glyph shaping directly on video frames requires `python3-gi` + `gir1.2-pango-1.0` (`doctor.py` reports `gi yes/no`). Keep on-screen text in short Roman-script labels when `gi` is absent.
+- Bengali fonts (`Noto Sans Bengali`, `Noto Serif Bengali`) are installed on the host. Complex Bengali/Devanagari glyph shaping directly on video frames requires `python3-gi` + `gir1.2-pango-1.0` (`doctor.py` reports `gi yes/no`). Keep on-screen text in short Roman-script labels when `gi` is absent. Devanagari shaping is legacy engine capability only; never author Devanagari text for a new film (see `## Languages, Channels & Voice`).
 
 ## Video Defaults & Consistency
 
-- **Visual Look**: Default new YouTube films to vibrant presets (`vibrant_water`, `vibrant_board`, `vibrant_stick`, `vibrant_empire`, or `golden_hour`). Preserve classic presets (`water`, `board`, `stick`, `empire`) for muted/archival requests.
+- **Visual Look**: Default new YouTube films to vibrant presets (`vibrant_water`, `vibrant_board`, `vibrant_stick`, `vibrant_empire`, `vibrant_astro`, or `golden_hour`). Preserve classic presets (`water`, `board`, `stick`, `empire`, `astro`) for muted/archival requests.
 - **Aspect Ratios**: Always use `Film(preset="yt1080" | "yt1440" | "shorts" | "square")` (or `core.set_canvas(w, h)`). Never monkey-patch module globals like `_C.W, _C.H`.
 - **Empire Palette**: Call `em.set_palette("vibrant")` (or `"classic"`) before building scenes.
 - **Board Surfaces**: Use `cork_warm`, `dossier_navy`, `paper_bright`, or `slate_teal` for brighter YouTube contrast, and `grade="warm"` or `"color"` on cards where full color helps retention.
 - **Water Palettes**: `tropical`, `sunset`, `biolum`, and `emerald_river` are available alongside `ocean`, `deep`, `polar`, `dusk`, `night`, and `river`.
 - **Stickman Skies**: `golden`, `festival`, and `neon_night` are available alongside `dusk`, `day`, `night`, `dawn`, and `storm`.
-- **Narration Languages**: Support Bengali, Hinglish, Hindi, and English seamlessly. Always align narration with `scripts/align.py` (uses Bengali/Devanagari akshara weights).
+- **Narration Languages**: Follow `## Languages, Channels & Voice` below. Always align narration with `scripts/align.py` (Roman branch covers Hinglish and English; Bengali akshara weights remain supported; Devanagari weights remain legacy engine capability only).
 - **YouTube Export**: Default `--profile youtube` (H.264 High Level 4.2, BT.709 tags, `crf 19`, `maxrate 12M`, two-pass `-14 LUFS` / `-1.0 dBTP` AAC 48 kHz, `+faststart`).
+
+## Languages, Channels & Voice
+
+### Mandatory language gate
+
+- Before scripting any film, establish two things: the **video language** (script, on-screen text, thumbnail, SRT) and the **audio language** (voiceover language and pronunciation). If the request does not state them, ask both questions and wait for the answer. If a channel is named, state that channel's default pair and proceed unless the user objects. An explicit instruction for one film overrides the channel default for that film only and does not rewrite this registry.
+- **Default rule:** the audio language equals the video language. There is exactly one exception: Hinglish, where the voice is fully Hindi.
+- **Precedence:** the rules in this section override `SKILL.md` and `references/` wherever they conflict on language, including any instruction to write Hindi narration in Devanagari or to offer a Devanagari copy for TTS.
+
+### Language definitions
+
+- **Hinglish:** Roman-script Hindi written with English letters, in the way an Indian YouTube storyteller talks (`references/script-playbook.md:19`). Connecting words and feeling stay in Hindi; technical terms stay in English (for example `orbit`, `planet`, `evidence`, `business`). The Hindi voice speaks the whole script, English technical terms included, with Hindi pronunciation. Never write Hinglish in Devanagari.
+- **Hindi:** Roman-script Hindi with fewer English loanwords than Hinglish, spoken by a Hindi voice. Never write authored Hindi in Devanagari.
+- **English:** always American English — spelling, vocabulary and conventions (`organization`, `behavior`, `center`, `labor`, `program`, `check`). English-language films use US dates (`December 9, 2026` on screen, "December ninth" in voice), US money scale (`$`, billion, trillion, basis points), digits on screen and spoken words in voiceover. American spelling also applies to English words used inside a Hinglish script.
+- **Bengali:** remains supported on request with its existing script rules unchanged. This section does not change Bengali handling.
+- **Single text source:** one authored text feeds the voiceover, `script.txt` for `scripts/align.py`, on-screen labels, thumbnail and SRT. Never produce a second script-native copy in another script for TTS pronunciation.
+- **Never Devanagari in authored film text:** for every new film, voiceover copy, `script.txt`, on-screen labels, thumbnail text, SRT and chapters must contain zero Devanagari characters (`\u0900-\u097f`). This is a rule about authored film text only. Engine capability is not permission: Devanagari support in `scripts/techcm/timing.py` and Devanagari strings in engine dictionaries (for example `scripts/techcm/astro.py`) stay as they are, existing `work-*/` films and `examples/` are exempt and must not be rewritten to comply.
+- Roman Hinglish and English need no engine change: `weight()` in `scripts/techcm/timing.py` already handles Roman text.
+
+### Channels
+
+| Channel | Video language | Audio language | Visual default |
+|---|---|---|---|
+| Astrology | Hinglish (Roman script) | Hindi, fully | `astro` style, `finish="vibrant_astro"`; palette per film, default `cosmic` |
+| US Business & Finance | English (American) | English (American) | Per film; mixing styles in one film is allowed (see `work-usa-payrolls-inflation/film.py`) |
+
+No channel is assumed when the request names none. Ask the gate questions instead.
 
 ## Mandatory QA Workflow
 
@@ -49,6 +76,7 @@ Before declaring any video complete:
    - `python3 film.py srt --out captions.srt` (when `timing.json` exists)
    - `python3 film.py chapters --out chapters.txt`
 6. Report measured loudness numbers honestly and note that audio was measured, not heard.
+7. Language check for every new film: `grep -rnP --include='*.txt' --include='*.srt' --include='film.py' '[\x{0900}-\x{097F}]' work-<new>/` must return no hits. For English-language films also check `grep -rniE 'colour|organise|organisation|centre|behaviour|favourite|labour|programme' work-<new>/` and fix American spelling on every hit that is not a quoted proper noun. Confirm the recorded voice matches the audio language from the gate before rendering.
 
 ## Safety, Factuality & Care
 
