@@ -48,7 +48,7 @@ def shot(t0, t1, keys, name, trans="cut"):
 
 - `person(ctx, x, y, s, t, char, face=1|-1, mood, hands, walk, look=(dx, dy), lean, sit, crouch, talk, blink_at, rim, rim_side, a, hold, shadow, mouth=None)` - feet on `y`, about 300 px tall at `s=1`. Returns points: `head`, `hand_r`, `hand_l`, `hip`, `top`. `mouth=0..1` overrides mouth openness for lip sync.
   - `mood`: `neutral happy laugh sad shock angry worried smirk tired think cry`, or a tuple `(mouth -1..1, open 0..1, brow -1..1, eye size)`.
-  - `hands=dict(r=..., l=...)`: a name (`down hip up wave point chin head phone call chest front back pocket cover table`) or an `(x, y)` offset from the shoulder, x = forward. `r` is the near arm.
+  - `hands=dict(r=..., l=...)`: a name (`down hip up wave point chin head phone call chest front back pocket cover table reach offer hold_up wave_low`) or an `(x, y)` offset from the shoulder, x = forward. `r` is the near arm.
   - `talk=True` moves the mouth while the narrator speaks for that character. `look` turns the eyes and head.
 - `walk(t, t0, t1, x0, x1, steps)` -> dict for `person(walk=...)`, with `x` and `plants` (foot-down times: use them for `step` sounds).
 - Sets: `street(ctx, t, time="dusk"|"day"|"night"|"dawn"|"storm"|"golden"|"festival"|"neon_night", cam_x=, ground=None)` (scroll long walks with `cam_x`), `room(ctx, t, night, wall, floor_y, window, door_x, door_u, window_y=190)`, `office(ctx, t, night)`, `park(ctx, t, time, cam_x)`, `void(ctx, t)` for symbolic beats, `sky(...)`. 10 more prebuilt sets live in `techcm.stick_scenes`.

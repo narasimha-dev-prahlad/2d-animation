@@ -194,6 +194,8 @@ def check_stickman():
     wm = S_.walk_multi(1.5, [(0, 2, 100, 300, 4), (2, 4, 300, 500, 4)])
     assert wm["moving"] and len(wm["plants"]) == 8
     assert S_.walk_multi(5, [(0, 2, 100, 300, 4), (2, 4, 300, 500, 4)])["x"] == 500
+    gap = S_.walk_multi(3, [(0, 2, 100, 300, 4), (4, 6, 300, 500, 4)])
+    assert gap["x"] == 300 and not gap["moving"], "walk_multi must hold at previous leg end during a gap"
     S_.reflect(ctx, lambda c: S_.person(c, 540, gy, 1.12, 1.0, "hero"), gy + 6, .15, max_h=220)
     import techcm.stick_scenes as SC_
     for nm in SC_.scene_names():
@@ -228,11 +230,13 @@ def check_lipsync():
         jp = Path(td) / "lipsync.json"; jp.write_text(json.dumps(d))
         ls = LS_.LipSync.load(jp)
         assert ls.at(.4) > .9 and ls.at(.1) == 0.0 and ls.at(.25, window=[(.2, .7)]) < 1
+        assert ls.at(-.1) == 0.0 and ls.at(ls.duration) == 0.0, "out-of-range times must close mouth"
         assert LS_.speaker_curve(.45, [(.2, .7)]) == 1.0 and LS_.speaker_curve(1.2, [(.2, .7)]) == 0.0
+        assert LS_.speaker_curve(.5, [(.2, .7)], ramp=0) == 1.0, "ramp=0 must not divide by zero"
         p2 = Path(td) / "loud.wav"; lx = (.5 * np.sin(2 * np.pi * 220 * np.arange(sr) / sr))
         with wave.open(str(p2), "wb") as wf:
             wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((lx * 32767).astype(np.int16).tobytes())
-        assert max(LS_.build(p2)["mouth"]) > .5, "constant loud audio must not collapse to closed"
+        ld = LS_.build(p2); assert max(ld["mouth"]) > .5 and ld["mouth"][0] > .5 and ld["mouth"][-1] > .5, "constant loud audio must not collapse or fade at edges"
     print("OK  lipsync (RMS envelope, gating, JSON load, speaker windows)")
 
 

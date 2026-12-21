@@ -39,7 +39,7 @@ This measures the voice track's RMS envelope (16 kHz mono, 30 fps, noise-gated, 
 ```python
 from techcm.lipsync import LipSync
 LS = LipSync.load("lipsync.json")
-m = LS.at(T - t0) if T - t0 < LS.duration else 0.0   # voice placed with film.voice("voice.mp3", at=t0)
+m = LS.at(T - t0) if 0 <= T - t0 < LS.duration else 0.0   # voice placed with film.voice("voice.mp3", at=t0)
 st.person(ctx, x, FY, 1.12, T, "hero", 1, "happy", mouth=m)
 ```
 

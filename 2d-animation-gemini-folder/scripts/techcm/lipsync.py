@@ -24,14 +24,16 @@ def mouth_curve(x, sr=SR, fps=30, open_rms=OPEN_RMS):
     floor = float(np.percentile(r, 10)); hi = float(np.percentile(r, 90)); span = hi - floor
     if span < .01: floor = 0.0; span = max(open_rms, hi)       # constant-level audio still opens
     m = np.clip((r - floor) / max(open_rms, span, 1e-6), 0.0, 1.0)
-    return np.round(np.convolve(m, np.ones(3) / 3, "same"), 3).tolist()
+    m = np.convolve(np.pad(m, 1, mode="edge"), np.ones(3) / 3, "valid")
+    return np.round(m, 3).tolist()
 
 
 def speaker_curve(t, windows, ramp=0.12):
     """Speaker presence 0..1 at time t for [(t0, t1), ...] windows; linear ramps."""
     best = 0.0
     for a, b in windows:
-        if a <= t <= b: best = max(best, min(1.0, min(t - a, b - t) / ramp))
+        if a <= t <= b:
+            best = max(best, 1.0 if ramp <= 0 else min(1.0, min(t - a, b - t) / ramp))
     return round(best, 3)
 
 
@@ -45,10 +47,13 @@ class LipSync:
     def __init__(self, data):
         self.fps = int(data.get("fps", 30)); self.duration = float(data.get("duration", 0)); self.mouth = list(data.get("mouth", []))
     @classmethod
-    def load(cls, path): return cls(json.load(open(path, encoding="utf-8")))
+    def load(cls, path):
+        with open(path, encoding="utf-8") as f: return cls(json.load(f))
     def at(self, t, window=None):
         if not self.mouth: return 0.0
-        v = self.mouth[min(len(self.mouth) - 1, max(0, int(round(t * self.fps))))]
+        dur = self.duration or len(self.mouth) / self.fps
+        if t < 0 or t >= dur: return 0.0
+        v = self.mouth[min(len(self.mouth) - 1, int(round(t * self.fps)))]
         if window is not None: v *= speaker_curve(t, window)
         return v
 

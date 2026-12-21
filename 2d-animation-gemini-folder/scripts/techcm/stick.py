@@ -67,7 +67,12 @@ def walk_multi(t, legs):
         if leg[0] <= t < leg[1] or (leg is legs[-1] and t == leg[1]):
             w["plants"] = plants; return w
     if t < legs[0][0]: leg = legs[0]; x = leg[2]
-    else: leg = legs[-1]; x = leg[3]
+    else:
+        leg = legs[0]
+        for lg in legs:
+            if lg[1] <= t: leg = lg
+            else: break
+        x = leg[3]
     d = 1 if leg[3] >= leg[2] else -1
     return dict(x=x, feet=[(x - 9, 0), (x + 9, 0)], k=0, phase=0, dir=d, plants=sorted(plants), moving=False)
 

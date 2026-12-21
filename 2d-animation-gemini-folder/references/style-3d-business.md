@@ -5,8 +5,8 @@ Professional 3D motion-graphics look for the US Business & Finance channel, insi
 ## Look
 
 - Dark navy/charcoal sets: `buildStudio` (anchor desk + LED bars), `buildBoardroom` (table + skyline window), `buildCityFinance` (bank columns + night skyline).
-- Data props: `makeCandleChart(data)`, `makeBarChart(values)`, `makeLineChart3D(values)`, `makeTickerTape(text)`, `makeGlobe`, `makeCoinStack`, `makeVault`, `makeBadge`, `makeLabel`.
-- Presenter: `new ProFigure(cfg, { pose, expr })` with adult proportions, suit, minimal face, calm sway. Poses: `stand`, `point`, `present`, `think`, `hold`, `walk`. Expressions: `neutral`, `serious`, `smile`.
+- Data props: `makeCandleChart(data)`, `makeBarChart(values)`, `makeLineChart3D(values)`, `makeTickerTape(text)`, `makeGlobe` (wireframe), `makeCoinStack`, `makeVault`, `makeBadge`, `makeLabel`, `makeChartPanel` (glass grid panel), `makeLaptop`, `makeMic`.
+- Presenter: `new ProFigure(cfg, { pose, expr })` with adult proportions, tailored suit with sleeves/lapels/cuffs, clean face and side-part hair, calm sway. Poses: `stand`, `point`, `present`, `think`, `hold`, `walk`. Expressions: `neutral`, `serious`, `smile`.
 - Palette tokens: `BIZ` (navy, slate, panel, edge, white, muted, accent amber, green, red, blue, gold).
 - Camera: slow dolly / push, no hop, no whip. Grade: `World` interior for studio/boardroom, night for city.
 

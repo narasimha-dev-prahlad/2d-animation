@@ -35,9 +35,22 @@ function skylineTexture(key = 'biz-skyline', tint = '#5aa2ff') {
 export function buildStudio(w, { accent = BIZ.accent } = {}) {
   w.grade = 'interior'; w.scene.background = new THREE.Color(BIZ.navy);
   const g = new THREE.Group(); g.name = 'biz-studio';
-  const floor = shadowed(new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), matte(BIZ.slate))); floor.receiveShadow = true; g.add(floor);
-  // back wall panels
-  const wall = shadowed(new THREE.Mesh(new THREE.BoxGeometry(18, 8, 0.3), matte(BIZ.panel)), false); wall.position.set(0, 4, -6.2); g.add(wall);
+  const floor = shadowed(new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), matte('#15223c'))); floor.receiveShadow = true; g.add(floor);
+  // glossy floor reflection strips
+  for (const x of [-2.2, 0, 2.2]) { const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 12).rotateX(-Math.PI / 2), emissiveMat(BIZ.blue, 0.45)); strip.position.set(x, 0.012, -1.5); g.add(strip); }
+  // back wall: gradient data screen with faint grid and a rising line
+  const wallTex = paintedTexture('biz-studio-wall', 1024, 512, (ctx, cw, ch) => {
+    const grad = ctx.createLinearGradient(0, 0, 0, ch); grad.addColorStop(0, '#0a1428'); grad.addColorStop(0.6, '#10203e'); grad.addColorStop(1, '#16294e');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, cw, ch);
+    ctx.strokeStyle = 'rgba(96,165,250,0.16)'; ctx.lineWidth = 1;
+    for (let x = 0; x < cw; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke(); }
+    for (let y = 0; y < ch; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(245,165,36,0.35)'; ctx.lineWidth = 5; ctx.beginPath();
+    const pts = [[0, ch * 0.72], [cw * 0.18, ch * 0.62], [cw * 0.36, ch * 0.68], [cw * 0.55, ch * 0.44], [cw * 0.74, ch * 0.5], [cw, ch * 0.26]];
+    pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+  }, { repeat: false });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(15, 7.5), glow(lambert('#ffffff', { map: wallTex, emissive: '#ffffff', emissiveMap: wallTex, emissiveIntensity: 0.55 }), 0.25));
+  wall.position.set(0, 3.75, -6.2); g.add(wall);
   for (const x of [-5.2, -2.6, 0, 2.6, 5.2]) {
     const panel = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.2, 0.16), matte(BIZ.edge)), false);
     panel.position.set(x, 3.1, -6.0); g.add(panel);
@@ -48,7 +61,8 @@ export function buildStudio(w, { accent = BIZ.accent } = {}) {
     bar.position.set(x, 3.2, -5.95); g.add(bar);
   }
   // low desk at the bottom edge
-  const desk = shadowed(new THREE.Mesh(roundedBox(6.4, 1.0, 0.16, 0.05), matte('#0d1629'))); desk.rotation.x = -Math.PI / 2; desk.position.set(0, 0.72, 1.75); g.add(desk);
+  const desk = shadowed(new THREE.Mesh(roundedBox(6.4, 1.0, 0.16, 0.05), matte('#13223c'))); desk.rotation.x = -Math.PI / 2; desk.position.set(0, 0.72, 1.75); g.add(desk);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 0.9).rotateX(-Math.PI / 2), blendKeepAlpha(lambert('#3a6fb8', { opacity: 0.28 }))); glass.position.set(0, 0.815, 1.75); g.add(glass);
   const edge = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.03, 0.03), emissiveMat(accent, 1.2)); edge.position.set(0, 0.72, 1.26); g.add(edge);
   w.scene.add(g);
   const { sun, hemi } = addDaylight(w.scene, { dir: [-0.35, 0.85, 0.55], sun: 1.9, hemi: 1.2, color: '#ffffff', sky: '#4966ff', ground: '#0a1020' });
@@ -64,13 +78,16 @@ export function buildBoardroom(w, { accent = BIZ.accent } = {}) {
   const floor = shadowed(new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), matte('#0c1426'))); g.add(floor);
   // window wall with skyline
   const sky = skylineTexture('biz-skyline-boardroom');
-  const view = new THREE.Mesh(new THREE.PlaneGeometry(16, 7.4), glow(lambert('#ffffff', { map: sky, emissive: '#ffffff', emissiveMap: sky, emissiveIntensity: 0.65 }), 0.35));
+  const view = new THREE.Mesh(new THREE.PlaneGeometry(16, 7.4), glow(lambert('#ffffff', { map: sky, emissive: '#ffffff', emissiveMap: sky, emissiveIntensity: 0.9 }), 0.35));
   view.position.set(0, 4.1, -7.4); g.add(view);
   // window mullions
   for (const x of [-6, -2, 2, 6]) { const m = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.16, 7.4, 0.2), matte('#050a14')), false); m.position.set(x, 4.1, -7.25); g.add(m); }
   const sill = shadowed(new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.2, 0.3), matte('#050a14')), false); sill.position.set(0, 0.45, -7.25); g.add(sill);
   // table
   const table = shadowed(new THREE.Mesh(roundedBox(6.2, 1.7, 0.18, 0.08), matte('#13203a'))); table.rotation.x = -Math.PI / 2; table.position.set(0, 0.82, 1.1); g.add(table);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 1.55).rotateX(-Math.PI / 2), blendKeepAlpha(lambert('#3a6fb8', { opacity: 0.22 }))); glass.position.set(0, 0.925, 1.1); g.add(glass);
+  const laptop = makeLaptop({ scale: 0.85 }); laptop.position.set(-1.25, 0.93, 1.0); laptop.rotation.y = 0.35; g.add(laptop);
+  const cup = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.16, 16), matte('#e8eef8'))); cup.position.set(1.35, 1.0, 1.0); g.add(cup);
   for (const x of [-2.4, 2.4]) { const leg = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.8, 1.2), matte('#0a1222'))); leg.position.set(x, 0.4, 1.1); g.add(leg); }
   const trim = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.03, 0.03), emissiveMat(accent, 1.1)); trim.position.set(0, 0.83, 0.26); g.add(trim);
   // chair silhouettes behind the table
@@ -91,19 +108,21 @@ export function buildCityFinance(w, { accent = BIZ.accent } = {}) {
   const g = new THREE.Group(); g.name = 'biz-city';
   const ground = shadowed(new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), matte('#0a1120'))); g.add(ground);
   const sky = skylineTexture('biz-skyline-city');
-  const far = new THREE.Mesh(new THREE.PlaneGeometry(34, 12), glow(lambert('#ffffff', { map: sky, emissive: '#ffffff', emissiveMap: sky, emissiveIntensity: 0.55 }), 0.3));
-  far.position.set(0, 5.4, -16); g.add(far);
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(30, 10), glow(lambert('#ffffff', { map: sky, emissive: '#ffffff', emissiveMap: sky, emissiveIntensity: 0.85 }), 0.3));
+  far.position.set(0, 4.6, -13); g.add(far);
   // bank facade: steps, four columns, pediment
   const stone = matte('#1a2742');
-  const steps = shadowed(new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.45, 4.4), stone)); steps.position.set(0, 0.225, -4.4); g.add(steps);
-  const base = shadowed(new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.4, 3.6), stone)); base.position.set(0, 0.62, -4.5); g.add(base);
+  const steps = shadowed(new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.45, 4.4), stone)); steps.position.set(0, 0.225, -3.6); g.add(steps);
+  const base = shadowed(new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.4, 3.6), stone)); base.position.set(0, 0.62, -3.7); g.add(base);
+  // warm interior glow behind the columns
+  for (const x of [-2.0, 0, 2.0]) { const win = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.9), emissiveMat('#ffcf8a', 0.35, '#3a2a18')); win.position.set(x, 2.6, -4.6); g.add(win); }
   for (const x of [-3.0, -1.0, 1.0, 3.0]) {
-    const col = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 5.2, 16), matte('#223254'))); col.position.set(x, 3.4, -5.2); g.add(col);
-    const cap = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.24, 0.78), stone)); cap.position.set(x, 6.1, -5.2); g.add(cap);
+    const col = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 4.6, 16), matte('#2a3c66'))); col.position.set(x, 2.9, -4.0); g.add(col);
+    const cap = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.22, 0.72), stone)); cap.position.set(x, 5.35, -4.0); g.add(cap);
   }
-  const ent = shadowed(new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.55, 1.2), stone)); ent.position.set(0, 6.55, -5.0); g.add(ent);
-  const ped = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.001, 5.6, 1.6, 4, 1), stone)); ped.rotation.y = Math.PI / 4; ped.scale.set(1.0, 1, 0.24); ped.position.set(0, 7.6, -5.0); g.add(ped);
-  const line = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.06, 0.06), emissiveMat(accent, 1.3)); line.position.set(0, 6.2, -4.35); g.add(line);
+  const ent = shadowed(new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.5, 1.1), stone)); ent.position.set(0, 5.7, -3.9); g.add(ent);
+  const ped = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.001, 5.2, 1.4, 4, 1), stone)); ped.rotation.y = Math.PI / 4; ped.scale.set(1.0, 1, 0.24); ped.position.set(0, 6.6, -3.9); g.add(ped);
+  const line = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.05, 0.05), emissiveMat(accent, 1.1)); line.position.set(0, 5.45, -3.35); g.add(line);
   // plaza light strips
   for (const x of [-3.6, 0, 3.6]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 2.6), emissiveMat(BIZ.blue, 1.0)); s.position.set(x, 0.47, -1.8); g.add(s); }
   w.scene.add(g);
@@ -192,9 +211,15 @@ export function makeTickerTape(text = 'INFLATION 3.2%   |   RATES HOLD   |   JOB
 /** Emissive 3D globe on a stand with orbit rings. */
 export function makeGlobe({ radius = 0.55, color = BIZ.blue, accent = BIZ.accent } = {}) {
   const g = new THREE.Group(); g.name = 'pro-globe';
-  const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 24), glow(lambert('#16305e', { emissive: color, emissiveIntensity: 0.45 }), 0.5)); sphere.castShadow = true; g.add(sphere);
-  for (const [rx, rz, c] of [[Math.PI / 2, 0, accent], [0, Math.PI / 2.6, BIZ.cyan || '#5ad7ff']]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.18, 0.018, 8, 64), emissiveMat(c, 1.4)); ring.rotation.set(rx, 0, rz); g.add(ring);
+  const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 24), glow(lambert('#1a3a6e', { emissive: color, emissiveIntensity: 0.35 }), 0.5)); sphere.castShadow = true; g.add(sphere);
+  // thin meridian and latitude rings: premium wireframe globe, no thick band
+  for (const [rx, ry, c] of [[0, 0, BIZ.blue], [0, Math.PI / 2.4, accent], [Math.PI / 2.6, 0, BIZ.blue]]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.02, 0.009, 8, 64), emissiveMat(c, 0.9)); ring.rotation.set(rx, ry, 0); g.add(ring);
+  }
+  for (const y of [-0.45, 0, 0.45]) {
+    const rr = radius * Math.sqrt(1 - y * y);
+    const lat = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.007, 6, 48), emissiveMat(BIZ.blue, 0.7));
+    lat.rotation.x = Math.PI / 2; lat.position.y = y * radius; g.add(lat);
   }
   const stand = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.08, 16), matte(BIZ.edge))); stand.position.y = -radius - 0.16; g.add(stand);
   const stem = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 8), matte(BIZ.edge))); stem.position.y = -radius - 0.08; g.add(stem);
@@ -217,6 +242,35 @@ export function makeVault({ w = 1.4, h = 1.4, d = 0.65, accent = BIZ.accent } = 
   const ring = new THREE.Mesh(new THREE.TorusGeometry(w * 0.36, 0.035, 10, 48), emissiveMat(accent, 1.4)); ring.position.set(0, h * 0.52, d / 2 + 0.11); g.add(ring);
   const dial = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 20), matte(BIZ.gold))); dial.rotation.x = Math.PI / 2; dial.position.set(0, h * 0.52, d / 2 + 0.16); g.add(dial);
   for (const [x, y] of [[-w * 0.36, 0.22], [w * 0.36, 0.22], [-w * 0.36, h - 0.22], [w * 0.36, h - 0.22]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), matte(BIZ.muted)); b.position.set(x, y, d / 2 + 0.02); g.add(b); }
+  return g;
+}
+
+/** Dark glass chart panel with grid lines and an accent top rule. Origin at centre. */
+export function makeChartPanel({ w = 1.2, h = 0.95, accent = BIZ.accent, bg = '#0b1426' } = {}) {
+  const g = new THREE.Group(); g.name = 'chart-panel';
+  const back = new THREE.Mesh(roundedBox(w, h, 0.045, 0.03), matte(bg)); g.add(back);
+  const grid = matte(BIZ.edge);
+  for (let i = 1; i < 4; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(w * 0.86, 0.008, 0.008), grid); l.position.set(0, -h / 2 + (h * i) / 4, 0.03); g.add(l); }
+  for (let i = 1; i < 5; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.008, h * 0.82, 0.008), grid); l.position.set(-w / 2 + (w * i) / 5, 0, 0.03); g.add(l); }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(w * 0.92, 0.02, 0.02), emissiveMat(accent, 1.0)); top.position.set(0, h / 2 - 0.04, 0.035); g.add(top);
+  return g;
+}
+
+/** Open laptop with a glowing screen. */
+export function makeLaptop({ scale = 1, color = BIZ.edge } = {}) {
+  const g = new THREE.Group(); g.name = 'laptop'; g.scale.setScalar(scale);
+  const base = shadowed(new THREE.Mesh(roundedBox(0.42, 0.3, 0.025, 0.012), matte(color))); base.rotation.x = -Math.PI / 2; g.add(base);
+  const lid = shadowed(new THREE.Mesh(roundedBox(0.42, 0.28, 0.02, 0.012), matte(color))); lid.position.set(0, 0.15, -0.14); lid.rotation.x = -0.35; g.add(lid);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.37, 0.23), emissiveMat(BIZ.blue, 0.9, '#0b1a33')); screen.position.set(0, 0.16, -0.125); screen.rotation.x = -0.35; g.add(screen);
+  return g;
+}
+
+/** Desk microphone. */
+export function makeMic({ color = BIZ.edge } = {}) {
+  const g = new THREE.Group(); g.name = 'mic';
+  const base = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.03, 16), matte(color))); g.add(base);
+  const stem = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.22, 8), matte(color))); stem.position.y = 0.12; g.add(stem);
+  const head = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), matte('#0b1222'))); head.position.y = 0.26; g.add(head);
   return g;
 }
 

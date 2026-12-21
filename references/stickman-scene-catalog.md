@@ -40,11 +40,11 @@ Actions return keyword dicts for `st.person(...)`. Caller keeps control of `mood
 | `act_read(t, seed=0)` | `sit`, both hands up, look down | sofa/bed reading |
 | `act_talk(t, mouth=None, seed=0)` | gesturing near hand, `mouth` | lip-synced speech |
 | `act_listen(t, seed=0)` | subtle look drift, relaxed hand | listener in dialogue |
-| `act_pace(t, t0, t1, x0, x1, steps=6)` | `x`, `walk` back and forth (pass `x=a["x"]` separately) | waiting, worry |
+| `act_pace(t, t0=0, t1=4, x0=100, x1=300, steps=6)` | `x`, `walk` back and forth (pass `x=a["x"]` separately) | waiting, worry |
 | `act_look_around(t, amp=.8, speed=1.3)` | `look` sweep | looking around a place |
 | `act_wave(t)` | raised waving hand | hello/goodbye |
 | `act_sit(t=None)` / `act_stand(t=None)` | `sit` bool | pose switches |
-| `act_pickup(t, u)` | crouch + reach blend (`u` 0..1) | picking an object |
+| `act_pickup(t, u=1.0)` | crouch + reach blend (`u` 0..1) | picking an object |
 | `act_phone_call(t)` | `phone` hand + `hold=st.phone` | calls |
 
 ## Rig additions (`techcm.stick`)
@@ -69,7 +69,7 @@ python3 scripts/make_lipsync.py voice.mp3 --out lipsync.json   # or SKILL/script
 from techcm.lipsync import LipSync
 LS = LipSync.load("lipsync.json")              # optional: guard with Path(...).exists()
 t0 = 0.0                                       # time passed to film.voice(..., at=t0)
-m = LS.at(T - t0) if T - t0 < LS.duration else 0.0
+m = LS.at(T - t0) if 0 <= T - t0 < LS.duration else 0.0
 st.person(ctx, x, FY, 1.12, T, "hero", 1, "happy", **sc.act_talk(T, mouth=m))
 ```
 

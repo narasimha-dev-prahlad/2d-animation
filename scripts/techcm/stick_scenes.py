@@ -292,7 +292,8 @@ def act_listen(t, seed=0.0):
     return dict(look=(.3, .1 + .15 * math.sin(t * 1.2 + seed)), hands=dict(r=(30, 70)))
 
 
-def act_pace(t, t0, t1, x0, x1, steps=6):
+def act_pace(t, t0=0.0, t1=4.0, x0=100.0, x1=300.0, steps=6):
+    """Back-and-forth walk; returns x and walk (pass x separately: st.person(ctx, a['x'], ..., walk=a['walk']))."""
     mid = (t0 + t1) / 2
     w = st.walk_multi(t, [(t0, mid, x0, x1, steps), (mid, t1, x1, x0, steps)])
     return dict(x=w["x"], walk=w if w["moving"] else None)
@@ -310,7 +311,7 @@ def act_sit(t=None): return dict(sit=True)
 def act_stand(t=None): return dict(sit=False)
 
 
-def act_pickup(t, u):
+def act_pickup(t, u=1.0):
     k = math.sin(clamp(u) * math.pi)
     return dict(crouch=k, hands=dict(r=st.hand_pose("down", "reach", k)), look=(0, .7))
 
