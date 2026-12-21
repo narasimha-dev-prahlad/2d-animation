@@ -1,6 +1,6 @@
 ---
 title: "Stickman Scene Kit and Lip Sync Plan"
-status: approved
+status: done
 date: 2026-12-21
 project: 2d-animation
 spec: docs/plans/stickman-scene-kit-lipsync-prd.md
@@ -22,7 +22,7 @@ spec: docs/plans/stickman-scene-kit-lipsync-prd.md
 6. Render 20s sampler + GIF + QC; final checks. Verify: doctor/self_check exit 0, sample 20.0s.
 
 ## Acceptance
-- [ ] FR-1..9 in PRD
-- [ ] Existing 3 stickman stories still render one frame each
-- [ ] 3D files untouched
-- [ ] No unrelated files changed
+- [x] FR-1..9 in PRD
+- [x] Existing 3 stickman stories still render one frame each
+- [x] 3D files untouched (pre-existing concurrent 3D pro-pack work left as-is)
+- [x] No unrelated files changed

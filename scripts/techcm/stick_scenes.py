@@ -276,12 +276,11 @@ def act_typing(t, seed=0.0):
 
 
 def act_cook(t, seed=0.0):
-    return dict(hands=dict(r=(96 + 8 * math.sin(t * 5 + seed), 72 + 10 * math.cos(t * 6 + seed)), l=(80, 84)),
-                look=(0, .25), mood="happy")
+    return dict(hands=dict(r=(96 + 8 * math.sin(t * 5 + seed), 72 + 10 * math.cos(t * 6 + seed)), l=(80, 84)), look=(0, .25))
 
 
 def act_read(t, seed=0.0):
-    return dict(sit=True, hands=dict(r=(86, 12), l=(80, 14)), look=(0, .5), mood="think")
+    return dict(sit=True, hands=dict(r=(86, 12), l=(80, 14)), look=(0, .5))
 
 
 def act_talk(t, mouth=None, seed=0.0):
@@ -304,7 +303,7 @@ def act_look_around(t, amp=.8, speed=1.3):
 
 
 def act_wave(t):
-    return dict(hands=dict(r=(72 + 10 * math.sin(t * 9), -88 + 4 * math.sin(t * 7))), mood="happy")
+    return dict(hands=dict(r=(72 + 10 * math.sin(t * 9), -88 + 4 * math.sin(t * 7))))
 
 
 def act_sit(t=None): return dict(sit=True)

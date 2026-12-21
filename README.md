@@ -18,7 +18,7 @@ Click the link above and the zip saves straight to your computer.
 
 ## How a video gets made
 
-Pick a style, pick one of the suggested topics, pick 1, 3 or 6 minutes, copy the voiceover text into ElevenLabs or any voice tool, upload the MP3, and the skill renders the finished video with sound effects. New films default to vertical Shorts (1080x1920); stickman also ships three ready 60-second wordless stories (Umbrella Friend, Red Balloon, Lost Wallet).
+Pick a style, pick one of the suggested topics, pick 1, 3 or 6 minutes, copy the voiceover text into ElevenLabs or any voice tool, upload the MP3, and the skill renders the finished video with sound effects. New films default to vertical Shorts (1080x1920); stickman also ships three ready 60-second wordless stories (Umbrella Friend, Red Balloon, Lost Wallet), 10 prebuilt scene sets, action helpers, and audio lip sync.
 
 ## What is inside
 
@@ -26,7 +26,7 @@ Pick a style, pick one of the suggested topics, pick 1, 3 or 6 minutes, copy the
 - `references/` - script, topics, motion and per-style guides.
 - `scripts/techcm/` - the rendering engine (Python, numpy, pycairo, ffmpeg; works offline).
 - `3d-cutout-shorts/` - style 6 engine (Node + three.js + headless Chrome; local install, not bundled for Gemini).
-- `examples/` - one worked film per style, plus two extra stickman prebuilt stories. Run `python3 examples/stickman_demo.py storyboard` to preview the stickman starter.
+- `examples/` - one worked film per style, plus stickman prebuilt stories, scene gallery, talk template and 20 s showcase sampler. Run `python3 examples/stickman_scene_gallery.py storyboard` to preview all 10 sets; scene/action catalog in `references/stickman-scene-catalog.md`.
 - `assets/` - fonts, sound effects and map data, stored as text so the skill can be uploaded.
 
 Licence: MIT. Third-party material is listed in `references/credits.md`.

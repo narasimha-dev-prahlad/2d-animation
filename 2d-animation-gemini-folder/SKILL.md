@@ -13,10 +13,10 @@ One skill, six video styles, one YouTube-ready pipeline (style 6 runs on a local
 |---|---|---|---|---|---|
 | 1 | **2D Water Animation** | Flat vector sea creatures in vivid lit water, top-down shots, amber wireframe size comparisons, navy blueprint HUD, journal cards | `techcm.water` | `vibrant_water` (`tropical`, `sunset`, `biolum`, `emerald_river`) | `references/style-water.md` |
 | 2 | **Documentary** | One camera gliding over a lit evidence board: pinned photos, documents, maps, red string, marker circles, stamps, vintage film inserts | `techcm.board`, `techcm.vintage` | `vibrant_board` (`cork_warm`, `dossier_navy`, `paper_bright`, `slate_teal`) | `references/style-documentary.md` |
-| 3 | **Stickman** | Stick characters that act, in vibrant lit sets with layered trees, rim light, lamp bounce, rain, and wet-floor reflections | `techcm.stick` | `vibrant_stick` (`golden`, `festival`, `neon_night`) | `references/style-stickman.md` |
+| 3 | **Stickman** | Stick characters that act, in vibrant lit sets (street, room, park + 10 prebuilt scene-kit sets), rim light, lamp bounce, rain, wet-floor reflections, smooth umbrella/prop motion, audio lip sync | `techcm.stick`, `techcm.stick_scenes`, `techcm.lipsync` | `vibrant_stick` (`golden`, `festival`, `neon_night`) | `references/style-stickman.md`, `references/stickman-scene-catalog.md` |
 | 4 | **Empire** (animated map history) | Living parchment map with real coastlines, coastal glow, spreading ink territory, campaign arrows, battles, rolling year, plus illustrated scenes | `techcm.empire` | `vibrant_empire` (`em.set_palette("vibrant")`) | `references/style-empire.md` |
 | 5 | **Astrology** (Vedic Rashifal & Kundli) | Deep twinkling cosmos, rotating 12-sector Rashi Chakra, custom vector icons for all 12 Rashis, North Indian Kundli, Navagraha orbits, bhagya meters (mixes with styles 1–4) | `techcm.astro` | `vibrant_astro` (`cosmic`, `vedic_gold`, `midnight`) | `references/style-astrology.md` |
-| 6 | **3D Cutout Shorts** (local only) | Flat 2D card characters acting in code-built 3D worlds, moving camera, word captions, glTF hero props; 1080x1920@30 only, voice mux only (no SFX/thumbnail tooling in kit) | `3d-cutout-shorts/` (three.js) | `lit` look default (`--look flat` alt) | `references/style-3d-cutout.md` |
+| 6 | **3D Cutout Shorts** (local only) | Flat 2D card characters acting in code-built 3D worlds, moving camera, word captions, glTF hero props; pro packs add Business & Finance (dark studio, 3D charts, ProFigure) and Astrology (cosmic wheel, kundli, planets) looks; 1080x1920@30 only, voice mux only (no SFX/thumbnail tooling in kit) | `3d-cutout-shorts/` (three.js) | `lit` look default (`--look flat` alt) | `references/style-3d-cutout.md`, `references/style-3d-business.md`, `references/style-3d-astrology.md` |
 
 ## The pipeline
 
@@ -63,10 +63,10 @@ Read `references/script-playbook.md` and the chosen style guide. Verify every da
 
 Read `references/engine.md` and `references/voiceover-and-sound.md`:
 
-**Style 6 (3D Cutout) exception:** skip Python `Film()` steps below and Stage 6's Python `thumb`/`srt`/`chapters` tools. Follow `references/style-3d-cutout.md` for Node rendering, voice-only mux, and its limits (no SFX, thumbnail, SRT, or chapters tooling in the kit).
+**Style 6 (3D Cutout) exception:** skip Python `Film()` steps below and Stage 6's Python `thumb`/`srt`/`chapters` tools. Follow `references/style-3d-cutout.md` for Node rendering, voice-only mux, and its limits (no SFX, thumbnail, SRT, or chapters tooling in the kit). For professional Business & Finance or Astrology looks use `references/style-3d-business.md` or `references/style-3d-astrology.md` (ProFigure and pro sets/props in `3d-cutout-shorts/kit/pro/`).
 
 1. **Check the machine:** `python3 SKILL/scripts/doctor.py` (use `.venv/bin/python` when present). Report missing dependencies clearly, plus Bengali font / `gi` shaping status.
-2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire|astrology|3d> work`. Stickman prebuilt stories: `new_film.py stickman work demo|balloon|wallet` (Umbrella Friend, Red Balloon, Lost Wallet; 60 s wordless 9:16). Style 6 (`3d`) copies the bundled NASA example scene files; then follow `references/style-3d-cutout.md` and render with Node in `3d-cutout-shorts/`.
+2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire|astrology|3d|3d-business|3d-astrology> work`. Stickman prebuilt templates: `new_film.py stickman work demo|balloon|wallet|talk|gallery|sampler` (60 s stories, lip-sync talk template, 10-set gallery, 20 s showcase). Scene/action catalog: `references/stickman-scene-catalog.md`; lip sync: `scripts/make_lipsync.py`. Style 6 (`3d`) copies the bundled NASA example scene files; `3d-business` and `3d-astrology` copy their 10 s pro sample scene. Follow `references/style-3d-cutout.md` (and the pro guide) and render with Node in `3d-cutout-shorts/`.
 3. **Align the voiceover:** save exact spoken text as `work/script.txt`, then run `python3 SKILL/scripts/align.py voice.mp3 work/script.txt --out work/timing.json`. Bengali (`\u0980-\u09ff`) and Devanagari (`\u0900-\u097f`) akshara weighting are built in. Show the user a concise timing table.
 4. **Build `work/film.py`:**
    - Use `Film(preset="shorts"|"yt1080"|"yt1440", finish="vibrant_<style>")` (never monkey-patch `_C.W, _C.H`).
@@ -115,6 +115,8 @@ Read `references/engine.md` and `references/voiceover-and-sound.md`:
 | `references/topics-playbook.md` | Stage 2 |
 | `references/script-playbook.md` | Stage 4 |
 | `references/style-<name>.md` | Stage 4, chosen style |
+| `references/stickman-scene-catalog.md` | Stickman Stage 4-5: prebuilt sets, actions, lip sync, camera rules |
+| `references/style-3d-business.md` / `style-3d-astrology.md` | Stage 4, style 6 pro Business or Astrology look |
 | `references/motion-craft.md` | Before writing scenes |
 | `references/engine.md` | Stage 5: presets, commands, encoding, gotchas |
 | `references/voiceover-and-sound.md` | Stage 5: timing, Bengali weights, sound design, mix |

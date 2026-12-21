@@ -59,6 +59,7 @@ def walk(t, t0, t1, x0, x1, steps=6):
 
 def walk_multi(t, legs):
     """Walk through several legs: [(t0, t1, x0, x1, steps), ...]. Same dict shape as walk(), plants merged."""
+    if not legs: return dict(x=0, feet=[(-9, 0), (9, 0)], k=0, phase=0, dir=1, plants=[], moving=False)
     legs = [tuple(l) + (6,) if len(l) == 4 else tuple(l) for l in legs]
     ws = [walk(t, *leg) for leg in legs]
     plants = sorted(p for w in ws for p in w["plants"])

@@ -186,11 +186,54 @@ def check_stickman():
     S_.person(ctx, 300, gy, 1.12, 1.0, "hero", 1, S_.mood_at("sad", "happy", .5), dict(r="hold_up"), hold=lambda c, x, y: S_.umbrella(c, x, y, 1.0))
     S_.person(ctx, 700, gy, .8, 1.0, "kid", -1, "happy", dict(r="offer"), hold=lambda c, x, y: S_.wallet(c, x, y, open_=True))
     S_.balloon(ctx, 540, gy - 200, 1.0)
+    S_.umbrella(ctx, 540, gy - 200, 1.0, open_u=.5)
+    S_.umbrella(ctx, 540, gy - 200, 1.0, open_u=0.0)
+    S_.person(ctx, 540, gy, 1.12, 1.0, "hero", 1, "happy", dict(r=S_.hand_pose("down", "hold_up", .5)), mouth=.6)
+    S_.screen_glow(ctx, 540, 800, 220, "#9FE3FF", .3, 1.0)
+    assert S_.look_at(0, 0, 200, -100) == (clamp(200 / 260, -1, 1), clamp(-100 / 260, -1, 1))
+    wm = S_.walk_multi(1.5, [(0, 2, 100, 300, 4), (2, 4, 300, 500, 4)])
+    assert wm["moving"] and len(wm["plants"]) == 8
+    assert S_.walk_multi(5, [(0, 2, 100, 300, 4), (2, 4, 300, 500, 4)])["x"] == 500
     S_.reflect(ctx, lambda c: S_.person(c, 540, gy, 1.12, 1.0, "hero"), gy + 6, .15, max_h=220)
+    import techcm.stick_scenes as SC_
+    for nm in SC_.scene_names():
+        kw = {"night": True} if SC_.info(nm)["kind"] == "interior" else {"time": "golden"}
+        SC_.draw(nm, ctx, 1.0, **kw); inf = SC_.info(nm)
+        assert inf["anchors"] and inf["beds"]
+    for nm in SC_.ACTIONS:
+        a = SC_.ACTIONS[nm](1.0) if nm not in ("pace", "pickup") else (SC_.ACTIONS[nm](1.0, 0, 4, 100, 300) if nm == "pace" else SC_.ACTIONS[nm](1.0, .5))
+        assert isinstance(a, dict)
     set_canvas(*CANVAS_PRESETS["yt1080"])
     s, ctx = layer(1920, 1080, alpha=False)
     S_.street(ctx, 1.0, "golden"); S_.room(ctx, 1.0, night=True)
-    print("OK  stickman (portrait defaults, face-clear hands, mood blend, step cues, props)")
+    print("OK  stickman (portrait defaults, face-clear hands, mood blend, step cues, props, scenes, actions)")
+
+
+def check_lipsync():
+    import wave, json
+    from techcm import lipsync as LS_
+    sr = 16000; n = sr * 2
+    x = np.zeros(n)
+    x[int(.2 * sr):int(.7 * sr)] = .5 * np.sin(2 * np.pi * 220 * np.arange(int(.5 * sr)) / sr)
+    x[int(1.0 * sr):int(2.0 * sr)] = .5 * np.sin(2 * np.pi * 220 * np.arange(int(1.0 * sr)) / sr)
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "tone.wav"
+        with wave.open(str(p), "wb") as wf:
+            wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((x * 32767).astype(np.int16).tobytes())
+        d = LS_.build(p)
+        assert d["frame_count"] == 60 and len(d["mouth"]) == 60, f"lipsync frames: {d['frame_count']}"
+        assert max(d["mouth"][:5]) == 0.0 and max(d["mouth"][23:29]) == 0.0, "silence should close mouth"
+        assert min(d["mouth"][14:18]) > .9 and min(d["mouth"][40:52]) > .9, "tone should open mouth"
+        assert 0 < d["mouth"][5] < 1, "attack edge should be partial"
+        jp = Path(td) / "lipsync.json"; jp.write_text(json.dumps(d))
+        ls = LS_.LipSync.load(jp)
+        assert ls.at(.4) > .9 and ls.at(.1) == 0.0 and ls.at(.25, window=[(.2, .7)]) < 1
+        assert LS_.speaker_curve(.45, [(.2, .7)]) == 1.0 and LS_.speaker_curve(1.2, [(.2, .7)]) == 0.0
+        p2 = Path(td) / "loud.wav"; lx = (.5 * np.sin(2 * np.pi * 220 * np.arange(sr) / sr))
+        with wave.open(str(p2), "wb") as wf:
+            wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((lx * 32767).astype(np.int16).tobytes())
+        assert max(LS_.build(p2)["mouth"]) > .5, "constant loud audio must not collapse to closed"
+    print("OK  lipsync (RMS envelope, gating, JSON load, speaker windows)")
 
 
 if __name__ == "__main__":
@@ -200,4 +243,5 @@ if __name__ == "__main__":
     check_film_youtube_helpers()
     check_astro_style()
     check_stickman()
+    check_lipsync()
     print("ALL SELF-CHECKS PASSED")

@@ -10,16 +10,25 @@ Project-level operating rules for AI coding agents working in `/home/lnp/PROJECT
   - `film.py` — `Film` timeline, canvas presets (`yt1080`, `yt1440`, `shorts`, `square`), transitions, chunked resumable rendering, YouTube encoding profiles (`youtube`, `fast`, `small`), two-pass `-14 LUFS` `loudnorm`, `thumb`, `srt`, `chapters`.
   - `audio.py` — Synthesized SFX, ambience/music beds, CC0 foley (`assets/sfx.json`), ducking, mix report.
   - `timing.py` — Sentence timing alignment (`weight()` supports Roman, Devanagari `\u0900-\u097f`, and Bengali `\u0980-\u09ff`) and `export_srt()`.
-  - `water.py`, `board.py`, `vintage.py`, `stick.py`, `empire.py`, `astro.py`, `geo.py` — The five visual styles (water, documentary, stickman, empire, astrology) and offline Natural Earth maps (India official outline).
-- `examples/` — Worked reference films (`water_demo.py`, `documentary_demo.py`, `stickman_demo.py`, `empire_demo.py`, `astrology_demo.py`).
+  - `water.py`, `board.py`, `vintage.py`, `stick.py`, `empire.py`, `astro.py`, `geo.py` — The five visual styles (water, documentary, stickman, empire, astrology) and offline Natural Earth maps (India official outline). Stickman scene/action kit: `stick_scenes.py`; audio lip sync: `lipsync.py` (+ `scripts/make_lipsync.py`).
+- `examples/` — Worked reference films (`water_demo.py`, `documentary_demo.py`, `stickman_demo.py`, `empire_demo.py`, `astrology_demo.py`) plus stickman prebuilts (`stickman_balloon_demo.py`, `stickman_wallet_demo.py`, `stickman_talk_demo.py`, `stickman_scene_gallery.py`, `stickman_scene_sampler.py`).
 - `references/` — Topic, script, motion, engine, audio, and per-style guides.
 - `assets/` — Base64-bundled fonts (`fonts.json`), maps (`geo.json`), and CC0 SFX (`sfx.json`).
 - `3d-cutout-shorts/` — Style 6 (3D Cutout Shorts): separate Node + three.js engine vendored from zip (flat card characters in 3D sets, 1080x1920@30, glTF props). Local only; excluded from Gemini zip sync (`scripts/sync_bundle.py` COPY_DIRS unchanged). Guide: `references/style-3d-cutout.md`; timing bridge: `scripts/timing_to_words.py`. Install/render outputs gitignored; kit code licence unstated — see `references/credits.md`.
+- `3d-cutout-shorts/kit/pro/` — Professional 3D asset packs for the Business & Finance and Astrology channels (`themes.js`, `figures.js`, `business.js`, `astro.js`), re-exported from `kit/index.js`. Guides: `references/style-3d-business.md`, `references/style-3d-astrology.md`. Samples: `videos/sample-business-10s/`, `videos/sample-astro-10s/`.
 - `scripts/doctor.py` — Environment and Bengali font readiness check.
 - `scripts/new_film.py` — Scaffold a new `work-*/film.py` from a style demo.
 - `scripts/sync_bundle.py` — Mirror root files into `2d-animation-gemini-folder/` so duplicates never drift.
 - `scripts/self_check.py` — Lightweight unit self-checks for core, timing, canvas, color grade, and `board.load_image`.
 - `work-*/` — Individual film projects (keep scripts/timing tracked if desired; media outputs are gitignored).
+
+## 3D Pro Packs (Business & Finance, Astrology)
+
+- Use `ProFigure` (adult proportions, calm sway, no hopping) instead of cartoon `Card` in professional looks. Cartoon `Card` and all existing styles stay unchanged.
+- Business & Finance: `buildStudio` / `buildBoardroom` / `buildCityFinance`, 3D data props (`makeCandleChart`, `makeBarChart`, `makeLineChart3D`, `makeTickerTape`, `makeGlobe`, `makeCoinStack`, `makeVault`), `BIZ` palette. American English labels, no real-person likeness or bank/company logos, no financial-advice claims.
+- Astrology: `buildCosmos` / `buildTempleNight` / `buildJyotishDesk`, `makeZodiacWheel3D`, `makeKundli3D`, `makePlanet`, `makeOrbitSystem`, `makeYantra`, `makeDiya`, `makeScroll`, `makeConstellation`; palettes `ASTRO.cosmic`, `ASTRO.vedic_gold`, `ASTRO.midnight`. Roman Hinglish labels only, zero Devanagari; no deity/prophet figures; finale line `PARAMPARIK MARGDARSHAN — MANORANJAN KE LIYE`.
+- These packs produce clean motion-graphics 3D, not photoreal. 1080x1920@30 local Node only; 16:9 3D and Blender/HDRI pipelines stay out of scope.
+- Scaffold: `python3 scripts/new_film.py 3d-business <folder>` or `3d-astrology <folder>`. Hybrid use: render 10 s 3D pro clips and splice into 2D `techcm` films at word boundaries (same 1080x1920@30; re-encode on join).
 
 ## Runtime Environment
 
@@ -89,12 +98,14 @@ No channel is assumed when the request names none. Ask the gate questions instea
 
 ### Stickman reference film recipe (mandatory starting point)
 
-- Reference films: `examples/stickman_demo.py` (Umbrella Friend), `examples/stickman_balloon_demo.py` (Red Balloon), `examples/stickman_wallet_demo.py` (Lost Wallet) — 60 s wordless 9:16 Shorts, 12 scenes × 5 s each. Every future stickman film starts from one of these and improves it; never regress to the old 25 s landscape demo or to muted `finish="stick"` unless the user explicitly asks for classic/archival.
+- Reference films: `examples/stickman_demo.py` (Umbrella Friend), `examples/stickman_balloon_demo.py` (Red Balloon), `examples/stickman_wallet_demo.py` (Lost Wallet) — 60 s wordless 9:16 Shorts, 12 scenes × 5 s each; plus `stickman_talk_demo.py`, `stickman_scene_gallery.py`, `stickman_scene_sampler.py`. Every future stickman film starts from one of these and improves it; never regress to the old 25 s landscape demo or to muted `finish="stick"` unless the user explicitly asks for classic/archival.
+- Scene kit: `references/stickman-scene-catalog.md` lists 10 prebuilt sets (`bedroom study_desk kitchen living_room cafe office_cubicle classroom bus_stop rooftop market_stall`), 12 actions (`sc.act_typing`, `act_cook`, `act_talk`, `act_listen`, `act_pace`, ...), `sc.info(name)` anchors/rim/beds, and portrait camera rules. Use these before inventing a new set.
+- Lip sync: run `scripts/make_lipsync.py voice.mp3 --out lipsync.json`; pass `mouth=LS.at(T - t0)` to `person()` (and `talk=True` fallback when no audio). Animate `umbrella(..., open_u=...)` with `hand_pose`/`ease_io`; never pop a prop open instantly.
 - Format: `Film(preset="shorts", finish="vibrant_stick", fade_in=.6, fade_out=.8)`, constructed **before** any `Cam`; sizes read from `techcm.core` (`C.H`) afterwards. Native portrait layout, never a crop or letterbox of a landscape film. Characters `s=1.1-1.15`; street feet line `GY=int(H*.79)`, room floor `FY=int(H*.82)`; wide zoom 1.0, push 1.1-1.5, close-up 1.7-2.0; feet above ~0.85H on screen.
 - One world per set, one timeline function per character (`S.T` film time), every scene only a camera (`bounds` default canvas). Set defaults derive ground/floor from `H`; pass `max_h=` to `st.reflect` in portrait.
 - Acting: planted-foot `st.walk` only; footsteps from `walk["plants"]` via `st.step_cues(...)`. Face-clear hand keys only (`wave`, `up`, `wave_low`, `hold_up`, `reach`, `offer`); `mood_at(a, b, u)` for emotional turns. Props driven from the hand: `hold=` with `phone`, `cup`, `umbrella`, `wallet`; `balloon` anchored at a hand point.
 - Palettes: `golden` (street sunset), `festival` (park), `dawn`/`golden` finale; night room with lamp rim. Sound: valid beds only (`rain`, `street`, `room`, `wind`, `warm`, `hopeful`, `night` — no `park` bed; park = `wind` + grass steps).
-- Prebuilt scaffold: `python3 scripts/new_film.py stickman <folder> [demo|balloon|wallet]`. QA: storyboard **plus** settled stills (storyboard samples 45%, mid-animation) — faces, raised hands, ground contact, portrait feet zone.
+- Prebuilt scaffold: `python3 scripts/new_film.py stickman <folder> [demo|balloon|wallet|talk|gallery|sampler]`. QA: storyboard **plus** settled stills (storyboard samples 45%, mid-animation) — faces, raised hands, ground contact, portrait feet zone, umbrella/prop motion, lip-sync frames.
 
 ## Mandatory QA Workflow
 

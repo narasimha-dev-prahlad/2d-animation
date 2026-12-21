@@ -57,15 +57,31 @@ def walk(t, t0, t1, x0, x1, steps=6):
     return dict(x=x, feet=feet, k=k, phase=p, dir=1 if x1 >= x0 else -1, plants=plants, moving=0 < u < 1)
 
 
+def walk_multi(t, legs):
+    """Walk through several legs: [(t0, t1, x0, x1, steps), ...]. Same dict shape as walk(), plants merged."""
+    if not legs: return dict(x=0, feet=[(-9, 0), (9, 0)], k=0, phase=0, dir=1, plants=[], moving=False)
+    legs = [tuple(l) + (6,) if len(l) == 4 else tuple(l) for l in legs]
+    ws = [walk(t, *leg) for leg in legs]
+    plants = sorted(p for w in ws for p in w["plants"])
+    for leg, w in zip(legs, ws):
+        if leg[0] <= t < leg[1] or (leg is legs[-1] and t == leg[1]):
+            w["plants"] = plants; return w
+    if t < legs[0][0]: leg = legs[0]; x = leg[2]
+    else: leg = legs[-1]; x = leg[3]
+    d = 1 if leg[3] >= leg[2] else -1
+    return dict(x=x, feet=[(x - 9, 0), (x + 9, 0)], k=0, phase=0, dir=d, plants=sorted(plants), moving=False)
+
+
 def person(ctx, x, y, s=1.0, t=0.0, char="hero", face=1, mood="neutral", hands=None, walk=None, look=(0, 0), lean=0.0, sit=False,
-           crouch=0.0, talk=False, blink_at=None, rim=None, rim_side=1, a=1.0, hold=None, shadow=True):
+           crouch=0.0, talk=False, blink_at=None, rim=None, rim_side=1, a=1.0, hold=None, shadow=True, mouth=None):
     """Stick character, feet on the ground line y, about 300 px tall at s=1.
     face 1 = looks right, -1 = left. mood: a MOODS key or (mouth, open, brow, eye) tuple.
     hands: dict(l=..., r=...) where each is a HANDS key ('wave', 'point', 'phone', ...) or an (x,y) offset from the
       shoulder in the character's own facing (x forward, y down). 'r' is the near arm. Omitted arms hang and swing.
     walk: the dict from walk(); it moves the body and plants the feet (pass its 'x' as x).
     rim = colour of a back-light edge (sun, window, lamp); rim_side 1 = light from the right.
-    hold = fn(ctx, hx, hy) drawn in the near hand (cup, phone, bag). Returns key points for props and camera."""
+    hold = fn(ctx, hx, hy) drawn in the near hand (cup, phone, bag). Returns key points for props and camera.
+    mouth = optional 0..1 mouth openness override (audio lip sync); keeps the mood's smile curve when closed."""
     C = CHARS[char] if isinstance(char, str) else char; M = MOODS[mood] if isinstance(mood, str) else mood
     look = (clamp(look[0], -1, 1), clamp(look[1], -1, 1))
     br = 2.2 * math.sin(t * 1.9 + x * .01); bob = 0; ph = 0
@@ -118,6 +134,7 @@ def person(ctx, x, y, s=1.0, t=0.0, char="hero", face=1, mood="neutral", hands=N
         ell(ctx, ex + dx, ey, 5.2 * es, 7.5 * es * bl); fill(ctx, C["eye"], a)
         if bw: ctx.move_to(ex + dx - 9, ey - 17 + (bw * 5 if dx < 0 else -bw * 5) * (1 if True else 1)); ctx.line_to(ex + dx + 9, ey - 17 + (-bw * 5 if dx < 0 else bw * 5)); stroke(ctx, C["eye"], 3.4, a)
     mo2 = mo if not talk else .25 + .5 * abs(math.sin(t * 11)) * abs(math.sin(t * 4.3))
+    if mouth is not None: mo2 = clamp(mouth)
     mx, my = ex + 2, hy + 20
     if mo2 > .15: ell(ctx, mx, my + 2, 8 + 4 * mo2, 4 + 10 * mo2); fill(ctx, C["eye"], a)
     else: ctx.move_to(mx - 13, my - mc * 3); ctx.curve_to(mx - 5, my + mc * 9, mx + 5, my + mc * 9, mx + 13, my - mc * 3); stroke(ctx, C["eye"], 3.6, a)
@@ -383,18 +400,42 @@ def mood_at(a, b, u):
     return tuple(lerp(x, y, clamp(u)) for x, y in zip(ma, mb))
 
 
+def hand_pose(a, b, u):
+    """Blend two hand poses (HANDS key or (x,y) offset from shoulder). Pass result as hands=dict(r=...)."""
+    pa = HANDS[a] if isinstance(a, str) else a; pb = HANDS[b] if isinstance(b, str) else b
+    u = clamp(u); return (lerp(pa[0], pb[0], u), lerp(pa[1], pb[1], u))
+
+
+def look_at(x, y, tx, ty, reach=260):
+    """Eyes/head look vector toward a world point, clamped to the person() look range."""
+    return (clamp((tx - x) / reach, -1, 1), clamp((ty - y) / reach, -1, 1))
+
+
+def screen_glow(ctx, x, y, r=220, c="#9FE3FF", a=.3, t=0.0):
+    """Subtle deterministic flicker from a monitor, laptop or TV screen."""
+    glow(ctx, x, y, r, c, a * (.9 + .1 * math.sin(t * 9) + .05 * math.sin(t * 23)))
+
+
 def step_cues(walk, surface="concrete", gain=.8, pitch=.8, pan=0.0):
     """[(time, kw), ...] for film.cue(t-0.03, \"step\", surface=surface, i=i, **kw) from walk plants."""
     return [(p - .03, dict(surface=surface, i=i, gain=gain, pitch=pitch, pan=pan)) for i, p in enumerate(walk["plants"])]
 
 
-def umbrella(ctx, hx, hy, t=None, c="#3FA7A0", tilt=-.12):
-    """Umbrella in a hand point (hx, hy): pass hold=lambda c, x, y: st.umbrella(c, x, y, t)."""
+def umbrella(ctx, hx, hy, t=None, c="#3FA7A0", tilt=-.12, open_u=1.0):
+    """Umbrella in a hand point (hx, hy). open_u 0 = folded, 1 = open; pass hold=lambda c, x, y: st.umbrella(c, x, y, t, open_u=...)."""
+    k = clamp(open_u)
     ctx.save(); ctx.translate(hx, hy); ctx.rotate(tilt)
     ctx.move_to(0, 0); ctx.line_to(0, -210); stroke(ctx, OUT, 7)
     ctx.move_to(0, 0); ctx.curve_to(26, 6, 30, 26, 6, 34); stroke(ctx, OUT, 7)
-    pts = [(-150, -205)] + [(x0, -205 - 52 * math.cos(x0 / 150 * math.pi / 2)) for x0 in range(-150, 151, 30)] + [(150, -205)]
-    poly(ctx, pts + [(150, -190)] + [(x0, -190 - 8 * abs(math.sin(x0 / 60))) for x0 in range(150, -151, -30)]); fs(ctx, c, OUT, 4)
+    if k < .06:
+        rrect(ctx, -14, -205, 28, 150, 12); fs(ctx, c, OUT, 4)
+        ctx.move_to(0, -205); ctx.line_to(0, -175); stroke(ctx, OUT, 4)
+    else:
+        w = 150 * k; base = -205 + (1 - k) * 70; arch = 52 * k + 4 * (1 - k)
+        xs = [-w + i * (2 * w / 10) for i in range(11)]
+        pts = [(-w, base)] + [(x0, base - arch * math.cos(x0 / max(1, w) * math.pi / 2)) for x0 in xs] + [(w, base)]
+        low = [(w, base + 15)] + [(x0, base + 15 - 8 * abs(math.sin(x0 / 60))) for x0 in reversed(xs)] + [(-w, base + 15)]
+        poly(ctx, pts + low); fs(ctx, c, OUT, 4)
     ctx.restore()
 
 

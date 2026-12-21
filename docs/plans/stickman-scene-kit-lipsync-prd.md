@@ -1,6 +1,6 @@
 ---
 title: "Stickman Scene Kit and Lip Sync PRD"
-status: approved
+status: done
 date: 2026-12-21
 project: 2d-animation
 spec: docs/plans/stickman-scene-kit-lipsync.md

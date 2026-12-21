@@ -21,8 +21,9 @@ def mouth_curve(x, sr=SR, fps=30, open_rms=OPEN_RMS):
     hop = max(1, int(round(sr / fps))); n = len(x) // hop
     if n == 0: return []
     r = np.sqrt(np.mean(x[:n * hop].reshape(n, hop) ** 2, axis=1))
-    floor = float(np.percentile(r, 10))
-    m = np.clip((r - floor) / max(open_rms, 1e-6), 0.0, 1.0)
+    floor = float(np.percentile(r, 10)); hi = float(np.percentile(r, 90)); span = hi - floor
+    if span < .01: floor = 0.0; span = max(open_rms, hi)       # constant-level audio still opens
+    m = np.clip((r - floor) / max(open_rms, span, 1e-6), 0.0, 1.0)
     return np.round(np.convolve(m, np.ones(3) / 3, "same"), 3).tolist()
 
 

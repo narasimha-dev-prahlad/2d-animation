@@ -8,6 +8,10 @@ Flat 2D card characters (1.75 m, code-drawn faces/poses, props in hands) act in 
 
 Characters are cards, not rigged 3D meshes. Stick-flavour cards (ink body, no hat/hair) read chunky, not true stickman. True 3D stickman needs a cylinder/sphere rig in `scene.js` (plain three.js, reuse card hand targets). Orbit/profile shots need that rig; front shots do not.
 
+## Pro packs (Business & Finance, Astrology)
+
+Professional motion-graphics looks live in `3d-cutout-shorts/kit/pro/` and are re-exported from `cutout`. They add adult-proportion `ProFigure` (no chibi cards, calm sway), dark studio/boardroom/city sets with 3D charts for Business & Finance, and cosmic/temple-night/jyotish sets with 3D zodiac wheel, kundli, planets, orbit system and yantra for Astrology. Guides: `references/style-3d-business.md`, `references/style-3d-astrology.md`. Samples: `videos/sample-business-10s/`, `videos/sample-astro-10s/`. Existing cartoon kit code and samples stay unchanged.
+
 ## Pipeline
 
 Language gate from `AGENTS.md` applies first: video language + audio language, default pair equal. Single text source `script.txt`; zero Devanagari in authored text. American English rules apply for English films.

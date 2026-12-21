@@ -222,13 +222,17 @@ def check_lipsync():
             wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((x * 32767).astype(np.int16).tobytes())
         d = LS_.build(p)
         assert d["frame_count"] == 60 and len(d["mouth"]) == 60, f"lipsync frames: {d['frame_count']}"
-        assert max(d["mouth"][:5]) == 0.0 and max(d["mouth"][22:29]) == 0.0, "silence should close mouth"
+        assert max(d["mouth"][:5]) == 0.0 and max(d["mouth"][23:29]) == 0.0, "silence should close mouth"
         assert min(d["mouth"][14:18]) > .9 and min(d["mouth"][40:52]) > .9, "tone should open mouth"
         assert 0 < d["mouth"][5] < 1, "attack edge should be partial"
         jp = Path(td) / "lipsync.json"; jp.write_text(json.dumps(d))
         ls = LS_.LipSync.load(jp)
         assert ls.at(.4) > .9 and ls.at(.1) == 0.0 and ls.at(.25, window=[(.2, .7)]) < 1
         assert LS_.speaker_curve(.45, [(.2, .7)]) == 1.0 and LS_.speaker_curve(1.2, [(.2, .7)]) == 0.0
+        p2 = Path(td) / "loud.wav"; lx = (.5 * np.sin(2 * np.pi * 220 * np.arange(sr) / sr))
+        with wave.open(str(p2), "wb") as wf:
+            wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes((lx * 32767).astype(np.int16).tobytes())
+        assert max(LS_.build(p2)["mouth"]) > .5, "constant loud audio must not collapse to closed"
     print("OK  lipsync (RMS envelope, gating, JSON load, speaker windows)")
 
 

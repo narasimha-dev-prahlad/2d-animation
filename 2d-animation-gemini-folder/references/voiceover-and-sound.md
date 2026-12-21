@@ -28,6 +28,26 @@ T.at("Constantinople")                # when that word is spoken (estimated insi
 - Long pause after a sentence (`pause_after` > 0.6 s) = a natural place for a transition, a title beat or a held image.
 - Never time from the word-count estimate once the audio exists.
 
+## 2b. Lip sync for speaking characters
+
+```bash
+python3 scripts/make_lipsync.py voice.mp3 --out lipsync.json   # or SKILL/scripts/... inside a bundle
+```
+
+This measures the voice track's RMS envelope (16 kHz mono, 30 fps, noise-gated, 3-frame smoothed) and writes `lipsync.json` (`fps`, `duration`, `frame_count`, `mouth[]` 0..1). In the film:
+
+```python
+from techcm.lipsync import LipSync
+LS = LipSync.load("lipsync.json")
+m = LS.at(T - t0) if T - t0 < LS.duration else 0.0   # voice placed with film.voice("voice.mp3", at=t0)
+st.person(ctx, x, FY, 1.12, T, "hero", 1, "happy", mouth=m)
+```
+
+- `mouth=` keeps the mood's smile curve when closed and overrides `talk=True` when set.
+- Multi-speaker: `LS.at(T, window=[(a, b)])` or `LS.at(T) * speaker_curve(T, windows)` limits the curve to one speaker's line windows.
+- Without a voice file, keep `talk=True` as the procedural fallback.
+- Amplitude lipsync is not phoneme-accurate; it follows loudness, not syllables.
+
 ## 3. Sound design
 
 Every visible event gets a sound on the same clock, placed 1-2 frames before the visual contact.
@@ -59,7 +79,7 @@ Music and beds by style (the user's wishes override these):
 |---|---|---|
 | Water | `underwater`, `surface`, `room` under journal cards | none by default |
 | Documentary | none or `room` | `drone` throughout, `pulse` as tension rises, `projector` in vintage inserts |
-| Stickman | the set's own: `street`, `rain`, `room`, `night`, `wind` | none by default; `warm` / `sad` / `hopeful` if asked |
+| Stickman | the set's own: `street`, `rain`, `room`, `night`, `wind` (no `park` bed) | none by default; `warm` / `sad` / `hopeful` if asked |
 | Empire | `wind`, `battle`, `fire` in scenes | `epic` at low gain |
 
 If the user uploads their own music track, add `film.music_file("track.mp3", gain=.25)`. Never download music.

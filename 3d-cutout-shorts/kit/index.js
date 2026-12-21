@@ -20,6 +20,10 @@ export * from './sets.js';
 export * from './site.js';
 export * from './sky.js';
 export * from './textures.js';
+export * from './pro/themes.js';
+export * from './pro/figures.js';
+export * from './pro/business.js';
+export * from './pro/astro.js';
 
 /** How many built shot worlds stay in memory; older ones are disposed (geometries, materials, shadow maps). */
 export const KEEP_WORLDS = 3;

@@ -1,6 +1,6 @@
 # Style 3 - Stickman story videos
 
-Flat 2D stick characters that act, in lit sets, shot like a short film. Module: `from techcm import stick as st`. Worked examples (60 s wordless 9:16 Shorts, 12 scenes each): `examples/stickman_demo.py` (Umbrella Friend), `examples/stickman_balloon_demo.py` (Red Balloon), `examples/stickman_wallet_demo.py` (Lost Wallet). Scaffold: `python3 scripts/new_film.py stickman <folder> [demo|balloon|wallet]`. Finish: `Film(preset="shorts", finish="vibrant_stick")` by default; `finish="stick"` is classic/archival only.
+Flat 2D stick characters that act, in lit sets, shot like a short film. Module: `from techcm import stick as st`. Worked examples (60 s wordless 9:16 Shorts, 12 scenes each): `examples/stickman_demo.py` (Umbrella Friend), `examples/stickman_balloon_demo.py` (Red Balloon), `examples/stickman_wallet_demo.py` (Lost Wallet). More templates: `stickman_talk_demo.py` (lip-synced talk), `stickman_scene_gallery.py` (10-set tour), `stickman_scene_sampler.py` (20 s 4-beat showcase). Prebuilt sets/actions catalog: `references/stickman-scene-catalog.md`. Scaffold: `python3 scripts/new_film.py stickman <folder> [demo|balloon|wallet|talk|gallery|sampler]`. Finish: `Film(preset="shorts", finish="vibrant_stick")` by default; `finish="stick"` is classic/archival only.
 
 ## The look (never bends)
 
@@ -46,14 +46,17 @@ def shot(t0, t1, keys, name, trans="cut"):
 
 ## Functions
 
-- `person(ctx, x, y, s, t, char, face=1|-1, mood, hands, walk, look=(dx, dy), lean, sit, crouch, talk, blink_at, rim, rim_side, hold)` - feet on `y`, about 300 px tall at `s=1`. Returns points: `head`, `hand_r`, `hand_l`, `hip`, `top`.
+- `person(ctx, x, y, s, t, char, face=1|-1, mood, hands, walk, look=(dx, dy), lean, sit, crouch, talk, blink_at, rim, rim_side, a, hold, shadow, mouth=None)` - feet on `y`, about 300 px tall at `s=1`. Returns points: `head`, `hand_r`, `hand_l`, `hip`, `top`. `mouth=0..1` overrides mouth openness for lip sync.
   - `mood`: `neutral happy laugh sad shock angry worried smirk tired think cry`, or a tuple `(mouth -1..1, open 0..1, brow -1..1, eye size)`.
   - `hands=dict(r=..., l=...)`: a name (`down hip up wave point chin head phone call chest front back pocket cover table`) or an `(x, y)` offset from the shoulder, x = forward. `r` is the near arm.
   - `talk=True` moves the mouth while the narrator speaks for that character. `look` turns the eyes and head.
 - `walk(t, t0, t1, x0, x1, steps)` -> dict for `person(walk=...)`, with `x` and `plants` (foot-down times: use them for `step` sounds).
-- Sets: `street(ctx, t, time="dusk"|"day"|"night"|"dawn"|"storm", cam_x=, ground=820)` (scroll long walks with `cam_x`), `room(ctx, t, night, wall, floor_y, window, door_x, door_u)`, `office(ctx, t, night)`, `park(ctx, t, time, cam_x)`, `void(ctx, t)` for symbolic beats, `sky(...)`.
+- Sets: `street(ctx, t, time="dusk"|"day"|"night"|"dawn"|"storm"|"golden"|"festival"|"neon_night", cam_x=, ground=None)` (scroll long walks with `cam_x`), `room(ctx, t, night, wall, floor_y, window, door_x, door_u, window_y=190)`, `office(ctx, t, night)`, `park(ctx, t, time, cam_x)`, `void(ctx, t)` for symbolic beats, `sky(...)`. 10 more prebuilt sets live in `techcm.stick_scenes`.
 - Props: `table chair laptop phone cup door lamp bed tree bench car bubble umbrella balloon wallet`. `phone`, `cup`, `umbrella`, `wallet` are made to pass as `hold=` (`hold=st.phone`, `hold=lambda c, x, y: st.cup(c, x, y, t)`, `hold=lambda c, x, y: st.umbrella(c, x, y, t)`). `balloon(ctx, x, y, t)` anchors on a hand point.
-- Acting helpers: `mood_at(a, b, u)` blends two moods (use for shock->happy, sad->hopeful turns instead of hard cuts mid-scene); `step_cues(walk_dict, surface, gain, pitch, pan)` returns `[(t-0.03, kw)]` for `film.cue`.
+- Acting helpers: `mood_at(a, b, u)` blends two moods; `hand_pose(a, b, u)` blends two hand targets (smooth umbrella raise); `walk_multi(t, legs)` chains walks; `look_at(x, y, tx, ty)`; `screen_glow(...)`; `step_cues(walk_dict, surface, gain, pitch, pan)` returns `[(t-0.03, kw)]` for `film.cue`.
+- Scene kit: `from techcm import stick_scenes as sc` adds 10 prebuilt sets (`bedroom study_desk kitchen living_room cafe office_cubicle classroom bus_stop rooftop market_stall`), 12 action helpers (`sc.act_typing`, `act_cook`, `act_talk`, `act_listen`, ...), `sc.info(name)` anchors/rim/beds, and `sc.draw(name, ctx, t, ...)`. See `references/stickman-scene-catalog.md`.
+- Lip sync: `person(..., mouth=0..1)` overrides mouth openness; `python3 scripts/make_lipsync.py voice.mp3 --out lipsync.json` then `LipSync.load("lipsync.json").at(T)`; multiply by `speaker_curve` windows for multi-speaker scenes. `talk=True` stays the no-audio fallback.
+- Umbrella: `umbrella(..., open_u=0..1)` folds/unfolds the canopy. Raise the hand with `hand_pose` and animate `open_u` with `ease_io(seg(t, t0, t1))`; never pop open instantly.
 - Sets default their ground/floor/horizon from canvas height (`street ground=int(H*.76)`, `room floor_y=int(H*.777)`, `void horizon=int(H*.796)`), so landscape compositions stay put and portrait fills the frame. Explicit `ground=`/`floor_y=`/`horizon=` still win. `reflect(..., max_h=)` caps reflection height in portrait.
 - Light and weather: `rim=` on `person`, `shaft(ctx, quad, c, a)`, `reflect(ctx, draw_fn, ground_y)`, `rain(ctx, t, amount)`.
 - New props and sets: draw them with the core helpers in the same palette and outline (`st.OUT`, 4-5 px). Add sets; do not restyle the existing ones.
@@ -73,7 +76,9 @@ def shot(t0, t1, keys, name, trans="cut"):
 
 ## Sound
 
-Real footsteps from `st.walk(...)["plants"]`, placed 0.03 s early: `film.cue(p - .03, "step", surface="concrete", i=i, pitch=.8)`. The set's own ambience bed (`street`, `rain`, `room`, `night`, `wind`). Doors, cloth, cups and impacts from `sfx(file=...)`. No music unless the user asks; then `warm`, `sad` or `hopeful` at low gain. No bright sounds in tense scenes.
+Real footsteps from `st.walk(...)["plants"]`, placed 0.03 s early: `film.cue(p - .03, "step", surface="concrete", i=i, pitch=.8)`. Valid surfaces: `concrete`, `wood`, `carpet`, `grass`. The set's own ambience bed (`street`, `rain`, `room`, `night`, `wind`; no `park` bed). Doors, cloth, cups and impacts from `sfx(file=...)`. No music unless the user asks; then `warm`, `sad` or `hopeful` at low gain. No bright sounds in tense scenes.
+
+For speaking characters, drive `mouth=` from `make_lipsync.py` output (`lipsync.json`); see `references/voiceover-and-sound.md` and `references/stickman-scene-catalog.md`. `examples/stickman_scene_sampler.py` shows smooth umbrella open + lip sync in one 20 s clip.
 
 ## Check on the contact sheet
 
