@@ -14,6 +14,7 @@ Project-level operating rules for AI coding agents working in `/home/lnp/PROJECT
 - `examples/` — Worked reference films (`water_demo.py`, `documentary_demo.py`, `stickman_demo.py`, `empire_demo.py`, `astrology_demo.py`).
 - `references/` — Topic, script, motion, engine, audio, and per-style guides.
 - `assets/` — Base64-bundled fonts (`fonts.json`), maps (`geo.json`), and CC0 SFX (`sfx.json`).
+- `3d-cutout-shorts/` — Style 6 (3D Cutout Shorts): separate Node + three.js engine vendored from zip (flat card characters in 3D sets, 1080x1920@30, glTF props). Local only; excluded from Gemini zip sync (`scripts/sync_bundle.py` COPY_DIRS unchanged). Guide: `references/style-3d-cutout.md`; timing bridge: `scripts/timing_to_words.py`. Install/render outputs gitignored; kit code licence unstated — see `references/credits.md`.
 - `scripts/doctor.py` — Environment and Bengali font readiness check.
 - `scripts/new_film.py` — Scaffold a new `work-*/film.py` from a style demo.
 - `scripts/sync_bundle.py` — Mirror root files into `2d-animation-gemini-folder/` so duplicates never drift.

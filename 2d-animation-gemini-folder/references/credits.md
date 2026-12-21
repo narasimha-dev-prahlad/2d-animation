@@ -19,6 +19,16 @@ TechCM Creative - 2D Animation is released under the MIT licence (`LICENSE.txt`)
 
 Licence texts: `licenses/OFL-1.1.txt`, `licenses/Apache-2.0.txt`.
 
+## 3D Cutout Shorts kit (`3d-cutout-shorts/`, local only, not in Gemini zip)
+
+| What | Where | Licence |
+|---|---|---|
+| Montserrat 900 (c) 2011 The Montserrat Project Authors | `3d-cutout-shorts/fonts/` (+ `OFL-Montserrat.txt` kept alongside) | SIL OFL 1.1 |
+| Space Shuttle by Zoe XR via Poly Pizza (https://poly.pizza/m/6YCLC70Z14h) | `3d-cutout-shorts/models/space-shuttle.glb`, credit log `models/LICENSES.md` | CC BY 3.0 — credit line required in each video description using it |
+| three.js / `@puppeteer/browsers` / `ffmpeg-static` | installed by `npm install`, never vendored | MIT / Apache-2.0 / GPL-3.0-or-later (binary local only; prefer system ffmpeg) |
+
+Kit code (`kit/`, `tools/`, `SKILL.md`, `guide/`) shipped in zip with no licence field (`package.json` `"private": true`). Ask kit author before public redistribution; do not add own LICENSE over kit files.
+
 ## Adapted
 
 - Stickman look, motion rules, one-world method and the fable script structure are adapted from the `/stickman` skill, MIT licence, (c) 2026 michxlai (`licenses/stickman-MIT.txt`). The stick-figure renderer here is a new Python implementation; the original's browser engine, 3D mode and built-in voice are not included because this skill must run without a browser or downloads.

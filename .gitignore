@@ -29,3 +29,9 @@ chapters.txt
 *.mp4
 *.mp3
 *.wav
+
+# 3D cutout kit installs/renders (source tracked, binaries local)
+3d-cutout-shorts/node_modules/
+3d-cutout-shorts/.chrome/
+3d-cutout-shorts/videos/*/out/
+3d-cutout-shorts/videos/*/vo.m4a

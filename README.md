@@ -1,6 +1,6 @@
 # TechCM Creative - 2D Animation (skill)
 
-One skill that makes five kinds of animated video from code: 2D water animation, documentary evidence-board videos, stickman stories, Ottoman-Empire-style map history videos, and Vedic astrology/Rashifal videos.
+One skill that makes six kinds of animated video from code: 2D water animation, documentary evidence-board videos, stickman stories, Ottoman-Empire-style map history videos, Vedic astrology/Rashifal videos, and (local computer only, not in the Gemini zip below) 3D cutout Shorts made with three.js.
 
 ## Download
 
@@ -25,6 +25,7 @@ Pick a style, pick one of the suggested topics, pick 1, 3 or 6 minutes, copy the
 - `SKILL.md` - the instructions the assistant follows.
 - `references/` - script, topics, motion and per-style guides.
 - `scripts/techcm/` - the rendering engine (Python, numpy, pycairo, ffmpeg; works offline).
+- `3d-cutout-shorts/` - style 6 engine (Node + three.js + headless Chrome; local install, not bundled for Gemini).
 - `examples/` - one worked film per style, plus two extra stickman prebuilt stories. Run `python3 examples/stickman_demo.py storyboard` to preview the stickman starter.
 - `assets/` - fonts, sound effects and map data, stored as text so the skill can be uploaded.
 

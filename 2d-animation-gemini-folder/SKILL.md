@@ -1,13 +1,13 @@
 ---
 name: 2d-animation
-description: TechCM Creative 2D animation studio for YouTube and Shorts. Generates vibrant, high-contrast 1080p/1440p/9:16 animated videos entirely from code in five styles - 2D water documentary, evidence-board documentary, stickman story, animated-map empire history, and Vedic astrology/Rashifal - supporting Bengali, Hinglish, Hindi, and English narration with sound effects, thumbnails, SRT captions, and chapters.
+description: TechCM Creative 2D animation studio for YouTube and Shorts. Generates vibrant, high-contrast 1080p/1440p/9:16 animated videos entirely from code in six styles - 2D water documentary, evidence-board documentary, stickman story, animated-map empire history, Vedic astrology/Rashifal, and (local Node only, not Gemini) 3D cutout Shorts with three.js - supporting Bengali, Hinglish, Hindi, and English narration with sound effects, thumbnails, SRT captions, and chapters.
 ---
 
 # **TECHCM CREATIVE - 2D ANIMATION STUDIO**
 
-One skill, five video styles, one YouTube-ready pipeline: **pick style + color look -> pick viral topic -> pick format, length & language -> get voiceover script -> upload voiceover -> get finished video, thumbnail, SRT captions, chapters & sound effects.** Every frame is drawn by code from `scripts/techcm/`, offline and deterministic.
+One skill, six video styles, one YouTube-ready pipeline (style 6 runs on a local Node/three.js engine in `3d-cutout-shorts/`, never in Gemini): **pick style + color look -> pick viral topic -> pick format, length & language -> get voiceover script -> upload voiceover -> get finished video, thumbnail, SRT captions, chapters & sound effects.** Every frame is drawn by code from `scripts/techcm/`, offline and deterministic.
 
-## The five styles
+## The six styles
 
 | # | Style | What it looks like | Engine module | Vibrant preset | Style guide |
 |---|---|---|---|---|---|
@@ -16,6 +16,7 @@ One skill, five video styles, one YouTube-ready pipeline: **pick style + color l
 | 3 | **Stickman** | Stick characters that act, in vibrant lit sets with layered trees, rim light, lamp bounce, rain, and wet-floor reflections | `techcm.stick` | `vibrant_stick` (`golden`, `festival`, `neon_night`) | `references/style-stickman.md` |
 | 4 | **Empire** (animated map history) | Living parchment map with real coastlines, coastal glow, spreading ink territory, campaign arrows, battles, rolling year, plus illustrated scenes | `techcm.empire` | `vibrant_empire` (`em.set_palette("vibrant")`) | `references/style-empire.md` |
 | 5 | **Astrology** (Vedic Rashifal & Kundli) | Deep twinkling cosmos, rotating 12-sector Rashi Chakra, custom vector icons for all 12 Rashis, North Indian Kundli, Navagraha orbits, bhagya meters (mixes with styles 1–4) | `techcm.astro` | `vibrant_astro` (`cosmic`, `vedic_gold`, `midnight`) | `references/style-astrology.md` |
+| 6 | **3D Cutout Shorts** (local only) | Flat 2D card characters acting in code-built 3D worlds, moving camera, word captions, glTF hero props; 1080x1920@30 only, voice mux only (no SFX/thumbnail tooling in kit) | `3d-cutout-shorts/` (three.js) | `lit` look default (`--look flat` alt) | `references/style-3d-cutout.md` |
 
 ## The pipeline
 
@@ -23,7 +24,7 @@ Follow stages in order. Ask one thing at a time and wait for the answer. Skip an
 
 ### Stage 1 - Pick style and color look
 
-Show the five styles as a short numbered list and ask which **color look** they want:
+Show the six styles as a short numbered list (note style 6 is local Node only; skip it in Gemini) and ask which **color look** they want:
 - **Vibrant YouTube** *(default recommended)* — richer colors, stronger contrast, glowing highlights, lighter vignette (built for high CTR & mobile viewing).
 - **Classic Archival** — muted earthy/sepia tones for restrained documentary mood.
 
@@ -62,8 +63,10 @@ Read `references/script-playbook.md` and the chosen style guide. Verify every da
 
 Read `references/engine.md` and `references/voiceover-and-sound.md`:
 
+**Style 6 (3D Cutout) exception:** skip Python `Film()` steps below and Stage 6's Python `thumb`/`srt`/`chapters` tools. Follow `references/style-3d-cutout.md` for Node rendering, voice-only mux, and its limits (no SFX, thumbnail, SRT, or chapters tooling in the kit).
+
 1. **Check the machine:** `python3 SKILL/scripts/doctor.py` (use `.venv/bin/python` when present). Report missing dependencies clearly, plus Bengali font / `gi` shaping status.
-2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire|astrology> work`. Stickman prebuilt stories: `new_film.py stickman work demo|balloon|wallet` (Umbrella Friend, Red Balloon, Lost Wallet; 60 s wordless 9:16).
+2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire|astrology|3d> work`. Stickman prebuilt stories: `new_film.py stickman work demo|balloon|wallet` (Umbrella Friend, Red Balloon, Lost Wallet; 60 s wordless 9:16). Style 6 (`3d`) copies the bundled NASA example scene files; then follow `references/style-3d-cutout.md` and render with Node in `3d-cutout-shorts/`.
 3. **Align the voiceover:** save exact spoken text as `work/script.txt`, then run `python3 SKILL/scripts/align.py voice.mp3 work/script.txt --out work/timing.json`. Bengali (`\u0980-\u09ff`) and Devanagari (`\u0900-\u097f`) akshara weighting are built in. Show the user a concise timing table.
 4. **Build `work/film.py`:**
    - Use `Film(preset="shorts"|"yt1080"|"yt1440", finish="vibrant_<style>")` (never monkey-patch `_C.W, _C.H`).
@@ -102,7 +105,7 @@ Read `references/engine.md` and `references/voiceover-and-sound.md`:
 - **Care.** Respectful handling of religion, communities, and tragedies. Never draw prophets, deities, or holy figures as characters; show places, objects, books, ships, and maps. Violence stays non-graphic.
 - **Maps of India.** Always come from bundled `assets/geo.json` (official outline). Never redraw India's border by hand.
 - **Originality.** Reference videos inform pacing and structure only. Never copy lines, shots, or looks.
-- **Sound.** SFX on by default. Music beds: off for water/stickman unless asked, `drone` for documentary, `epic` low for empire. No downloaded copyrighted music.
+- **Sound.** SFX on by default (style 6 is voice-only; no SFX or beds in the kit). Music beds: off for water/stickman unless asked, `drone` for documentary, `epic` low for empire. No downloaded copyrighted music.
 - **Branding.** No watermark or channel logo unless requested.
 
 ## What to read, and when
