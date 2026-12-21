@@ -29,7 +29,7 @@ Project-level operating rules for AI coding agents working in `/home/lnp/PROJECT
 ## Video Defaults & Consistency
 
 - **Visual Look**: Default new YouTube films to vibrant presets (`vibrant_water`, `vibrant_board`, `vibrant_stick`, `vibrant_empire`, `vibrant_astro`, or `golden_hour`). Preserve classic presets (`water`, `board`, `stick`, `empire`, `astro`) for muted/archival requests.
-- **Aspect Ratios**: Always use `Film(preset="yt1080" | "yt1440" | "shorts" | "square")` (or `core.set_canvas(w, h)`). Never monkey-patch module globals like `_C.W, _C.H`.
+- **Aspect Ratios**: Default every new film to YouTube Shorts `9:16` — `Film(preset="shorts")`, `1080x1920`. Use another preset (`yt1080`/`yt1440`/`square`) only when user explicitly asks for that film. Always use `Film(preset=...)` (or `core.set_canvas(w, h)`). Never monkey-patch module globals like `_C.W, _C.H`.
 - **Empire Palette**: Call `em.set_palette("vibrant")` (or `"classic"`) before building scenes.
 - **Board Surfaces**: Use `cork_warm`, `dossier_navy`, `paper_bright`, or `slate_teal` for brighter YouTube contrast, and `grade="warm"` or `"color"` on cards where full color helps retention.
 - **Water Palettes**: `tropical`, `sunset`, `biolum`, and `emerald_river` are available alongside `ocean`, `deep`, `polar`, `dusk`, `night`, and `river`.
