@@ -9,7 +9,7 @@ that land on the spoken words. Plus screen beats: year card, thesis line, glitch
     B.string(p, d, t0=7.0);  B.tag(p, "CODENAME: FOX", t0=2.0);  B.stamp(d, "DENIED", t0=9.0)
     cam = B.cam([(t, x, y, zoom, rot), ...]);  in the scene:  B.draw(ctx, t, cam)     # 5000 x 4100 world
 """
-import math, shutil, subprocess, tempfile
+import hashlib, math, subprocess, tempfile
 from pathlib import Path
 
 from . import geo
@@ -29,10 +29,11 @@ SURF = dict(cork=("#8A6238", "#6E4B28"), map=("#16282A", "#0F1D1F"), paper=("#EA
 def load_image(path, w, h):
     """Any image file -> cairo surface, cover-cropped to w x h (uses film.ffmpeg() including imageio_ffmpeg fallback)."""
     from .film import ffmpeg
-    path = str(path); w, h = int(w), int(h)
-    tmp = Path(tempfile.gettempdir()) / f"techcm_img_{abs(hash((path, w, h)))}.png"
+    p = Path(path); st_ = p.stat(); w, h = int(w), int(h)
+    key = hashlib.blake2b(f"{p.resolve()}|{st_.st_mtime_ns}|{st_.st_size}|{w}|{h}".encode(), digest_size=12).hexdigest()
+    tmp = Path(tempfile.gettempdir()) / f"techcm_img_{key}.png"
     if not tmp.exists():
-        subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", path, "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}", "-frames:v", "1", str(tmp)], check=True)
+        subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", str(p), "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}", "-frames:v", "1", str(tmp)], check=True)
     return cairo.ImageSurface.create_from_png(str(tmp))
 
 
@@ -247,7 +248,7 @@ class Board:
             tx, ty = sx + off[0], sy + off[1]; shown = typed(label, (t - t0) * 22 / max(1, len(label))) if not fin else label
             w = text_w(ctx, label, "mono", 34) + 36
             tx = clamp(tx, 36, max(36, W - w - 36)); ty = clamp(ty, 36, max(36, H - 88))
-            ctx.move_to(sx, sy); ctx.line_to(tx + (0 if tx >= sx else w), ty + 26); stroke(ctx, RED, 3, al); ell(ctx, sx, sy, 7, 7); fill(ctx, RED, al)
+            ctx.move_to(sx, sy); ctx.line_to(clamp(sx, tx, tx + w), ty + 26); stroke(ctx, RED, 3, al); ell(ctx, sx, sy, 7, 7); fill(ctx, RED, al)
             ctx.rectangle(tx, ty, w, 52); fill(ctx, c, .92 * al); text(ctx, shown, tx + 18, ty + 38, 34, "#F4F1E8", "mono", a=al)
 
     def _pin(self, ctx, x, y):

@@ -95,10 +95,11 @@ def basemap(ctx, P, t=0.0, rivers=True, waves=True, land_c=None, sea_c=None):
             if len(r) > 1: poly(ctx, r, False); stroke(ctx, "#4E829B", 2.2, .62)
 
 
-def territory(ctx, P, rings, c=RED, u=1.0, origin=None, t=0.0, a=.5, hatch=True, edge=True):
+def territory(ctx, P, rings, c=None, u=1.0, origin=None, t=0.0, a=.5, hatch=True, edge=True):
     """Empire fill clipped to land. u 0..1 spreads it like ink from origin=(lon,lat); run u backwards to shrink it.
     rings = lon/lat polygons: hand-made [[(lon,lat),...]] and/or geo.region([...modern countries or Indian states])."""
     if u <= 0 or not rings: return
+    c = RED if c is None else c
     pts = [spline_pts(P.pts(r), 6, True) if len(r) <= 30 else P.pts(r) for r in rings]      # hand-made shapes get soft, organic borders
     allp = [p for r in pts for p in r]; cx = sum(p[0] for p in allp) / len(allp); cy = sum(p[1] for p in allp) / len(allp)
     ox, oy = P.xy(*origin) if origin else (cx, cy); R = max(math.dist((ox, oy), p) for p in allp) * 1.08 + 40
@@ -123,9 +124,10 @@ def territory(ctx, P, rings, c=RED, u=1.0, origin=None, t=0.0, a=.5, hatch=True,
     ctx.restore()
 
 
-def city(ctx, P, lon, lat, name, u=1.0, kind="dot", side="r", size=38, c=INK):
+def city(ctx, P, lon, lat, name, u=1.0, kind="dot", side="r", size=38, c=None):
     """Place marker that pops in, with a haloed label. kind: dot | capital (star ring) | fort (square)."""
     if u <= 0: return
+    c = INK if c is None else c
     x, y = P.xy(lon, lat); k = max(.05, back_out(seg(u, 0, .5), 2.4)); r = (11 if kind == "dot" else 15) * k
     if kind == "fort":
         ctx.rectangle(x - r, y - r, 2 * r, 2 * r); fs(ctx, PAPER, c, 3)
@@ -148,8 +150,9 @@ def sea_label(ctx, P, lon, lat, name, size=40, a=.6, c="#4D6470", rot=0.0, track
     text(ctx, name, 0, 0, size, c, role, italic=role == "serif", align="center", a=a, track=track); ctx.restore()
 
 
-def route(ctx, P, lonlat, c=RED, u=1.0, kind="arrow", width=12, seed=0):
+def route(ctx, P, lonlat, c=None, u=1.0, kind="arrow", width=12, seed=0):
     """Campaign path through lon/lat points (smoothed). kind: arrow | dash (sea route / retreat). Returns its screen points."""
+    c = RED if c is None else c
     pts = spline_pts(P.pts(lonlat), 12)
     if kind == "dash": dashes(ctx, pts, c, 5, u, (20, 14))
     else:
@@ -157,19 +160,21 @@ def route(ctx, P, lonlat, c=RED, u=1.0, kind="arrow", width=12, seed=0):
     return pts
 
 
-def marcher(ctx, pts, u, t, kind="horse", s=.34, c=RED):
+def marcher(ctx, pts, u, t, kind="horse", s=.34, c=None):
     """A small rider / ship / banner that travels at the tip of a route. pts = what route() returned."""
     if u <= 0 or u >= 1: return
+    c = RED if c is None else c
     (x, y), ang = at(pts, u); flip = math.cos(ang) < 0
     if kind == "ship": ship(ctx, x, y + 8, s * .8, t, flip=flip)
     elif kind == "banner": flag(ctx, x, y, s * 1.6, t, c)
     else: horse(ctx, x, y + 16, s, t, gallop=1, flip=flip, rider=dict(role="soldier", coat=c))
 
 
-def battle(ctx, P, lon, lat, t, t0, name=None, year=None, c=RED, size=34):
+def battle(ctx, P, lon, lat, t, t0, name=None, year=None, c=None, size=34):
     """Crossed swords slam onto the map with a shock ring and burst. Pair with 'swords' + 'impact' sounds at t0."""
     d = t - t0
     if d < 0: return
+    c = RED if c is None else c
     x, y = P.xy(lon, lat); k = max(.05, back_out(clamp(d / .35), 3)); sh = 1 + .25 * math.exp(-d * 7)
     for i in range(2):
         rr = 150 * ease_out(clamp((d - i * .12) / .9)); al = clamp(1 - (d - i * .12) / .9)
@@ -385,8 +390,9 @@ def army(ctx, x, y, n=12, t=0.0, role="soldier", rows=2, gap=70, s=.5, march=Tru
             if banner and i % 5 == 2 and row == rows - 1: flag(ctx, fx, y - row * 34 * s * 2 - 250 * s * k, s * 1.5, t + i, banner)
 
 
-def flag(ctx, x, y, s=1.0, t=0.0, c=RED, emblem=None, shape="rect", pole=260):
+def flag(ctx, x, y, s=1.0, t=0.0, c=None, emblem=None, shape="rect", pole=260):
     """Waving standard. (x,y) = top of the pole. emblem: None | crescent | sun | stripe.  shape: rect | swallow (bhagwa-style)."""
+    c = RED if c is None else c
     ctx.move_to(x, y); ctx.line_to(x, y + pole * s); stroke(ctx, "#4A3420", 6 * s)
     w, h = 150 * s, 96 * s; wv = lambda u: 10 * s * u * math.sin(t * 5 - u * 5)
     top = [(x + w * u, y + 4 + wv(u)) for u in (0, .25, .5, .75, 1)]; bot = [(x + w * u, y + h + wv(u + .1)) for u in (1, .75, .5, .25, 0)]
@@ -492,8 +498,9 @@ def skyline(ctx, x, y, s=1.0, style="ottoman", c="#8F7A5C", a=1.0, seed=3):
     ctx.restore()
 
 
-def throne(ctx, x, y, s=1.0, c="#8E2F2B", trim=GOLD):
+def throne(ctx, x, y, s=1.0, c="#8E2F2B", trim=None):
     """High-backed throne, base at (x,y). Draw it, then figure(..., pose='sit') at the same (x,y)."""
+    trim = GOLD if trim is None else trim
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
     poly(ctx, spline_pts([(-80, 0), (-84, -300), (-50, -360), (0, -384), (50, -360), (70, -300), (70, -120)], 5) + [(70, 0)]); fs(ctx, c, INK, 3)
     poly(ctx, spline_pts([(-62, -110), (-64, -290), (0, -350), (50, -290), (52, -120)], 5)); stroke(ctx, trim, 5)
@@ -501,7 +508,8 @@ def throne(ctx, x, y, s=1.0, c="#8E2F2B", trim=GOLD):
     ell(ctx, 0, -388, 16, 16); fs(ctx, trim, INK, 2.4); ctx.restore()
 
 
-def tent(ctx, x, y, s=1.0, c="#C9B58C", trim=RED):
+def tent(ctx, x, y, s=1.0, c="#C9B58C", trim=None):
+    trim = RED if trim is None else trim
     poly(ctx, spline_pts([(x - 150 * s, y), (x - 90 * s, y - 110 * s), (x, y - 200 * s), (x + 90 * s, y - 110 * s), (x + 150 * s, y)], 5)); fs(ctx, c, INK, 3)
     poly(ctx, [(x - 26 * s, y), (x, y - 120 * s), (x + 26 * s, y)]); fs(ctx, "#2A1E14", INK, 2.6); ctx.move_to(x, y - 200 * s); ctx.line_to(x, y - 250 * s); stroke(ctx, "#4A3420", 5 * s)
     poly(ctx, [(x, y - 250 * s), (x + 50 * s, y - 236 * s), (x, y - 222 * s)]); fs(ctx, trim, INK, 2)

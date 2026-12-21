@@ -41,8 +41,8 @@ def weight(s):
         if re.search(r"[\u0900-\u097f]", word):
             w += max(1, len(re.findall(r"[\u0904-\u0939\u0958-\u0961]", word)) - len(re.findall("\u094d", word)))
         elif re.search(r"[\u0980-\u09ff]", word):
-            # Bengali consonants + independent vowels, subtracting virama (্) conjuncts
-            w += max(1, len(re.findall(r"[\u0985-\u0994\u0995-\u09b9\u09dc-\u09df]", word)) - len(re.findall("\u09cd", word)))
+            # Bengali consonants + independent vowels + khanda ta (ৎ), subtracting virama (্) conjuncts
+            w += max(1, len(re.findall(r"[\u0985-\u0994\u0995-\u09b9\u09ce\u09dc-\u09df]", word)) - len(re.findall("\u09cd", word)))
         elif re.search(r"\d", word): w += 2 * len(re.findall(r"\d", word))
         else: w += max(1, len(re.findall(r"[aeiouy]+", word.lower())))
     return w + 0.6 * len(re.findall(r"[,;:—-]", s))

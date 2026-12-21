@@ -168,7 +168,7 @@ def street(ctx, t, time="dusk", cam_x=0.0, ground=820, wet=True, lamps=True):
                 for wy in range(int(ground - h + 28), int(ground - 40), 46):
                     for wx in range(int(sx + 20), int(sx + w - 26), 40):
                         if r.random() < (.38 if dark else .12):
-                            wc = ("#4EE8FF" if (wx + wy) % 80 == 0 else "#FF4FA3") if neon else ("#FFD08A" if dark else "#DCEFF5")
+                            wc = ("#4EE8FF" if ((wx // 40) + (wy // 46)) % 3 == 0 else "#FF4FA3") if neon else ("#FFD08A" if dark else "#DCEFF5")
                             if dark and layer_: glow(ctx, wx + 10, wy + 13, 38, wc, .18)
                             ctx.rectangle(wx, wy, 20, 26); fill(ctx, wc, .90 if layer_ else .52)
                         else: r.random()
@@ -187,8 +187,11 @@ def street(ctx, t, time="dusk", cam_x=0.0, ground=820, wet=True, lamps=True):
                 lc = "#4EE8FF" if (neon and i % 2 == 0) else "#FFD9A0"
                 glow(ctx, lx + 62, ground - 340, 300, lc, .52); ctx.set_source(lin(lx + 62, ground - 340, lx + 62, ground + 60, [(0, lc, .24), (1, lc, 0)]))
                 poly(ctx, [(lx + 50, ground - 340), (lx + 74, ground - 340), (lx + 240, ground + 60), (lx - 120, ground + 60)]); ctx.fill()
-                # Warm ground bounce pool under the lamp cone
-                ctx.save(); ctx.set_operator(cairo.OPERATOR_SCREEN); ell(ctx, lx + 62, ground + 56, 150, 22); fill(ctx, lc, .22); ctx.restore()
+                # Soft ground bounce glow under the lamp cone (no hard disc edge)
+                ctx.save(); ctx.set_operator(cairo.OPERATOR_SCREEN)
+                ctx.translate(lx + 62, ground + 56); ctx.scale(1.0, 0.18)
+                ctx.set_source(rad(0, 0, 0, 170, [(0, lc, .34), (.45, lc, .14), (1, lc, 0)]))
+                ctx.arc(0, 0, 170, 0, TAU); ctx.fill(); ctx.restore()
             rrect(ctx, lx + 44, ground - 354, 40, 14, 6); fill(ctx, "#FFE9BF" if dark else "#DDD")
     if wet and dark:
         for i in range(-1, n_lamps):                         # long soft light smears on the wet road, never discs
@@ -303,7 +306,10 @@ def lamp(ctx, x, floor_y, on=True, h=330):
     if on:
         ctx.set_source(lin(x, floor_y - h + 80, x, floor_y, [(0, "#FFD9A0", .26), (1, "#FFD9A0", 0)]))
         poly(ctx, [(x - 62, floor_y - h + 80), (x + 62, floor_y - h + 80), (x + 165, floor_y), (x - 165, floor_y)]); ctx.fill()
-        ctx.save(); ctx.set_operator(cairo.OPERATOR_SCREEN); ell(ctx, x, floor_y + 4, 145, 22); fill(ctx, "#FFD9A0", .24); ctx.restore()
+        ctx.save(); ctx.set_operator(cairo.OPERATOR_SCREEN)
+        ctx.translate(x, floor_y + 4); ctx.scale(1.0, 0.16)
+        ctx.set_source(rad(0, 0, 0, 165, [(0, "#FFD9A0", .36), (.45, "#FFD9A0", .15), (1, "#FFD9A0", 0)]))
+        ctx.arc(0, 0, 165, 0, TAU); ctx.fill(); ctx.restore()
     poly(ctx, [(x - 44, floor_y - h), (x + 44, floor_y - h), (x + 70, floor_y - h + 80), (x - 70, floor_y - h + 80)]); fs(ctx, "#F2D9A0" if on else "#6B6470", OUT, 4)
     if on:
         ell(ctx, x, floor_y - h + 80, 68, 11); fill(ctx, "#FFF4CC", .75)

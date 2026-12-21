@@ -36,9 +36,12 @@ class Scene:
 
 
 PROFILES = dict(
-    youtube=dict(preset="medium", crf=19, maxrate="12M", bufsize="24M", extra=("-profile:v", "high", "-level", "4.2", "-bf", "2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709")),
-    fast=dict(preset="veryfast", crf=22, maxrate="6M", bufsize="12M", extra=()),
-    small=dict(preset="veryfast", crf=26, maxrate="4M", bufsize="8M", extra=()),
+    youtube=dict(preset="medium", crf=19, maxrate="12M", bufsize="24M",
+                 vf="scale=out_color_matrix=bt709",
+                 extra=("-profile:v", "high", "-bf", "2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                        "-x264-params", "colorprim=bt709:transfer=bt709:colormatrix=bt709")),
+    fast=dict(preset="veryfast", crf=22, maxrate="6M", bufsize="12M", vf=None, extra=()),
+    small=dict(preset="veryfast", crf=26, maxrate="4M", bufsize="8M", vf=None, extra=()),
 )
 
 
@@ -185,8 +188,10 @@ class Film:
         tmp = str(path) + ".tmp.mp4"   # chunks are encoded once at delivery quality; the final step only joins them
         pf = PROFILES.get(self.profile, PROFILES["youtube"])
         cmd = [ffmpeg(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}",
-               "-r", str(self.fps), "-i", "-", "-c:v", "libx264", "-preset", pf["preset"], "-crf", str(self.crf),
-               "-maxrate", pf["maxrate"], "-bufsize", pf["bufsize"], *pf["extra"], "-pix_fmt", "yuv420p", "-g", str(self.fps), tmp]
+               "-r", str(self.fps), "-i", "-"]
+        if pf.get("vf"): cmd += ["-vf", pf["vf"]]
+        cmd += ["-c:v", "libx264", "-preset", pf["preset"], "-crf", str(self.crf),
+                "-maxrate", pf["maxrate"], "-bufsize", pf["bufsize"], *pf["extra"], "-pix_fmt", "yuv420p", "-g", str(self.fps), tmp]
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         for fi in range(a, b):
             p.stdin.write(bytes(self.frame(fi).get_data()))
@@ -243,6 +248,10 @@ class Film:
         if not m: return f"loudnorm=I={lufs}:TP={tp}:LRA={lra}"
         try:
             d = json.loads(m.group(0))
+            keys = ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")
+            vals = [float(d[k]) for k in keys]
+            if not all(math.isfinite(v) for v in vals):
+                return f"loudnorm=I={lufs}:TP={tp}:LRA={lra}"
             return (f"loudnorm=I={lufs}:TP={tp}:LRA={lra}:measured_I={d['input_i']}:measured_TP={d['input_tp']}:"
                     f"measured_LRA={d['input_lra']}:measured_thresh={d['input_thresh']}:offset={d['target_offset']}:linear=true")
         except Exception:
@@ -279,9 +288,11 @@ class Film:
         s.write_to_png(str(tmp_png))
         tw, th = (1280, 720) if W >= H else (1080, 1920)
         out_path = self.dir / out
-        subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(tmp_png), "-vf", f"scale={tw}:{th}",
-                        "-q:v", "2", str(out_path)], check=True)
-        tmp_png.unlink(missing_ok=True)
+        try:
+            subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(tmp_png), "-vf", f"scale={tw}:{th}",
+                            "-q:v", "2", str(out_path)], check=True)
+        finally:
+            tmp_png.unlink(missing_ok=True)
         print(f"thumb: {out_path} ({tw}x{th} from {t:.2f}s)", flush=True)
         return out_path
 
@@ -294,12 +305,16 @@ class Film:
         return out_path
 
     def chapters(self, out="chapters.txt"):
-        lines = []
+        lines, seen_ts = [], set()
         for s in self.scenes:
-            mm, ss = divmod(max(0, int(round(s.t0))), 60)
+            sec = max(0, int(round(s.t0)))
+            hh, rem = divmod(sec, 3600); mm, ss = divmod(rem, 60)
+            ts = f"{hh}:{mm:02d}:{ss:02d}" if hh else f"{mm:02d}:{ss:02d}"
+            if ts in seen_ts: continue
+            seen_ts.add(ts)
             label = s.name.replace("_", " ").strip().title() or "Scene"
-            lines.append(f"{mm:02d}:{ss:02d} {label}")
-        if not lines or not lines[0].startswith("00:00"):
+            lines.append(f"{ts} {label}")
+        if not lines or not (lines[0].startswith("00:00 ") or lines[0].startswith("0:00:00 ")):
             lines.insert(0, "00:00 Intro")
         out_path = self.dir / out
         out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")

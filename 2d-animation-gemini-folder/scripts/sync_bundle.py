@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "2d-animation-gemini-folder"
 COPY_FILES = ("README.md", "LICENSE.txt", "SKILL.md")
 COPY_DIRS = ("examples", "licenses", "references", "scripts")
-IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "*.tmp", "work-*")
 
 
 def sync_dir(src: Path, dst: Path, check: bool, diffs: list):

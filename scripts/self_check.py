@@ -19,6 +19,7 @@ def check_timing_bengali_and_srt():
     short_bn = weight("জল")
     long_bn = weight("বিজয়নগর সাম্রাজ্যের রাজধানী ছিল হাম্পি")
     assert long_bn > short_bn * 4, f"Bengali weighting failed: short={short_bn}, long={long_bn}"
+    assert weight("হঠাৎ") == 3, f"Bengali khanda ta weight mismatch: {weight('হঠাৎ')}"
     hi_w = weight("विजयनगर साम्राज्य की राजधानी")
     assert hi_w > 5, f"Devanagari weighting failed: {hi_w}"
     en_w = weight("constantinople fell in fourteen fifty three")
@@ -40,6 +41,8 @@ def check_canvas_and_color_grade():
     assert (C.W, C.H, E.W, E.H, W_.W, W_.H, S_.W, S_.H, F.W, F.H) == (1080, 1920) * 5, "Canvas sync failed!"
     cam = Cam()
     assert cam.bounds == (0, 0, 1080, 1920), f"Cam bounds stale: {cam.bounds}"
+    ls, _ = layer()
+    assert (ls.get_width(), ls.get_height()) == (1080, 1920), f"layer() stale: {(ls.get_width(), ls.get_height())}"
 
     # Verify color_grade actually boosts saturation and preserves dimensions
     s, ctx = layer(64, 64, alpha=False)
@@ -95,6 +98,20 @@ def check_film_youtube_helpers():
         ch = f.chapters(out="chapters.txt")
         ctext = ch.read_text(encoding="utf-8")
         assert "00:00 Opening Hook" in ctext and "00:02 Park Finale" in ctext
+        # Chapters >= 3600s format as H:MM:SS and deduplicate identical timestamps
+        f2 = Film(dur=3700.0, workdir=td)
+        f2.scene(0.0, 0.2, lambda c, t, S: None, name="a")
+        f2.scene(0.2, 3600.0, lambda c, t, S: None, name="b")
+        f2.scene(3600.0, 3700.0, lambda c, t, S: None, name="hour_mark")
+        ct2 = f2.chapters(out="chapters2.txt").read_text(encoding="utf-8")
+        assert "1:00:00 Hour Mark" in ct2 and sum(l.startswith("00:00 ") for l in ct2.splitlines()) == 1, f"Bad chapters: {ct2}"
+        # Silent WAV loudnorm regression check (ffmpeg emits '-inf')
+        import wave
+        sil = Path(td) / "silent.wav"
+        with wave.open(str(sil), "wb") as w:
+            w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(b"\x00" * 44100 * 4)
+        af = f._loudnorm_filter(sil)
+        assert "measured_I=" not in af and "loudnorm=I=-14" in af, f"Expected fallback loudnorm on silence, got: {af}"
         # Stamp DEST_OUT isolation check: stamp over solid green background must keep green intact (no black hole)
         surf, ctx = layer(400, 300, alpha=False); src(ctx, "#00B050"); ctx.paint()
         wt.stamp(ctx, 200, 150, "TEST", 2.0, 1.0, c="#D0312D", size=80)

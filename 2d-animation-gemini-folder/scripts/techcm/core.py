@@ -438,16 +438,17 @@ def text_shaped(ctx, s, x, y, size=40, c="#ffffff", role="sans", align="left", a
         fam = "Noto Sans Bengali" if any("\u0980" <= ch <= "\u09ff" for ch in s) else FONTS.get(role, role)
         layout = PangoCairo.create_layout(ctx)
         layout.set_text(s, -1)
-        desc = Pango.FontDescription.from_string(f"{fam} {max(1, size):.1f}")
+        desc = Pango.FontDescription.from_string(f"{fam} {max(1, size):.1f}px")
         layout.set_font_description(desc)
         pw, ph = layout.get_pixel_size()
         if max_w and pw > max_w:
             size = size * max_w / pw
-            layout.set_font_description(Pango.FontDescription.from_string(f"{fam} {max(1, size):.1f}"))
+            layout.set_font_description(Pango.FontDescription.from_string(f"{fam} {max(1, size):.1f}px"))
             pw, ph = layout.get_pixel_size()
         x0 = x - pw / 2 if align == "center" else x - pw if align == "right" else x
         src(ctx, c, a)
-        ctx.move_to(x0, y - ph * 0.78)
+        baseline = layout.get_baseline() / Pango.SCALE
+        ctx.move_to(x0, y - baseline)
         PangoCairo.show_layout(ctx, layout)
         ctx.new_path()
         return pw
@@ -477,8 +478,8 @@ def count(v0, v1, u, fmt="{:,.0f}"):
 
 
 # ------------------------------------------------------------------ layers, blur, light
-def layer(w=W, h=H, alpha=True):
-    s = cairo.ImageSurface(cairo.FORMAT_ARGB32 if alpha else cairo.FORMAT_RGB24, int(w), int(h))
+def layer(w=None, h=None, alpha=True):
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32 if alpha else cairo.FORMAT_RGB24, int(W if w is None else w), int(H if h is None else h))
     return s, cairo.Context(s)
 
 
