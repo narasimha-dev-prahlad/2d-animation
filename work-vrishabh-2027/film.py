@@ -154,7 +154,7 @@ def glyph(ctx, kind, cx, cy, s, col, u=1.0, a=1.0):
     if u <= 0.01:
         return
     ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s)
-    lw = max(3, 6 * s)
+    lw = 5.0 / s
     src(ctx, col, a * u); ctx.set_line_width(lw)
     if kind == "up":
         for i, h in enumerate((.38, .62, .90)):
@@ -413,7 +413,7 @@ def draw_slide(idx, cfg):
             rrect(ctx, 520, 310, 880, 540, 30); fill(ctx, "#0A1428", .92 * uu); stroke(ctx, "#F87171", 6)
             big(ctx, "3 JUNE", 550, 180, "#F87171", uu)
             big(ctx, "2027", 700, 96, az.GOLD_LT, u2)
-            big(ctx, "SHANI → 12TH HOUSE", 820, 58, az.TEXT, u2, role="cond")
+            big(ctx, "SHANI IN 12TH HOUSE", 820, 58, az.TEXT, u2, role="cond")
             az.planet_badge(ctx, 340, 760, 120, "shani", S.T, u=u2)
             az.planet_badge(ctx, 1580, 760, 120, "shani", S.T, u=u2)
         elif k == "timeline":
