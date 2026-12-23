@@ -673,5 +673,6 @@ FINISH = dict(  # per-style finishing presets: change numbers, not the pipeline
     vibrant_stick=dict(grain=.025, vignette=.28, bloom=.28, sat=1.20, contrast=1.08, warmth=.05),
     vibrant_empire=dict(grain=.03, vignette=.32, bloom=.14, sat=1.25, contrast=1.10, warmth=.05),
     vibrant_astro=dict(grain=.02, vignette=.26, bloom=.30, sat=1.22, contrast=1.08, warmth=.03),
+    crisp_astro=dict(grain=.012, vignette=.22, bloom=0.0, sat=1.18, contrast=1.08, warmth=.02),
     golden_hour=dict(grain=.025, vignette=.28, bloom=.26, sat=1.24, contrast=1.08, warmth=.10),
 )

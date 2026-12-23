@@ -1,0 +1,15 @@
+{
+  "name": "ai-with-shane-3d-explainer-shorts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI WITH SHANE 3D Explainer Shorts render engine - Skill File Design by AI WITH SHANE",
+  "scripts": {
+    "render": "node render.js",
+    "render-720": "node render.js --w 720 --h 1280 --out AI_with_Shane_3D_Explainer_720p.mp4",
+    "pauses": "node pauses.js"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "puppeteer": "^23.0.0"
+  }
+}

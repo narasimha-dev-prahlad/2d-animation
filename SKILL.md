@@ -1,13 +1,13 @@
 ---
 name: 2d-animation
-description: TechCM Creative 2D animation studio for YouTube and Shorts. Generates vibrant, high-contrast 1080p/1440p/9:16 animated videos entirely from code in six styles - 2D water documentary, evidence-board documentary, stickman story, animated-map empire history, Vedic astrology/Rashifal, and (local Node only, not Gemini) 3D cutout Shorts with three.js - supporting Bengali, Hinglish, Hindi, and English narration with sound effects, thumbnails, SRT captions, and chapters.
+description: TechCM Creative 2D/3D animation studio for YouTube and Shorts. Generates vibrant, high-contrast 1080p/1440p/9:16 animated videos from code in nine styles - 2D water documentary, evidence-board documentary, stickman story, animated-map empire history, Vedic astrology/Rashifal, and four local-only 3D engines (not Gemini): 3D cutout Shorts (three.js), 3D toon Shorts (ModernGL), 3D explainer Shorts (AI with Shane), and Histórias em Código (Blender 5 2D-in-3D) - supporting Bengali, Hinglish, Hindi, and English narration with sound effects, thumbnails, SRT captions, and chapters.
 ---
 
 # **TECHCM CREATIVE - 2D ANIMATION STUDIO**
 
-One skill, six video styles, one YouTube-ready pipeline (style 6 runs on a local Node/three.js engine in `3d-cutout-shorts/`, never in Gemini): **pick style + color look -> pick viral topic -> pick format, length & language -> get voiceover script -> upload voiceover -> get finished video, thumbnail, SRT captions, chapters & sound effects.** Every frame is drawn by code from `scripts/techcm/`, offline and deterministic.
+One skill, nine video styles, one YouTube-ready pipeline (styles 6–9 are local-only 3D engines in `3d-cutout-shorts/`, `animation-engine/`, `3d-explainer-shorts/`, and `historias-em-codigo/`, never in Gemini): **pick style + color look -> pick viral topic -> pick format, length & language -> get voiceover script -> user generates & uploads voiceover -> get finished video, thumbnail, SRT captions, chapters & sound effects.** Every 2D frame is drawn by code from `scripts/techcm/`, offline and deterministic.
 
-## The six styles
+## The nine styles
 
 | # | Style | What it looks like | Engine module | Vibrant preset | Style guide |
 |---|---|---|---|---|---|
@@ -17,6 +17,9 @@ One skill, six video styles, one YouTube-ready pipeline (style 6 runs on a local
 | 4 | **Empire** (animated map history) | Living parchment map with real coastlines, coastal glow, spreading ink territory, campaign arrows, battles, rolling year, plus illustrated scenes | `techcm.empire` | `vibrant_empire` (`em.set_palette("vibrant")`) | `references/style-empire.md` |
 | 5 | **Astrology** (Vedic Rashifal & Kundli) | Deep twinkling cosmos, rotating 12-sector Rashi Chakra, custom vector icons for all 12 Rashis, North Indian Kundli, Navagraha orbits, bhagya meters (mixes with styles 1–4) | `techcm.astro` | `vibrant_astro` (`cosmic`, `vedic_gold`, `midnight`) | `references/style-astrology.md` |
 | 6 | **3D Cutout Shorts** (local only) | Flat 2D card characters acting in code-built 3D worlds, moving camera, word captions, glTF hero props; pro packs add Business & Finance (dark studio, 3D charts, ProFigure) and Astrology (cosmic wheel, kundli, planets) looks; 1080x1920@30 only, voice mux only (no SFX/thumbnail tooling in kit) | `3d-cutout-shorts/` (three.js) | `lit` look default (`--look flat` alt) | `references/style-3d-cutout.md`, `references/style-3d-business.md`, `references/style-3d-astrology.md` |
+| 7 | **3D Toon Shorts** (`animation-engine`, local GPU only) | Stylized 3D toon bean characters (`dew`, `pip`, `ren`, custom rigs), moving spline camera, ink outline, rim light, motion blur, snow/powder particles, synth SFX + music bed, Fredoka word-timed captions, measured checks (`head`/`rim`/`feet`/`camera`); 540p draft, 1080p preview, 4K final | `animation-engine/` (Python + ModernGL) | `dawn` / `noon` / `dusk` / `night` / `alpine` | `references/style-animation-engine.md` |
+| 8 | **3D Explainer Shorts** (`3d-explainer-shorts`, local only) | Bright toy-realistic 3D engineering/geography "why" explainers, **one continuous drone shot with no cuts**, grow/sink/destroy/rebuild arcs, color-flash reveals (`red`/`orange`/`yellow`/`pink`), synth SFX, optional red arrow; 1080x1920@30 | `3d-explainer-shorts/` (three.js + Chrome) | daylight default (sunset/night per story) | `references/style-3d-explainer.md` |
+| 9 | **Histórias em Código** (`historias-em-codigo`, local Blender 5 only) | 2D oval-head brown-outline characters inside **hand-painted 3D Blender worlds**, 37 characters, 20 expressions, continuous moving camera, wipe-object transitions (`EMENDAS`), Archivo Black word captions, synth music/SFX; `otis`/`emus`/`simples` | `historias-em-codigo/` (Python + Blender 5) | painted story world | `references/style-historias.md` |
 
 ## The pipeline
 
@@ -24,7 +27,13 @@ Follow stages in order. Ask one thing at a time and wait for the answer. Skip an
 
 ### Stage 1 - Pick style and color look
 
-Show the six styles as a short numbered list (note style 6 is local Node only; skip it in Gemini) and ask which **color look** they want:
+Show the nine styles as a short numbered list (note styles 6–9 are local-only 3D engines; skip them in Gemini) and ask which **color look** they want:
+
+**If the user asks for "3D" without naming a specific 3D style, always show all four 3D style options WITH their sample preview images (`references/samples-3d/`) and ask which one (or mix of multiple styles) they want before scripting/building:**
+- **Style 6 — 3D Cutout Shorts (`3d` / `3d-business` / `3d-astrology`):** flat 2D card characters in 3D sets (plus pro Business & Finance and Astrology packs). Samples: `style-6-cutout.jpg`, `style-6-business.jpg`, `style-6-astro.jpg`.
+- **Style 7 — 3D Toon Shorts (`animation-engine`):** stylized 3D toon bean characters, spline camera, ink outline, rim light, motion blur, measured checks. Samples: `style-7-toon-demo.jpg`, `style-7-toon-cast.jpg`.
+- **Style 8 — 3D Explainer Shorts (`3d-explainer`):** AI with Shane one-shot drone engineering/geography explainers, no cuts, color-flash reveals. Sample: `style-8-explainer.jpg`.
+- **Style 9 — Histórias em Código (`historias`):** 2D oval-head brown-outline characters in hand-painted 3D Blender 5 worlds (37 chars, 20 expressions, wipe-object transitions). Samples: `style-9-historias-otis.jpg`, `style-9-historias-emus.jpg`, `style-9-historias-elenco.jpg`. *(Note: requires Blender 5 install on host.)*
 - **Vibrant YouTube** *(default recommended)* — richer colors, stronger contrast, glowing highlights, lighter vignette (built for high CTR & mobile viewing).
 - **Classic Archival** — muted earthy/sepia tones for restrained documentary mood.
 
@@ -65,8 +74,16 @@ Read `references/engine.md` and `references/voiceover-and-sound.md`:
 
 **Style 6 (3D Cutout) exception:** skip Python `Film()` steps below and Stage 6's Python `thumb`/`srt`/`chapters` tools. Follow `references/style-3d-cutout.md` for Node rendering, voice-only mux, and its limits (no SFX, thumbnail, SRT, or chapters tooling in the kit). For professional Business & Finance or Astrology looks use `references/style-3d-business.md` or `references/style-3d-astrology.md` (ProFigure and pro sets/props in `3d-cutout-shorts/kit/pro/`).
 
+**Style 7 (`animation-engine`) exception:** skip Python `Film()` steps below. Use the isolated `animation-engine/.venv/bin/python` inside `animation-engine/` and follow `references/style-animation-engine.md` for `doctor`, `still`, `render` (`draft`/`preview`/`final`), `sheet`, and `check` (`head`/`rim`/`feet`/`camera`). Prefer RTX 4050 (`__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia` or EGL backend).
+
+**Style 8 (`3d-explainer`) exception:** skip Python `Film()` steps below. Follow `references/style-3d-explainer.md` (`pauses.js`, `story.js`, `render.js` with Node + Chrome/Vulkan).
+
+**Style 9 (`historias`) exception:** skip Python `Film()` steps below. Follow `references/style-historias.md` (requires Blender 5+ and isolated venv running `historia.py verificar/voz/prova/medir/som/rascunho/final`).
+
+**Voiceover rule (all styles 1–9):** Never ask for or expect an ElevenLabs API key. Always deliver the verified clean voiceover script first, wait for the user to generate and upload the MP3/WAV externally (ElevenLabs or another TTS tool), then align/time and render.
+
 1. **Check the machine:** `python3 SKILL/scripts/doctor.py` (use `.venv/bin/python` when present). Report missing dependencies clearly, plus Bengali font / `gi` shaping status.
-2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire|astrology|3d|3d-business|3d-astrology> work`. Stickman prebuilt templates: `new_film.py stickman work demo|balloon|wallet|talk|gallery|sampler` (60 s stories, lip-sync talk template, 10-set gallery, 20 s showcase). Scene/action catalog: `references/stickman-scene-catalog.md`; lip sync: `scripts/make_lipsync.py`. Style 6 (`3d`) copies the bundled NASA example scene files; `3d-business` and `3d-astrology` copy their 10 s pro sample scene. Follow `references/style-3d-cutout.md` (and the pro guide) and render with Node in `3d-cutout-shorts/`.
+2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire|astrology|3d|3d-business|3d-astrology|animation-engine|3d-explainer|historias> work`. Stickman prebuilt templates: `new_film.py stickman work demo|balloon|wallet|talk|gallery|sampler`. Style 6 (`3d`) copies NASA example; `3d-business`/`3d-astrology` copy 10 s pro sample scenes. Style 7 (`animation-engine`) copies `quick-test`/`character-swap`/`avalanche`. Style 8 (`3d-explainer`) copies `tacoma`/`pisa`. Style 9 (`historias`) copies `simples`/`otis`/`emus`.
 3. **Align the voiceover:** save exact spoken text as `work/script.txt`, then run `python3 SKILL/scripts/align.py voice.mp3 work/script.txt --out work/timing.json`. Bengali (`\u0980-\u09ff`) and Devanagari (`\u0900-\u097f`) akshara weighting are built in. Show the user a concise timing table.
 4. **Build `work/film.py`:**
    - Use `Film(preset="shorts"|"yt1080"|"yt1440", finish="vibrant_<style>")` (never monkey-patch `_C.W, _C.H`).
@@ -117,6 +134,9 @@ Read `references/engine.md` and `references/voiceover-and-sound.md`:
 | `references/style-<name>.md` | Stage 4, chosen style |
 | `references/stickman-scene-catalog.md` | Stickman Stage 4-5: prebuilt sets, actions, lip sync, camera rules |
 | `references/style-3d-business.md` / `style-3d-astrology.md` | Stage 4, style 6 pro Business or Astrology look |
+| `references/style-animation-engine.md` | Stage 4-5, style 7 ModernGL 3D toon Shorts (`animation-engine/`) |
+| `references/style-3d-explainer.md` | Stage 4-5, style 8 AI with Shane 3D explainer Shorts (`3d-explainer-shorts/`) |
+| `references/style-historias.md` | Stage 4-5, style 9 Histórias em Código Blender 5 2D-in-3D (`historias-em-codigo/`) |
 | `references/motion-craft.md` | Before writing scenes |
 | `references/engine.md` | Stage 5: presets, commands, encoding, gotchas |
 | `references/voiceover-and-sound.md` | Stage 5: timing, Bengali weights, sound design, mix |

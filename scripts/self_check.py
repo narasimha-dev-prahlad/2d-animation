@@ -240,12 +240,59 @@ def check_lipsync():
     print("OK  lipsync (RMS envelope, gating, JSON load, speaker windows)")
 
 
+def check_astro_asset_kits():
+    from techcm import astro_2d as a2, astro_3d as a3
+    assert "crisp_astro" in FINISH and FINISH["crisp_astro"]["bloom"] == 0.0, "crisp_astro finish missing or non-zero bloom"
+    added = a2.register_palettes()
+    for p in ("aqua_jade", "amber_bronze", "crimson_slate", "jade_champagne"):
+        assert p in az.PALETTES and p in added, f"missing extra astro palette {p}"
+    set_canvas(*CANVAS_PRESETS["shorts"])
+    _s, ctx = layer(1080, 1920, alpha=False)
+    az.set_palette("aqua_jade")
+    a2.progress_bar(ctx, 10.0, 100.0)
+    a2.draw_mandala_2d(ctx, 540, 860, 320, 1.0, 1.0)
+    a2.draw_gemini_2d(ctx, 540, 860, 100, 1.0, 1.0)
+    for pl in ("shani", "guru", "budha", "rahu", "ketu", "mangal", "surya", "chandra", "shukra"):
+        a2.draw_planet_2d(ctx, pl, 540, 860, 80, 1.0, 1.0)
+    a2.draw_shield_2d(ctx, 540, 860, 90, 1.0, 1.0)
+    a2.draw_bars_2d(ctx, 180, 1200, 720, 400, [("A", 0.5, "#22D3EE", "#0E7490"), ("B", 0.9, "#FDE047", "#A16207")], 1.0)
+    a2.draw_coins_2d(ctx, 540, 1000, 80, 1.0, 1.0)
+    a2.draw_gem_2d(ctx, 540, 860, 90, 1.0, 1.0)
+    a2.draw_house_2d(ctx, 540, 860, 120, 1.0, 1.0)
+    a2.draw_eclipse_2d(ctx, 540, 860, 110, 1.0, 3.0, 1.0)
+    a2.draw_heart_2d(ctx, 540, 860, 90, 1.0, 1.0)
+    a2.draw_diya_2d(ctx, 540, 860, 90, 1.0, 1.0)
+    a2.crisp_card(ctx, 100, 100, 300, 200, u=1.0)
+    a2.pill(ctx, 540, 1400, 500, 80, "TEST", "#FFF", "#041F26", "#22D3EE", 1.0)
+    a2.month_strip(ctx, 500, 1.0, active={5, 6})
+    a2.card_grid_2x2(ctx, [("A", "B", "jar", "#FBBF24"), ("C", "D", "rupee", "#A3E635")], 500, 1.0)
+    a2.tile_row(ctx, 500, 800, 220, "T", "S", "leaf", "#A3E635", 1.0)
+    # 3D hybrid sprites + perspective props
+    for pl in ("shani", "guru", "budha", "rahu", "ketu", "mangal", "surya", "chandra", "shukra"):
+        sp = a3.planet_surface(pl, 128)
+        assert sp.get_width() == 128 and sp.get_height() == 128
+    a3.draw_planet_3d(ctx, "shani", 540, 860, 200, 1.0, 1.0)
+    a3.draw_armillary_3d(ctx, 540, 860, 220, 1.0, 1.0)
+    a3.draw_gemini_3d(ctx, 540, 860, 100, 1.0, 1.0)
+    a3.draw_crystal_3d(ctx, 540, 860, 90, 1.0, 1.0)
+    a3.draw_coins_3d(ctx, 540, 960, 80, 1.0, 1.0)
+    a3.draw_bar_chart_3d(ctx, 180, 1200, 720, 400, [("A", 0.6, "#22D3EE", "#0E7490")], 1.0, 1.0)
+    a3.draw_diya_3d(ctx, 540, 860, 90, 1.0, 1.0)
+    a3.draw_eclipse_3d(ctx, 540, 860, 110, 1.0, 3.0, 1.0)
+    a3.draw_house_3d(ctx, 540, 860, 120, 1.0, 1.0)
+    a3.draw_heart_3d(ctx, 540, 860, 90, 1.0, 1.0)
+    a3.draw_shield_3d(ctx, 540, 860, 90, 1.0, 1.0)
+    set_canvas(*CANVAS_PRESETS["yt1080"])
+    print("OK  astro_2d & astro_3d asset kits + crisp_astro finish + extra palettes")
+
+
 if __name__ == "__main__":
     check_timing_bengali_and_srt()
     check_canvas_and_color_grade()
     check_board_load_image()
     check_film_youtube_helpers()
     check_astro_style()
+    check_astro_asset_kits()
     check_stickman()
     check_lipsync()
     print("ALL SELF-CHECKS PASSED")

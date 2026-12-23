@@ -1,6 +1,6 @@
 # TechCM Creative - 2D Animation (skill)
 
-One skill that makes six kinds of animated video from code: 2D water animation, documentary evidence-board videos, stickman stories, Ottoman-Empire-style map history videos, Vedic astrology/Rashifal videos, and (local computer only, not in the Gemini zip below) 3D cutout Shorts made with three.js.
+One skill that makes nine kinds of animated video from code: 2D water animation, documentary evidence-board videos, stickman stories, Ottoman-Empire-style map history videos, Vedic astrology/Rashifal videos, and four local-only 3D engines (not in the Gemini zip below): 3D cutout Shorts (`3d-cutout-shorts/`), 3D toon Shorts (`animation-engine/`), 3D explainer Shorts (`3d-explainer-shorts/`), and Histórias em Código (`historias-em-codigo/`, Blender 5).
 
 ## Download
 
@@ -26,6 +26,9 @@ Pick a style, pick one of the suggested topics, pick 1, 3 or 6 minutes, copy the
 - `references/` - script, topics, motion and per-style guides.
 - `scripts/techcm/` - the rendering engine (Python, numpy, pycairo, ffmpeg; works offline).
 - `3d-cutout-shorts/` - style 6 engine (Node + three.js + headless Chrome; local install, not bundled for Gemini).
+- `animation-engine/` - style 7 engine (Python + ModernGL OpenGL 3.3; isolated `.venv`, local GPU only, not bundled for Gemini).
+- `3d-explainer-shorts/` - style 8 engine (Node + three.js + headless Chrome; AI with Shane one-shot drone explainers, local only, not bundled for Gemini).
+- `historias-em-codigo/` - style 9 engine (Python + Blender 5; 2D characters in painted 3D worlds, local only, not bundled for Gemini).
 - `examples/` - one worked film per style, plus stickman prebuilt stories, scene gallery, talk template and 20 s showcase sampler. Run `python3 examples/stickman_scene_gallery.py storyboard` to preview all 10 sets; scene/action catalog in `references/stickman-scene-catalog.md`.
 - `assets/` - fonts, sound effects and map data, stored as text so the skill can be uploaded.
 

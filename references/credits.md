@@ -29,6 +29,29 @@ Licence texts: `licenses/OFL-1.1.txt`, `licenses/Apache-2.0.txt`.
 
 Kit code (`kit/`, `tools/`, `SKILL.md`, `guide/`) shipped in zip with no licence field (`package.json` `"private": true`). Ask kit author before public redistribution; do not add own LICENSE over kit files.
 
+## Animation Engine (`animation-engine/`, Style 7, local GPU only, not in Gemini zip)
+
+| What | Where | Licence |
+|---|---|---|
+| NoCodeHack Animation Engine (Python + ModernGL) | `animation-engine/` | Apache License 2.0 (`animation-engine/LICENSE`, keep `animation-engine/NOTICE` on redistribution) |
+| Fredoka caption font (c) The Fredoka Project Authors | `animation-engine/engine/fonts/Fredoka.ttf` | SIL OFL 1.1 (`animation-engine/engine/fonts/OFL.txt`) |
+| `moderngl`, `numpy`, `scipy`, `opencv-python`, `pillow`, `imageio-ffmpeg`, `python-dotenv` | installed in isolated `animation-engine/.venv/`, never vendored | upstream licences |
+
+## 3D Explainer Shorts (`3d-explainer-shorts/`, Style 8, local only, not in Gemini zip)
+
+| What | Where | Licence |
+|---|---|---|
+| AI WITH SHANE 3D Explainer Shorts skill & template (Skill File Design by AI WITH SHANE, YouTube Creator) | `3d-explainer-shorts/` | Unstated in zip (`package.json` `"private": true`); credit creator in delivery; ask before public redistribution |
+| Bundled `three.module.js` / `Reflector.js` | `3d-explainer-shorts/template/vendor/` | MIT (Three.js) |
+| `puppeteer` / `ffmpeg-static` | installed in isolated `3d-explainer-shorts/template/node_modules/`, never vendored | Apache-2.0 / GPL-3.0-or-later (reuses system `/usr/bin/google-chrome` via `PUPPETEER_SKIP_DOWNLOAD=1`) |
+
+## Histórias em Código (`historias-em-codigo/`, Style 9, local Blender 5 only, not in Gemini zip)
+
+| What | Where | Licence |
+|---|---|---|
+| Histórias em Código (© 2026 LABS, `https://github.com/paullabs/historias-em-codigo`) | `historias-em-codigo/` | Free for videos (including monetized/client work), study, modify, and free sharing with credit to `github.com/paullabs`. **Cannot be sold** as product/course/skill/plugin/template; keep `historias-em-codigo/LICENSE` |
+| Archivo Black font | `historias-em-codigo/skills/historias-em-codigo/motor/fontes/ArchivoBlack-Regular.ttf` | SIL OFL 1.1 (`OFL-ArchivoBlack.txt`) |
+
 ## Adapted
 
 - Stickman look, motion rules, one-world method and the fable script structure are adapted from the `/stickman` skill, MIT licence, (c) 2026 michxlai (`licenses/stickman-MIT.txt`). The stick-figure renderer here is a new Python implementation; the original's browser engine, 3D mode and built-in voice are not included because this skill must run without a browser or downloads.

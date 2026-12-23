@@ -35,3 +35,24 @@ chapters.txt
 3d-cutout-shorts/.chrome/
 3d-cutout-shorts/videos/*/out/
 3d-cutout-shorts/videos/*/vo.m4a
+
+# Style 7 animation-engine installs/secrets/renders (source tracked, binaries local)
+animation-engine/.venv/
+animation-engine/.env
+animation-engine/.cache/
+animation-engine/examples/*/out/
+animation-engine/examples/*/.cache/
+work-*/.cache/
+work-*/out/
+
+# Style 8 3D explainer shorts installs/renders (source tracked, binaries local)
+3d-explainer-shorts/template/node_modules/
+3d-explainer-shorts/template/audio/final_audio.m4a
+3d-explainer-shorts/template/*.mp4
+work-*/audio/final_audio.m4a
+
+# Style 9 Histórias em Código installs/renders (source tracked, binaries local)
+historias-em-codigo/.venv/
+work-*/_prova/
+work-*/_rascunho/
+work-*/_final/
