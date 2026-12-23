@@ -1,0 +1,280 @@
+{
+ "duration": 106.11,
+ "sentences": [
+  {
+   "i": 0,
+   "text": "Periods irregular hain, ya thyroid report high aa rahi hai?",
+   "start": 0.0,
+   "end": 3.76,
+   "pause_after": 0.37
+  },
+  {
+   "i": 1,
+   "text": "Aksar mahilayein ise normal stress samajh kar mahino ignore kar deti hain.",
+   "start": 3.76,
+   "end": 9.01,
+   "pause_after": 0.36
+  },
+  {
+   "i": 2,
+   "text": "Lekin thakan, sudden weight gain, hair fall, acne, aur mood swings — yeh sab jude hue signals hain.",
+   "start": 9.01,
+   "end": 13.99,
+   "pause_after": 0
+  },
+  {
+   "i": 3,
+   "text": "Ghar walon ko lagta hai ki yeh sirf aalas ya diet ki galti hai.",
+   "start": 13.99,
+   "end": 18.0,
+   "pause_after": 0.48
+  },
+  {
+   "i": 4,
+   "text": "Asal mein PCOS aur thyroid dono hormonal balance ko direct affect karte hain.",
+   "start": 18.0,
+   "end": 22.9,
+   "pause_after": 0.39
+  },
+  {
+   "i": 5,
+   "text": "Thyroid slow ho to metabolism girta hai aur body heavy lagti hai.",
+   "start": 22.9,
+   "end": 27.23,
+   "pause_after": 0.41
+  },
+  {
+   "i": 6,
+   "text": "Stress aur insulin resistance badhein, to ovaries aur cycle par seedha asar padta hai.",
+   "start": 27.23,
+   "end": 32.82,
+   "pause_after": 0.37
+  },
+  {
+   "i": 7,
+   "text": "Bada myth yeh hai ki ek tablet ya sirf weight loss se sab theek ho jaata hai.",
+   "start": 32.82,
+   "end": 37.19,
+   "pause_after": 0.45
+  },
+  {
+   "i": 8,
+   "text": "Doosra sach — apni chal rahi thyroid ya PCOS ki dawa khud se kabhi band mat karo.",
+   "start": 37.19,
+   "end": 42.75,
+   "pause_after": 0.53
+  },
+  {
+   "i": 9,
+   "text": "Achanak dawa chhodne se report aur symptoms dono bigad sakte hain.",
+   "start": 42.75,
+   "end": 47.02,
+   "pause_after": 0.34
+  },
+  {
+   "i": 10,
+   "text": "Homeopathy mein hum sirf TSH number nahi, poora vyakti dekhte hain.",
+   "start": 47.02,
+   "end": 52.16,
+   "pause_after": 0.49
+  },
+  {
+   "i": 11,
+   "text": "Cycle history, neend, stress trigger, thand-garmi sensitivity, aur family history — sab milkar plan banta hai.",
+   "start": 52.16,
+   "end": 59.08,
+   "pause_after": 0.45
+  },
+  {
+   "i": 12,
+   "text": "Saath mein chaar daily habits bahut fark laati hain.",
+   "start": 59.08,
+   "end": 62.17,
+   "pause_after": 0.32
+  },
+  {
+   "i": 13,
+   "text": "Pehla — har meal mein protein aur fiber, aur refined sugar kam.",
+   "start": 62.17,
+   "end": 66.66,
+   "pause_after": 0.52
+  },
+  {
+   "i": 14,
+   "text": "Doosra — roz tees minute brisk walk ya light exercise.",
+   "start": 66.66,
+   "end": 70.37,
+   "pause_after": 0.46
+  },
+  {
+   "i": 15,
+   "text": "Teesra — saat se aath ghante pakki neend aur raat ko kam screen time.",
+   "start": 70.37,
+   "end": 74.45,
+   "pause_after": 0.43
+  },
+  {
+   "i": 16,
+   "text": "Chautha — sahi paani aur stress control ke liye deep breathing.",
+   "start": 74.45,
+   "end": 78.14,
+   "pause_after": 0.44
+  },
+  {
+   "i": 17,
+   "text": "Har teen se chhe mahine mein periods date, weight, aur reports note karke doctor ko dikhao.",
+   "start": 78.14,
+   "end": 83.64,
+   "pause_after": 0.36
+  },
+  {
+   "i": 18,
+   "text": "Yeh red flags mat ignore karo — heavy bleeding, tez pelvic pain, gale mein sujan, achanak dhadkan tez hona, ya rapid weight loss.",
+   "start": 83.64,
+   "end": 91.93,
+   "pause_after": 0.37
+  },
+  {
+   "i": 19,
+   "text": "Aisa ho to turant doctor se milo aur sahi jaanch karwao.",
+   "start": 91.93,
+   "end": 95.54,
+   "pause_after": 0.27
+  },
+  {
+   "i": 20,
+   "text": "Follow karo Dr.",
+   "start": 95.54,
+   "end": 97.49,
+   "pause_after": 0.29
+  },
+  {
+   "i": 21,
+   "text": "S Maha Patra, like karo, share karo, aur personal consultation ke liye DM karo.",
+   "start": 97.49,
+   "end": 103.33,
+   "pause_after": 0.26
+  },
+  {
+   "i": 22,
+   "text": "Yeh video sirf jankari hai, medical salah nahi.",
+   "start": 103.33,
+   "end": 106.11,
+   "pause_after": 0.27
+  }
+ ],
+ "silences": [
+  [
+   3.39,
+   3.76
+  ],
+  [
+   8.64,
+   9.01
+  ],
+  [
+   15.57,
+   16.04
+  ],
+  [
+   19.15,
+   19.54
+  ],
+  [
+   24.57,
+   24.98
+  ],
+  [
+   28.93,
+   29.3
+  ],
+  [
+   34.05,
+   34.5
+  ],
+  [
+   38.86,
+   39.39
+  ],
+  [
+   40.08,
+   40.28
+  ],
+  [
+   44.62,
+   44.96
+  ],
+  [
+   48.88,
+   49.38
+  ],
+  [
+   51.94,
+   52.16
+  ],
+  [
+   53.28,
+   53.73
+  ],
+  [
+   58.79,
+   59.08
+  ],
+  [
+   60.47,
+   60.8
+  ],
+  [
+   63.56,
+   64.08
+  ],
+  [
+   64.39,
+   64.6
+  ],
+  [
+   67.92,
+   68.38
+  ],
+  [
+   71.68,
+   72.11
+  ],
+  [
+   76.33,
+   76.77
+  ],
+  [
+   80.21,
+   80.57
+  ],
+  [
+   85.64,
+   85.92
+  ],
+  [
+   87.66,
+   88.03
+  ],
+  [
+   93.8,
+   94.08
+  ],
+  [
+   97.2,
+   97.49
+  ],
+  [
+   99.32,
+   99.58
+  ],
+  [
+   103.08,
+   103.33
+  ],
+  [
+   105.84,
+   106.11
+  ]
+ ]
+}
