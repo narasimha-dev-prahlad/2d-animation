@@ -1,0 +1,280 @@
+{
+  "planets": {
+    "surya_orb": {
+      "original": "planets/originals/surya_orb.png",
+      "cutout": "planets/surya_orb.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image_cf3afce60fb6199f.png"
+    },
+    "chandra_orb": {
+      "original": "planets/originals/chandra_orb.png",
+      "cutout": "planets/chandra_orb.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "source": "Gemini_Generated_Image (11).png"
+    },
+    "mangal_orb": {
+      "original": "planets/originals/mangal_orb.png",
+      "cutout": "planets/mangal_orb.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "source": "Gemini_Generated_Image (12).png"
+    },
+    "budha_orb": {
+      "original": "planets/originals/budha_orb.png",
+      "cutout": "planets/budha_orb.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image_000aebdb14713d95.png"
+    },
+    "guru_orb": {
+      "original": "planets/originals/guru_orb.png",
+      "cutout": "planets/guru_orb.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "source": "Gemini_Generated_Image_4687bb138e765ec3.png"
+    },
+    "shukra_orb": {
+      "original": "planets/originals/shukra_orb.png",
+      "cutout": "planets/shukra_orb.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image_29a7d7584684e324.png"
+    },
+    "shani_orb": {
+      "original": "planets/originals/shani_orb.png",
+      "cutout": "planets/shani_orb.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "source": "Gemini_Generated_Image (13).png"
+    },
+    "rahu_orb": {
+      "original": "planets/originals/rahu_orb.png",
+      "cutout": "planets/rahu_orb.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image_c8daf70aedcf1a07.png"
+    },
+    "ketu_orb": {
+      "original": "planets/originals/ketu_orb.png",
+      "cutout": "planets/ketu_orb.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image_5ac6cbfa7134daa6.png"
+    },
+    "arun_uranus_orb": {
+      "original": "planets/originals/arun_uranus_orb.png",
+      "cutout": "planets/arun_uranus_orb.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image_b40f01dc31d079fc.png"
+    },
+    "varun_neptune_orb": {
+      "original": "planets/originals/varun_neptune_orb.png",
+      "cutout": "planets/varun_neptune_orb.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "source": "Gemini_Generated_Image (14).png"
+    },
+    "yam_pluto_orb": {
+      "original": "planets/originals/yam_pluto_orb.png",
+      "cutout": "planets/yam_pluto_orb.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image_08429d4896444ffe.png"
+    }
+  },
+  "props": {
+    "royal_tiger_mandala": {
+      "original": "props/originals/royal_tiger_mandala.png",
+      "cutout": "props/royal_tiger_mandala.png",
+      "size": [
+        1728,
+        2304
+      ],
+      "source": "Gemini_Generated_Image (10).png"
+    },
+    "royal_elephant": {
+      "original": "props/originals/royal_elephant.png",
+      "cutout": "props/royal_elephant.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image_7a974ab2f132922e.png"
+    }
+  },
+  "deities": {
+    "surya_dev": {
+      "original": "deities/originals/surya_dev.png",
+      "clean": "deities/surya_dev.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/surya_dev.png"
+    },
+    "chandra_dev": {
+      "original": "deities/originals/chandra_dev.png",
+      "clean": "deities/chandra_dev.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/chandra_dev.png"
+    },
+    "mangal_dev": {
+      "original": "deities/originals/mangal_dev.png",
+      "clean": "deities/mangal_dev.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/mangal_dev.png"
+    },
+    "budha_dev": {
+      "original": "deities/originals/budha_dev.png",
+      "clean": "deities/budha_dev.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/budha_dev.png"
+    },
+    "guru_dev": {
+      "original": "deities/originals/guru_dev.png",
+      "clean": "deities/guru_dev.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/guru_dev.png"
+    },
+    "shukra_dev": {
+      "original": "deities/originals/shukra_dev.png",
+      "clean": "deities/shukra_dev.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/shukra_dev.png"
+    },
+    "shani_dev": {
+      "original": "deities/originals/shani_dev.png",
+      "clean": "deities/shani_dev.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "note": "Depicts ringed Saturn planet above a rocky ridge with a black crow silhouette (no human figure).",
+      "source": "images_astro2.zip/shani_dev.png"
+    },
+    "rahu_dev": {
+      "original": "deities/originals/rahu_dev.png",
+      "clean": "deities/rahu_dev.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/rahu_dev.png"
+    },
+    "ketu_dev": {
+      "original": "deities/originals/ketu_dev.png",
+      "clean": "deities/ketu_dev.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/ketu_dev.png"
+    },
+    "yamraj": {
+      "original": "deities/originals/yamraj.png",
+      "clean": "deities/yamraj.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/yamraj.png"
+    },
+    "chitragupta": {
+      "original": "deities/originals/chitragupta.png",
+      "clean": "deities/chitragupta.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/chitragupta.png"
+    },
+    "shiva": {
+      "original": "deities/originals/shiva.png",
+      "clean": "deities/shiva.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/shiva.png"
+    },
+    "vishnu": {
+      "original": "deities/originals/vishnu.png",
+      "clean": "deities/vishnu.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/vishnu.png"
+    },
+    "durga": {
+      "original": "deities/originals/durga.png",
+      "clean": "deities/durga.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/durga.png"
+    },
+    "lakshmi": {
+      "original": "deities/originals/lakshmi.png",
+      "clean": "deities/lakshmi.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "note": "Depicts Vishnu resting on Sheshnag with Maa Lakshmi at his feet in Kshirsagar.",
+      "source": "images_astro2.zip/lakshmi.png"
+    },
+    "kali": {
+      "original": "deities/originals/kali.png",
+      "clean": "deities/kali.png",
+      "size": [1024, 1024],
+      "original_size": [2048, 2048],
+      "display_mode": "framed",
+      "watermark_removed": true,
+      "source": "images_astro2.zip/kali.png"
+    }
+  }
+}

@@ -286,6 +286,83 @@ def check_astro_asset_kits():
     print("OK  astro_2d & astro_3d asset kits + crisp_astro finish + extra palettes")
 
 
+def check_astro_elements_and_slides():
+    from types import SimpleNamespace
+    from techcm import astro_elements as ae, astro_slides as asl
+    pals = ae.register_palettes()
+    for p in ("royal_temple", "obsidian_silver", "sunrise_saffron", "lotus_plum",
+              "aqua_jade", "amber_bronze", "crimson_slate", "jade_champagne"):
+        assert p in pals and p in az.PALETTES, f"missing palette {p}"
+    # Verified BPHS Jyotish data integrity
+    assert len(ae.NAKSHATRAS) == 27, f"expected 27 nakshatras, got {len(ae.NAKSHATRAS)}"
+    assert sum(y for _, y in ae.VIMSHOTTARI_YEARS) == 120, "Vimshottari years must sum to 120"
+    assert sum(mx for _, mx, _ in ae.ASHTAKOOTA) == 36, "Ashtakoota must sum to 36"
+    assert len(ae.NAVARATNA) == 9 and len(ae.GRAHA_META) == 9, "expected 9 gems and 9 grahas"
+    assert ae.PARASHARI_ASPECTS["mangal"] == (4, 7, 8)
+    assert ae.PARASHARI_ASPECTS["guru"] == (5, 7, 9)
+    assert ae.PARASHARI_ASPECTS["shani"] == (3, 7, 10)
+    assert ae.DIGNITIES["mangal"][0] == "Capricorn" and ae.DIGNITIES["shani"][0] == "Libra"
+    assert ae.nakshatra_span(0) == "Mesha 0°00'-13°20'", ae.nakshatra_span(0)
+    assert ae.nakshatra_span(2) == "Mesha 26°40'-Vrishabha 10°00'", ae.nakshatra_span(2)
+
+    # Custom artwork slot loader + security/alpha checks + graceful vector fallback
+    with tempfile.TemporaryDirectory() as td:
+        img_p = Path(td) / "test_shani.png"
+        s0, c0 = layer(128, 128, alpha=True)  # transparent RGBA PNG
+        c0.set_source_rgba(0.11, 0.30, 0.85, 0.8); c0.arc(64, 64, 40, 0, 6.28318); c0.fill()
+        s0.write_to_png(str(img_p))
+        assert ae.find_astro_image("test_shani", search_dirs=[Path(td)]) == img_p.resolve()
+        assert ae.find_astro_image("../test_shani", search_dirs=[Path(td)]) is None, "traversal must be blocked"
+        assert ae.find_astro_image(str(img_p)) is None, "explicit path must be blocked by default"
+        assert ae.find_astro_image(str(img_p), allow_explicit_path=True) == img_p
+        loaded = ae.load_astro_image(img_p, 96, 96, fit="contain")
+        assert loaded.get_format() == cairo.FORMAT_ARGB32, f"expected ARGB32 alpha, got {loaded.get_format()}"
+        px = np.ndarray((96, 96, 4), np.uint8, loaded.get_data())
+        assert px[0, 0, 3] == 0, f"expected transparent corner pixel, got alpha={px[0, 0, 3]}"
+        bad_txt = Path(td) / "bad.txt"; bad_txt.write_text("nope")
+        assert ae.find_astro_image("bad.txt", search_dirs=[Path(td)]) is None
+        assert ae.find_astro_image("definitely_missing_xyz", search_dirs=[Path(td)]) is None
+        _s, ctx = layer(1080, 1920, alpha=False)
+        set_canvas(*CANVAS_PRESETS["shorts"])
+        assert ae.draw_medallion_image(ctx, "test_shani", 540, 800, 180, search_dirs=[Path(td)]) is True
+        assert ae.draw_medallion_image(ctx, "definitely_missing_xyz", 540, 800, 180, search_dirs=[Path(td)]) is False
+        assert ae.draw_arch_portrait(ctx, "test_shani", 540, 900, 400, 520, label="SHANI", search_dirs=[Path(td)]) is True
+        assert ae.draw_arch_portrait(ctx, "definitely_missing_xyz", 540, 900, 400, 520, label="FALLBACK", search_dirs=[Path(td)]) is False
+        # Edge-case guards (from independent review)
+        ae.extra_glyph_2d(ctx, "coin", 100, 100, 0, "#FFF", 1.0)
+        ae.drishti_kundli_2d(ctx, 540, 900, 500, from_house=0, planet="guru", u=1.0)
+        ae.gun_milan_2d(ctx, 80, 400, 920, 800, scores=[5] * 10, u=1.0)
+        ae.retrograde_loop_2d(ctx, 80, 400, 920, 600, 1.0, labels=("ONLY",), u=1.0)
+        assert len(asl.SLIDE_TYPES) == 32, f"expected 32 slide types, got {len(asl.SLIDE_TYPES)}"
+        # Verify all 12 planet orb cutouts & originals load cleanly via draw_planet_art_2d
+        for pl_slug in ("surya", "chandra", "mangal", "budha", "guru", "shukra", "shani", "rahu", "ketu", "arun", "varun", "yam"):
+            assert ae.draw_planet_art_2d(ctx, pl_slug, 540, 800, 140, 1.0, 1.0, mode="cutout") is True, f"missing cutout for {pl_slug}"
+            assert ae.draw_planet_art_2d(ctx, pl_slug, 540, 800, 140, 1.0, 1.0, mode="framed") is True, f"missing original for {pl_slug}"
+        assert ae.draw_planet_art_2d(ctx, "guru", 540, 800, 140, 1.0, 1.0, mode="vector") is False
+        # Verify all 16 deity portraits load cleanly via arch portrait & medallion
+        for d_slug in ("surya_dev", "chandra_dev", "mangal_dev", "budha_dev", "guru_dev", "shukra_dev", "shani_dev", "rahu_dev", "ketu_dev", "yamraj", "chitragupta", "shiva", "vishnu", "durga", "lakshmi", "kali"):
+            assert ae.draw_arch_portrait(ctx, d_slug, 540, 900, 400, 520, label=d_slug.upper()) is True, f"missing deity portrait {d_slug}"
+            assert ae.draw_medallion_image(ctx, d_slug, 540, 800, 180) is True, f"missing deity medallion {d_slug}"
+
+    # Render all components + all 26 pre-made slide templates in portrait and landscape
+    S = SimpleNamespace(T=2.2)
+    for preset in ("shorts", "yt1080"):
+        set_canvas(*CANVAS_PRESETS[preset])
+        _s, ctx = layer(*CANVAS_PRESETS[preset], alpha=False)
+        az.set_palette("royal_temple")
+        ae.kalash_2d(ctx, 200, 300, 80, 1.0, 1.0)
+        ae.rudraksha_2d(ctx, 400, 300, 70, mukhi=7, t=1.0, u=1.0)
+        ae.lotus_2d(ctx, 600, 300, 70, 1.0, 1.0)
+        ae.timeline_h_2d(ctx, 120, 920, 500, [(0.0, "JAN", "START", "#22D3EE"), (0.5, "JUN", "PEAK", "#FDE047"), (1.0, "DEC", "END", "#34D399")], 1.0)
+        for g in ("coin", "brief", "moon", "lock", "home", "car", "heart", "cap", "cart", "sweet",
+                  "book", "clock", "globe", "shield", "vault", "calendar", "lotus", "mountain", "scale", "crown", "up", "jar"):
+            ae.extra_glyph_2d(ctx, g, 300, 300, 48, "#FDE047", 1.0)
+        for kind in asl.SLIDE_TYPES:
+            asl.draw_slide(dict(kind=kind, pal="aqua_jade", title=kind.upper(), sub="SELF CHECK", badge="OK"), ctx, 1.8, S, dur=3.0)
+    set_canvas(*CANVAS_PRESETS["yt1080"])
+    print(f"OK  astro_elements & astro_slides (BPHS registries, image slots, {len(asl.SLIDE_TYPES)} slide templates in shorts+yt1080)")
+
+
 if __name__ == "__main__":
     check_timing_bengali_and_srt()
     check_canvas_and_color_grade()
@@ -293,6 +370,7 @@ if __name__ == "__main__":
     check_film_youtube_helpers()
     check_astro_style()
     check_astro_asset_kits()
+    check_astro_elements_and_slides()
     check_stickman()
     check_lipsync()
     print("ALL SELF-CHECKS PASSED")

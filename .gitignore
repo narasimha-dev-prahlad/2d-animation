@@ -56,3 +56,6 @@ historias-em-codigo/.venv/
 work-*/_prova/
 work-*/_rascunho/
 work-*/_final/
+
+# Oversized local archive (exceeds GitHub 100 MB limit)
+images_astro2.zip
