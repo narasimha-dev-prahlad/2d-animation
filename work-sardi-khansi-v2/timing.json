@@ -1,0 +1,220 @@
+{
+ "duration": 58.64,
+ "sentences": [
+  {
+   "i": 0,
+   "text": "Sardi khansi ka mausam hai.",
+   "start": 0.0,
+   "end": 2.1,
+   "pause_after": 0.43
+  },
+  {
+   "i": 1,
+   "text": "Har ghar mein wahi kahani — khansi, band naak, aur bukhar.",
+   "start": 2.1,
+   "end": 7.06,
+   "pause_after": 0.51
+  },
+  {
+   "i": 2,
+   "text": "Thand mein naak ke andar ke baal sust ho jaate hain, aur virus aasani se andar ghus jaata hai.",
+   "start": 7.06,
+   "end": 13.13,
+   "pause_after": 0.42
+  },
+  {
+   "i": 3,
+   "text": "Garm kamre mein virus ghanton zinda rehta hai.",
+   "start": 13.13,
+   "end": 16.24,
+   "pause_after": 0.41
+  },
+  {
+   "i": 4,
+   "text": "Isliye infection baar baar ghoomta hai.",
+   "start": 16.24,
+   "end": 18.01,
+   "pause_after": 0
+  },
+  {
+   "i": 5,
+   "text": "Asli hero hai aapki immunity.",
+   "start": 18.01,
+   "end": 20.72,
+   "pause_after": 0.49
+  },
+  {
+   "i": 6,
+   "text": "Isse mazboot rakhti hain teen cheezein — neend, paani, aur protein.",
+   "start": 20.72,
+   "end": 25.15,
+   "pause_after": 0.4
+  },
+  {
+   "i": 7,
+   "text": "Homeopathy mein hum sirf symptom nahi, poora vyakti dekhte hain — nature, habits, aur kamzori.",
+   "start": 25.15,
+   "end": 33.74,
+   "pause_after": 0.44
+  },
+  {
+   "i": 8,
+   "text": "Halki khansi mein garam paani, steam, aur aaram kaam aata hai.",
+   "start": 33.74,
+   "end": 37.86,
+   "pause_after": 0.45
+  },
+  {
+   "i": 9,
+   "text": "Dawa doctor ki salah se.",
+   "start": 38.31,
+   "end": 39.91,
+   "pause_after": 0.43
+  },
+  {
+   "i": 10,
+   "text": "Lekin yeh signals mat ignore karo — teen din se zyada bukhar, saans phoolna, seene mein dard, ya khoon.",
+   "start": 40.34,
+   "end": 47.39,
+   "pause_after": 0.39
+  },
+  {
+   "i": 11,
+   "text": "Tab turant doctor se milo.",
+   "start": 47.78,
+   "end": 49.25,
+   "pause_after": 0.34
+  },
+  {
+   "i": 12,
+   "text": "Follow karo Dr. S Maha Patra",
+   "start": 49.59,
+   "end": 51.67,
+   "pause_after": 0.28
+  },
+  {
+   "i": 13,
+   "text": "like karo, aur personal consultation ke liye DM karo.",
+   "start": 51.95,
+   "end": 55.35,
+   "pause_after": 0.4
+  },
+  {
+   "i": 14,
+   "text": "Yeh video sirf jankari hai, salah nahi.",
+   "start": 55.75,
+   "end": 58.64,
+   "pause_after": 0.0
+  }
+ ],
+ "silences": [
+  [
+   1.67,
+   2.1
+  ],
+  [
+   3.63,
+   4.09
+  ],
+  [
+   4.6,
+   4.87
+  ],
+  [
+   5.61,
+   5.89
+  ],
+  [
+   6.55,
+   7.06
+  ],
+  [
+   12.71,
+   13.13
+  ],
+  [
+   15.83,
+   16.24
+  ],
+  [
+   18.82,
+   19.31
+  ],
+  [
+   21.48,
+   21.88
+  ],
+  [
+   23.99,
+   24.38
+  ],
+  [
+   24.81,
+   25.15
+  ],
+  [
+   26.47,
+   26.91
+  ],
+  [
+   29.11,
+   29.36
+  ],
+  [
+   30.7,
+   31.13
+  ],
+  [
+   31.69,
+   31.93
+  ],
+  [
+   33.33,
+   33.74
+  ],
+  [
+   37.86,
+   38.31
+  ],
+  [
+   39.91,
+   40.34
+  ],
+  [
+   42.29,
+   42.75
+  ],
+  [
+   44.15,
+   44.42
+  ],
+  [
+   45.3,
+   45.59
+  ],
+  [
+   47.39,
+   47.78
+  ],
+  [
+   47.9,
+   48.11
+  ],
+  [
+   49.25,
+   49.59
+  ],
+  [
+   51.67,
+   51.95
+  ],
+  [
+   55.35,
+   55.75
+  ],
+  [
+   57.44,
+   57.72
+  ]
+ ]
+}

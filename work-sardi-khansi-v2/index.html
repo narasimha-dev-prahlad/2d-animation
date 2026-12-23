@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sardi + Khansi — Dr. S Maha Patra</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0%, #124556 0%, #0B2230 55%, #071620 100%); color: #FFF4E0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 48px; }
+  h1 { font-size: clamp(22px, 4vw, 34px); margin: 0 0 4px; letter-spacing: .02em; text-align: center; }
+  p.sub { margin: 0 0 18px; color: #9FE3FF; font-size: 14px; text-align: center; }
+  .player { width: min(92vw, 400px); aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.55); border: 2px solid rgba(255,209,102,.55); background: #000; }
+  video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+  .actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; justify-content: center; }
+  a.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 15px; }
+  a.dl { background: #FF6B5A; color: #fff; box-shadow: 0 8px 24px rgba(255,107,90,.35); }
+  a.dl:hover { background: #ff5540; }
+  .meta { margin-top: 16px; font-size: 13px; color: rgba(255,244,224,.72); text-align: center; line-height: 1.55; }
+  .disc { margin-top: 14px; max-width: 420px; font-size: 12px; color: rgba(255,244,224,.55); text-align: center; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <h1>Sardi + Khansi — Immunity Ke 3 Pillars</h1>
+  <p class="sub">Dr. S Maha Patra • 60.4 s • 1080×1920 • Hinglish</p>
+  <div class="player">
+    <video controls playsinline preload="metadata" poster="/thumbnail.jpg">
+      <source src="/final.mp4" type="video/mp4">
+      Your browser cannot play this video.
+    </video>
+  </div>
+  <div class="actions">
+    <a class="btn dl" href="/final.mp4?download=1" download="sardi-khansi-immunity.mp4">Download MP4 (49 MB)</a>
+  </div>
+  <div class="meta">12 slides • 2D animation • Hindi female voiceover • Hinglish on-screen text</div>
+  <div class="disc">Yeh video sirf jankari ke liye hai, doctor ki salah nahi.</div>
+</body>
+</html>

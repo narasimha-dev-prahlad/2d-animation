@@ -185,7 +185,13 @@ Times come from `timing.json` after audio; sentence indices below are the alignm
 - Thumbnail: `film.py thumb --at <sec> --title "<HOOK>" --out thumbnail.jpg`.
 - Upload (only on request): copy `final.mp4` to YouTube MCP base `data/youtube/`; account `default`; private plus `publish_at` UTC `Z`; `category_id: "27"`; `default_language: "en"`; `made_for_kids: false`; `notify_subscribers: true`.
 
-## 7. Verification receipt (fill on build)
+## 7. Verification receipt
 
 - Word count per script: 143 / 140 / 140 / 145 (checked 2026-12-22).
-- To record on build: align exit code, storyboard inspection, render exit code, qc inspection, grep exit codes, ffprobe dimensions, loudness numbers.
+- `us-ai-selloff` built and uploaded 2026-12-22 (video id `Uc_zSHOEf_8`, private, publish_at `2026-12-22T17:00:00Z`, channel Business and Finance).
+  - Audio check: ASR transcript matches script; 53.89 s; `timing.json` sentence boundaries repaired from word-level ASR (align.py had snapped short sentences to 0.25 s).
+  - Render: 1080x1920, 55.30 s, 30 fps, h264 High, AAC 48 kHz; 12 scenes; 46 MB.
+  - QA: storyboard and stills inspected (`storyboard.png`, `sheet.png`); final `qc_sheet.jpg` inspected; Devanagari grep exit 1, British spelling grep exit 1.
+  - Audio: 48 effects, 10 beds, voice present; final loudness -14.14 LUFS, true peak -0.87 dBTP (measured with ffmpeg loudnorm, not heard).
+  - Upload: title 73 chars, description with bullets/chapters/disclaimer/hashtags, tags, category 27, `default_language` en, custom thumbnail set; read-back confirmed.
+- Remaining slate videos (`us-housing-freeze`, `us-bitcoin-crash`, `us-holiday-credit`): not built, waiting on user audio.

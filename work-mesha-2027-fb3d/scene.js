@@ -34,6 +34,18 @@ function textPlane(text, { w = 1.2, h = 0.2, color = '#fff3d6', weight = 800, si
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
 }
 
+function notePlane(lines, { w = 2.2, h = 0.3, color = '#fff3d6', key = 'note' } = {}) {
+  const TW = 1024, TH = Math.round(TW * h / w);
+  const tex = paintedTexture(`fb-note-${key}`, TW, TH, (ctx, cw, ch) => {
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    lines.forEach((ln, i) => fitCanvasText(ctx, ln, cw / 2, ch * (i + 1) / (lines.length + 1), cw - 40, Math.round(ch * 0.36), 800));
+  }, { repeat: false });
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  blendKeepAlpha(mat, false);
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+}
+
 function banner(text, sub, pal, accent) {
   const l = makeLabel({ text, sub, w: 2.36, h: 0.58, bg: pal.bg, color: pal.cream, accent: accent || pal.gold });
   l.position.set(0, 2.78, 0.15);
@@ -347,7 +359,7 @@ function s12() {
 function s13() {
   const w = new World(); buildCosmos(w, { palette: 'cosmic' }); const P = ASTRO.cosmic;
   const yantra = makeYantra({ palette: 'cosmic', radius: 1.55 }); yantra.position.set(0, 1.45, -1.6); yantra.scale.setScalar(0.9); w.scene.add(yantra);
-  const tiles = [['PAISA', 'DHAN LABH', P.gold], ['LOVE LIFE', 'PREM MEIN TEZI', P.rose], ['SHADI', 'RISHTA PAKKA', '#ff9a4d'], ['INVESTMENT', 'SAMJHDARI SE LABH', '#3ee59d']];
+  const tiles = [['PAISA', 'DHAN LABH', P.gold], ['LOVE LIFE', 'PREM MEIN TEZI', P.rose], ['SHADI', 'SHADI YOG', '#ff9a4d'], ['INVESTMENT', 'SAMJHDARI SE LABH', '#3ee59d']];
   tiles.forEach(([title, sub, col], i) => {
     const t = makeTile(`s13-${i}`, { title, sub, color: col, pal: P });
     t.position.set(i % 2 ? 0.55 : -0.55, i < 2 ? 1.85 : 1.2, 0.15); w.scene.add(t);
@@ -467,9 +479,9 @@ function s20() {
   const w = new World(); buildTempleNight(w, { palette: 'vedic_gold' }); const P = ASTRO.vedic_gold;
   const yantra = makeYantra({ palette: 'vedic_gold', radius: 1.5 }); yantra.position.set(0, 1.35, -1.5); yantra.scale.setScalar(0.9); w.scene.add(yantra);
   const d = [-1.0, 0, 1.0].map((x, i) => { const m = makeDiya({ palette: 'vedic_gold', scale: i === 1 ? 1.35 : 1.15 }); m.position.set(x, 0.04, 0.5); w.scene.add(m); return m; });
-  const scroll = makeScroll({ text: 'TIL TEL\nKA DEEPAK', palette: 'vedic_gold', w: 1.3, h: 0.5 }); scroll.position.set(0, 0.62, 0.55); scroll.rotation.x = -0.5; w.scene.add(scroll);
+  const scroll = makeScroll({ text: 'TIL TEL\nKA DEEPAK', palette: 'vedic_gold', w: 1.3, h: 0.5 }); scroll.position.set(0, 0.72, 0.55); scroll.rotation.x = -0.5; w.scene.add(scroll);
   const label = banner('HAR SHANIVAR DIYA JALAO', 'TIL KE TEL KA DEEPAK', P); w.scene.add(label);
-  w.onUpdate((t) => { d.forEach((m, i) => m.userData.update(t + i * 0.6)); yantra.rotation.z = t * 0.08; scroll.position.y = 0.62 + 0.015 * Math.sin(t * 1.2); pop(label, t); });
+  w.onUpdate((t) => { d.forEach((m, i) => m.userData.update(t + i * 0.6)); yantra.rotation.z = t * 0.08; scroll.position.y = 0.72 + 0.015 * Math.sin(t * 1.2); pop(label, t); });
   CAM({ pos: [0.16, 1.38, 4.85], look: [0, 1.32, 0], fov: 60 }, { pos: [-0.14, 1.3, 4.25], look: [0, 1.36, 0], fov: 58 }, [0.03, 0, -0.02], 20)(w);
   return w;
 }
@@ -509,15 +521,15 @@ function s23() {
   const bars = heights.map((h, i) => {
     const col = i < 4 ? P.rose : P.gold;
     const m = new THREE.Mesh(roundedBox(0.3, 1, 0.22, 0.05), glow(lambert(col, { emissive: col, emissiveIntensity: 0.9 }), 0.8));
-    m.position.set(-1.0 + i * 0.5, 0.35 + h * 0.025, 0.1); m.scale.y = 0.05; w.scene.add(m);
+    m.position.set(-1.0 + i * 0.5, 0.35 + h * 0.025, 0.1); m.scale.y = h * 0.05; w.scene.add(m);
     return { m, h };
   });
   const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 4), glow(lambert('#3ee59d', { emissive: '#3ee59d', emissiveIntensity: 1.2 }), 1));
-  arrow.position.set(1.0, 2.32, 0.1); arrow.rotation.y = Math.PI / 4; w.scene.add(arrow);
+  arrow.position.set(1.0, 2.2, 0.1); arrow.rotation.y = Math.PI / 4; w.scene.add(arrow);
   const label = banner('MAZBOOT BANO', 'PEHLE SE ZYADA MAZBOOT', P); w.scene.add(label);
   w.onUpdate((t) => {
-    bars.forEach((b, i) => { const sc = Math.max(0.05, eo((t - 0.1 - i * 0.12) / 0.7)); b.m.scale.y = sc; b.m.position.y = 0.35 + b.h * sc / 2; });
-    arrow.position.y = 2.32 + 0.05 * Math.sin(t * 2.2); arrow.rotation.y = Math.PI / 4 + 0.15 * Math.sin(t * 1.5);
+    bars.forEach((b, i) => { const sc = Math.max(0.05, eo((t - 0.1 - i * 0.12) / 0.7)); b.m.scale.y = b.h * sc; b.m.position.y = 0.35 + b.h * sc / 2; });
+    arrow.position.y = 2.2 + 0.04 * Math.sin(t * 2.2); arrow.rotation.y = Math.PI / 4 + 0.15 * Math.sin(t * 1.5);
     pop(label, t);
   });
   CAM({ pos: [0.16, 1.36, 4.9], look: [0, 1.32, 0], fov: 60 }, { pos: [-0.12, 1.28, 4.3], look: [0, 1.36, 0], fov: 58 }, [0.03, 0, -0.02], 23)(w);
@@ -530,8 +542,8 @@ function s24() {
   const yantra = makeYantra({ palette: 'cosmic', radius: 1.42 }); yantra.position.set(0, 1.46, -1.4); yantra.scale.setScalar(0.85); w.scene.add(yantra);
   const wheel = makeZodiacWheel3D({ palette: 'cosmic', radius: 0.96 }); wheel.position.set(0, 1.46, 0); w.scene.add(wheel);
   const mangal = makePlanet('Mangal', { radius: 0.2 }); mangal.position.set(-0.86, 2.05, 0.4); w.scene.add(mangal);
-  const note = textPlane('PARAMPARIK MARGDARSHAN — MANORANJAN KE LIYE', { w: 2.1, h: 0.14, color: P.cream, size: 44, key: 'fb-note' });
-  note.position.set(0, 0.24, 0.3); w.scene.add(note);
+  const note = notePlane(['PARAMPARIK MARGDARSHAN', 'MANORANJAN KE LIYE'], { w: 2.2, h: 0.3, color: P.cream, key: 'fb-note' });
+  note.position.set(0, 0.26, 0.3); w.scene.add(note);
   const label = banner('MESHA 2027', 'ROZ RASHIFAL KE LIYE SUBSCRIBE KAREIN', P); w.scene.add(label);
   w.onUpdate((t) => {
     wheel.rotation.z = -t * 0.15; yantra.rotation.z = t * 0.1; wheel.position.y = 1.46 + 0.025 * Math.sin(t * 1.1);

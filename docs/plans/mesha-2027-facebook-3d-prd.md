@@ -1,6 +1,6 @@
 ---
 title: "Mesha 2027 Facebook 3D Version PRD"
-status: approved
+status: done
 date: 2026-12-22
 project: 2d-animation
 spec: docs/plans/mesha-2027-facebook-3d.md

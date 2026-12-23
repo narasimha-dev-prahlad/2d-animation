@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sardi Khansi Immunity — Dr. S Maha Patra (v4)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #081a28; color: #fcf7ed;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 16px 40px;
+  }
+  .wrap { width: 100%; max-width: 440px; text-align: center; }
+  h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: 0.01em; }
+  p { margin: 0 0 18px; color: #b9d4df; font-size: 13px; }
+  .player {
+    width: 100%; aspect-ratio: 9 / 16;
+    border-radius: 18px; overflow: hidden;
+    background: #000; border: 1px solid rgba(242, 184, 75, 0.35);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+  video { width: 100%; height: 100%; display: block; background: #000; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+  a.btn {
+    flex: 1; text-decoration: none; font-weight: 600; font-size: 14px;
+    padding: 13px 14px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .primary { background: #f2b84b; color: #081a28; }
+  .secondary { background: #143a52; color: #fcf7ed; border: 1px solid rgba(127, 211, 247, 0.35); }
+  .meta { margin-top: 14px; font-size: 12px; color: #8eb0bf; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Sardi, Khansi &amp; Immunity — v4</h1>
+    <p>Dr. S Maha Patra &middot; Homeopathy &middot; 9:16 Full HD</p>
+    <div class="player">
+      <video controls playsinline preload="metadata" poster="thumbnail.jpg">
+        <source src="final.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="final.mp4?download=1">Download MP4</a>
+      <a class="btn secondary" href="thumbnail.jpg" target="_blank" rel="noopener">Thumbnail</a>
+    </div>
+    <div class="meta">1080&times;1920 &middot; 30 fps &middot; Hindi female voice with lip-sync &middot; v4 clean 2D assets</div>
+  </div>
+</body>
+</html>
