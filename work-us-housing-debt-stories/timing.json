@@ -1,0 +1,340 @@
+{
+ "duration": 102.03,
+ "sentences": [
+  {
+   "i": 0,
+   "text": "The Fed says the economy is strong.",
+   "start": 0.0,
+   "end": 2.76,
+   "pause_after": 0.42
+  },
+  {
+   "i": 1,
+   "text": "The housing market just fell to a sixteen-year low.",
+   "start": 2.76,
+   "end": 4.98,
+   "pause_after": 0.21
+  },
+  {
+   "i": 2,
+   "text": "In November, existing home sales dropped six point two percent to three point four nine million.",
+   "start": 4.98,
+   "end": 10.51,
+   "pause_after": 0.62
+  },
+  {
+   "i": 3,
+   "text": "That is down fourteen point seven percent from a year ago.",
+   "start": 10.51,
+   "end": 13.74,
+   "pause_after": 0.46
+  },
+  {
+   "i": 4,
+   "text": "The lowest since July, twenty ten.",
+   "start": 13.74,
+   "end": 15.46,
+   "pause_after": 0.41
+  },
+  {
+   "i": 5,
+   "text": "The median home price slipped to four hundred nine thousand four hundred dollars.",
+   "start": 15.46,
+   "end": 20.65,
+   "pause_after": 0.48
+  },
+  {
+   "i": 6,
+   "text": "Second straight yearly decline.",
+   "start": 20.65,
+   "end": 21.79,
+   "pause_after": 0.29
+  },
+  {
+   "i": 7,
+   "text": "Mortgage rates averaged seven point two percent, up from six point two four a year ago.",
+   "start": 21.79,
+   "end": 27.54,
+   "pause_after": 0.4
+  },
+  {
+   "i": 8,
+   "text": "Affordability sits well below its long-run average.",
+   "start": 27.54,
+   "end": 32.1,
+   "pause_after": 0.39
+  },
+  {
+   "i": 9,
+   "text": "Even Fed Chair Kevin Warsh admitted housing has been going in the wrong direction for quite some time.",
+   "start": 32.1,
+   "end": 37.39,
+   "pause_after": 0.48
+  },
+  {
+   "i": 10,
+   "text": "Meanwhile, homeowners tapped home equity lines at the fastest pace since two thousand five.",
+   "start": 37.39,
+   "end": 43.28,
+   "pause_after": 0.47
+  },
+  {
+   "i": 11,
+   "text": "For you, high rates keep buyers locked out and sellers stuck.",
+   "start": 43.28,
+   "end": 45.6,
+   "pause_after": 0
+  },
+  {
+   "i": 12,
+   "text": "Until rates fall, the squeeze stays.",
+   "start": 45.6,
+   "end": 47.21,
+   "pause_after": 0.4
+  },
+  {
+   "i": 13,
+   "text": "Holiday shopping looks strong.",
+   "start": 47.21,
+   "end": 50.03,
+   "pause_after": 0.55
+  },
+  {
+   "i": 14,
+   "text": "Your credit card statement tells a different story.",
+   "start": 50.03,
+   "end": 51.93,
+   "pause_after": 0.49
+  },
+  {
+   "i": 15,
+   "text": "In November, retail sales rose six point two percent from a year ago to seven hundred forty-eight point seven billion dollars.",
+   "start": 51.93,
+   "end": 60.07,
+   "pause_after": 0.47
+  },
+  {
+   "i": 16,
+   "text": "About two hundred twenty million people shopped over Thanksgiving week.",
+   "start": 60.07,
+   "end": 63.94,
+   "pause_after": 0.35
+  },
+  {
+   "i": 17,
+   "text": "The average spend: three hundred forty-six dollars and seventy-three cents.",
+   "start": 63.94,
+   "end": 68.78,
+   "pause_after": 0.49
+  },
+  {
+   "i": 18,
+   "text": "Now the other side.",
+   "start": 68.78,
+   "end": 70.02,
+   "pause_after": 0.65
+  },
+  {
+   "i": 19,
+   "text": "Household debt hit nineteen point one trillion dollars in the third quarter, up three hundred thirty-four billion.",
+   "start": 70.02,
+   "end": 77.99,
+   "pause_after": 0.51
+  },
+  {
+   "i": 20,
+   "text": "Five percent of all debt is now delinquent.",
+   "start": 77.99,
+   "end": 79.63,
+   "pause_after": 0
+  },
+  {
+   "i": 21,
+   "text": "Credit card balances ninety days or more late sit at twelve point nine percent, versus eight point four before the pandemic.",
+   "start": 79.63,
+   "end": 87.78,
+   "pause_after": 0.48
+  },
+  {
+   "i": 22,
+   "text": "Student loans: ten point nine percent.",
+   "start": 87.78,
+   "end": 88.82,
+   "pause_after": 0.28
+  },
+  {
+   "i": 23,
+   "text": "Auto loans: five point seven percent.",
+   "start": 88.82,
+   "end": 91.31,
+   "pause_after": 0.4
+  },
+  {
+   "i": 24,
+   "text": "Americans are still spending.",
+   "start": 91.31,
+   "end": 93.8,
+   "pause_after": 0.58
+  },
+  {
+   "i": 25,
+   "text": "But more of it runs on borrowed money, at higher rates.",
+   "start": 93.8,
+   "end": 99.06,
+   "pause_after": 0.4
+  },
+  {
+   "i": 26,
+   "text": "For you, the bill comes due in twenty twenty-seven.",
+   "start": 99.06,
+   "end": 102.03,
+   "pause_after": 0.28
+  }
+ ],
+ "silences": [
+  [
+   2.34,
+   2.76
+  ],
+  [
+   3.1,
+   3.31
+  ],
+  [
+   6.02,
+   6.64
+  ],
+  [
+   11.81,
+   12.27
+  ],
+  [
+   15.05,
+   15.46
+  ],
+  [
+   17.29,
+   17.77
+  ],
+  [
+   21.5,
+   21.79
+  ],
+  [
+   23.44,
+   23.83
+  ],
+  [
+   28.66,
+   29.05
+  ],
+  [
+   31.78,
+   32.1
+  ],
+  [
+   36.91,
+   37.39
+  ],
+  [
+   42.81,
+   43.28
+  ],
+  [
+   46.81,
+   47.21
+  ],
+  [
+   48.15,
+   48.38
+  ],
+  [
+   49.47,
+   50.03
+  ],
+  [
+   51.45,
+   51.93
+  ],
+  [
+   54.31,
+   54.77
+  ],
+  [
+   61.62,
+   61.97
+  ],
+  [
+   65.17,
+   65.66
+  ],
+  [
+   66.42,
+   66.75
+  ],
+  [
+   69.36,
+   70.02
+  ],
+  [
+   70.87,
+   71.38
+  ],
+  [
+   75.31,
+   75.58
+  ],
+  [
+   77.47,
+   77.99
+  ],
+  [
+   80.59,
+   81.06
+  ],
+  [
+   85.11,
+   85.33
+  ],
+  [
+   87.41,
+   87.78
+  ],
+  [
+   88.54,
+   88.82
+  ],
+  [
+   89.98,
+   90.39
+  ],
+  [
+   91.01,
+   91.31
+  ],
+  [
+   92.6,
+   93.18
+  ],
+  [
+   93.52,
+   93.8
+  ],
+  [
+   95.44,
+   95.8
+  ],
+  [
+   97.49,
+   97.74
+  ],
+  [
+   98.65,
+   99.06
+  ],
+  [
+   101.76,
+   102.03
+  ]
+ ]
+}
