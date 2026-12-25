@@ -1,0 +1,350 @@
+{
+ "duration": 93.39,
+ "sentences": [
+  {
+   "i": 0,
+   "text": "Bitcoin opened twenty twenty-six near eighty-eight thousand dollars.",
+   "start": 0.0,
+   "end": 4.26,
+   "pause_after": 0.34
+  },
+  {
+   "i": 1,
+   "text": "It peaked above ninety-seven thousand in January.",
+   "start": 4.26,
+   "end": 7.35,
+   "pause_after": 0.53
+  },
+  {
+   "i": 2,
+   "text": "This week, it trades near fifty thousand, down more than forty percent this year.",
+   "start": 7.35,
+   "end": 13.03,
+   "pause_after": 0.49
+  },
+  {
+   "i": 3,
+   "text": "On December fifth, it touched forty thousand seven hundred eighty-two dollars, its lowest since early twenty twenty-four.",
+   "start": 13.03,
+   "end": 20.71,
+   "pause_after": 0.47
+  },
+  {
+   "i": 4,
+   "text": "Three forces hit at once.",
+   "start": 20.71,
+   "end": 22.6,
+   "pause_after": 0.36
+  },
+  {
+   "i": 5,
+   "text": "A quantum scare: the NSA urged post-quantum encryption.",
+   "start": 22.6,
+   "end": 26.69,
+   "pause_after": 0.43
+  },
+  {
+   "i": 6,
+   "text": "A tech rout.",
+   "start": 26.69,
+   "end": 27.87,
+   "pause_after": 0.39
+  },
+  {
+   "i": 7,
+   "text": "And forced selling: over three point six billion dollars in crypto bets liquidated in a day, wiping out nearly half a million traders.",
+   "start": 27.87,
+   "end": 36.4,
+   "pause_after": 0.46
+  },
+  {
+   "i": 8,
+   "text": "Four days later, the Fed hiked rates again.",
+   "start": 36.4,
+   "end": 39.56,
+   "pause_after": 0.52
+  },
+  {
+   "i": 9,
+   "text": "President Trump picked Kevin Warsh to cut interest rates.",
+   "start": 39.56,
+   "end": 42.71,
+   "pause_after": 0.34
+  },
+  {
+   "i": 10,
+   "text": "Warsh just raised them, unanimously.",
+   "start": 42.71,
+   "end": 44.36,
+   "pause_after": 0.22
+  },
+  {
+   "i": 11,
+   "text": "On December ninth, the Fed lifted its benchmark a quarter point to four percent to four point two five percent.",
+   "start": 44.36,
+   "end": 52.06,
+   "pause_after": 0.47
+  },
+  {
+   "i": 12,
+   "text": "The vote was twelve to zero.",
+   "start": 52.06,
+   "end": 54.33,
+   "pause_after": 0.4
+  },
+  {
+   "i": 13,
+   "text": "Officials projected two more hikes in twenty twenty-seven, to about four point six percent.",
+   "start": 54.33,
+   "end": 59.23,
+   "pause_after": 0.45
+  },
+  {
+   "i": 14,
+   "text": "Trump did not wait quietly.",
+   "start": 59.23,
+   "end": 61.44,
+   "pause_after": 0.39
+  },
+  {
+   "i": 15,
+   "text": "An aide emailed Fed governors before the meeting, demanding a giant cut.",
+   "start": 61.44,
+   "end": 66.08,
+   "pause_after": 0.43
+  },
+  {
+   "i": 16,
+   "text": "After the vote, Trump accused the Fed of trying to kill the economy.",
+   "start": 66.08,
+   "end": 70.72,
+   "pause_after": 0.42
+  },
+  {
+   "i": 17,
+   "text": "This week, he called the Fed a bigger problem than China.",
+   "start": 70.72,
+   "end": 75.06,
+   "pause_after": 0.46
+  },
+  {
+   "i": 18,
+   "text": "Warsh brushed it off.",
+   "start": 75.06,
+   "end": 76.29,
+   "pause_after": 0
+  },
+  {
+   "i": 19,
+   "text": "Independent does not mean isolated, he said.",
+   "start": 76.29,
+   "end": 79.44,
+   "pause_after": 0.38
+  },
+  {
+   "i": 20,
+   "text": "Inflation is too high, and it is our job to bring it down.",
+   "start": 79.44,
+   "end": 82.97,
+   "pause_after": 0.42
+  },
+  {
+   "i": 21,
+   "text": "November core PCE hit three point four percent, a three-year high.",
+   "start": 82.97,
+   "end": 87.11,
+   "pause_after": 0.4
+  },
+  {
+   "i": 22,
+   "text": "For you, borrowing costs stay higher for longer.",
+   "start": 87.11,
+   "end": 89.47,
+   "pause_after": 0.32
+  },
+  {
+   "i": 23,
+   "text": "Savings yields can rise.",
+   "start": 89.47,
+   "end": 91.11,
+   "pause_after": 0.3
+  },
+  {
+   "i": 24,
+   "text": "And easy money is not coming back.",
+   "start": 91.11,
+   "end": 93.39,
+   "pause_after": 0
+  }
+ ],
+ "silences": [
+  [
+   3.92,
+   4.26
+  ],
+  [
+   6.82,
+   7.35
+  ],
+  [
+   10.24,
+   10.59
+  ],
+  [
+   12.54,
+   13.03
+  ],
+  [
+   13.95,
+   14.16
+  ],
+  [
+   17.01,
+   17.25
+  ],
+  [
+   19.28,
+   19.75
+  ],
+  [
+   20.32,
+   20.71
+  ],
+  [
+   22.24,
+   22.6
+  ],
+  [
+   23.61,
+   23.96
+  ],
+  [
+   26.26,
+   26.69
+  ],
+  [
+   27.48,
+   27.87
+  ],
+  [
+   28.87,
+   29.24
+  ],
+  [
+   33.38,
+   33.67
+  ],
+  [
+   35.93,
+   36.4
+  ],
+  [
+   37.23,
+   37.46
+  ],
+  [
+   39.04,
+   39.56
+  ],
+  [
+   42.38,
+   42.71
+  ],
+  [
+   44.14,
+   44.36
+  ],
+  [
+   45.21,
+   45.69
+  ],
+  [
+   46.58,
+   46.8
+  ],
+  [
+   49.91,
+   50.16
+  ],
+  [
+   51.69,
+   52.06
+  ],
+  [
+   53.93,
+   54.33
+  ],
+  [
+   56.98,
+   57.25
+  ],
+  [
+   58.78,
+   59.23
+  ],
+  [
+   61.05,
+   61.44
+  ],
+  [
+   63.89,
+   64.12
+  ],
+  [
+   65.65,
+   66.08
+  ],
+  [
+   66.72,
+   67.02
+  ],
+  [
+   69.52,
+   69.94
+  ],
+  [
+   70.47,
+   70.72
+  ],
+  [
+   73.1,
+   73.56
+  ],
+  [
+   74.69,
+   75.06
+  ],
+  [
+   77.5,
+   77.88
+  ],
+  [
+   79.22,
+   79.44
+  ],
+  [
+   81.27,
+   81.69
+  ],
+  [
+   84.59,
+   84.8
+  ],
+  [
+   85.93,
+   86.34
+  ],
+  [
+   86.8,
+   87.11
+  ],
+  [
+   89.14,
+   89.47
+  ],
+  [
+   90.82,
+   91.11
+  ]
+ ]
+}
