@@ -112,6 +112,15 @@ Read `references/engine.md` and `references/voiceover-and-sound.md`:
    - `thumbnail.jpg` and `captions.srt` paths.
    - Optional: offer burned-in styled captions only if the user explicitly asks (SRT upload is preferred for long-form YouTube).
 
+## User-supplied video captioning & illustration
+
+When the user hands over an **existing video** (not a script) and asks for burned captions and/or explanatory visuals — with or without a supplied caption text — do not build a `Film()`. Follow the dedicated project skill `skills/caption-illustrated-video/SKILL.md` and run `scripts/caption_video.py`:
+
+- `--caption-file` supplied → align exact wording (diacritics kept) to faster-whisper word timings; report any unspoken trailing sentence dropped.
+- no caption file → auto-transcribe audio with faster-whisper and caption from ASR words.
+- `--spec` JSON → add steady photo cutaways, PyCairo 2D scene animations (`armbands`, `free_swim`, `heart_lotus`, `no_tubes` + new recipes in the skill), and lower-chest key-point/equation cards.
+- Output is always a new 1080x1920 30 fps `SAR 1:1` file with loudnorm −16 LUFS audio; captions are black text in a soft translucent white pill and always composited on top.
+
 ## Rules that hold in every style
 
 - **Consistency & polish.** Use one palette, bundled font roles, and one finish preset per video. Default to **Vibrant YouTube** presets unless classic/archival is requested.
@@ -142,5 +151,6 @@ Read `references/engine.md` and `references/voiceover-and-sound.md`:
 | `references/voiceover-and-sound.md` | Stage 5: timing, Bengali weights, sound design, mix |
 | `examples/<style>_demo.py` | Worked example to copy structure from |
 | `references/credits.md` | Attribution & licences |
+| `skills/caption-illustrated-video/SKILL.md` | User-supplied video → captioned/illustrated 9:16 Short (ASR/alignment, caption pill, steady photos, PyCairo 2D animations, key-point cards, licences, QA) |
 
 Tool names vary across assistants ("search the web", "run code", "view image"). Use whichever tools the current environment provides.

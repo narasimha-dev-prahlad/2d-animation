@@ -5,6 +5,8 @@ Project-level operating rules for AI coding agents working in `/home/lnp/PROJECT
 ## Repository Layout
 
 - `SKILL.md` — Source-of-truth skill instructions for generating videos.
+- `skills/caption-illustrated-video/SKILL.md` — Project-level skill for turning a **user-supplied video** (with or without caption text) into a captioned/illustrated 9:16 Short: word-level ASR + verbatim caption alignment, frosted white caption pill with black text, rock-steady photo cutaways, original PyCairo 2D explainer animations, lower-chest key-point cards, licence/respect rules, QA.
+- `scripts/caption_illustrated/` + `scripts/caption_video.py` — Reusable caption/illustration engine + CLI (`--video`, optional `--caption-file`, optional `--spec`, `--proof-out`). Reference example: `examples/caption-illustrated/` (`spec.json`, `caption.txt`, 8 credited assets, `credits.md`).
 - `scripts/techcm/` — Offline Python rendering engine (`numpy`, `pycairo`, `ffmpeg` via PATH or `imageio_ffmpeg`):
   - `core.py` — Motion maths, vector helpers, text (`text_shaped` for Indic when `gi`/Pango is installed), `Cam`, `set_canvas()`, `color_grade()`, `FINISH` presets.
   - `film.py` — `Film` timeline, canvas presets (`yt1080`, `yt1440`, `shorts`, `square`), transitions, chunked resumable rendering, YouTube encoding profiles (`youtube`, `fast`, `small`), two-pass `-14 LUFS` `loudnorm`, `thumb`, `srt`, `chapters`.
@@ -61,6 +63,16 @@ Project-level operating rules for AI coding agents working in `/home/lnp/PROJECT
 - **Stickman Skies**: `golden`, `festival`, and `neon_night` are available alongside `dusk`, `day`, `night`, `dawn`, and `storm`.
 - **Narration Languages**: Follow `## Languages, Channels & Voice` below. Always align narration with `scripts/align.py` (Roman branch covers Hinglish and English; Bengali akshara weights remain supported; Devanagari weights remain legacy engine capability only).
 - **YouTube Export**: Default `--profile youtube` (H.264 High Level 4.2, BT.709 tags, `crf 19`, `maxrate 12M`, two-pass `-14 LUFS` / `-1.0 dBTP` AAC 48 kHz, `+faststart`).
+
+## Caption-Illustrated Video (User-Supplied Video)
+
+- **Any user-supplied video** (talk/lecture/reel) handed over for captions or illustrations: follow `skills/caption-illustrated-video/SKILL.md` and run `.venv/bin/python scripts/caption_video.py`. Never overwrite the source or earlier outputs; always write a new file.
+- **Caption text given or not:** if the user supplies caption text, pass `--caption-file` and align it verbatim to faster-whisper word timestamps (diacritics kept, e.g. `sādhana`, `śuddha`, `jīva`, `Bhāgavatam`); unspoken trailing tokens are dropped and must be reported. If no caption text is given, omit `--caption-file` and let ASR produce the caption words and timings automatically. Never burn captions from pause-proportional `scripts/align.py` timing (too inaccurate for speech-matched captions).
+- **Caption look (user preference, 2026-12-26):** small bold black text (`Noto Sans Bold`, 48 px, max 2 lines) inside a soft translucent white rounded pill (`rgba(255,255,255,218)`), bottom edge 165 px above bottom (Shorts UI safe). Captions are the **last composited layer** — always on top of speaker, photos, animations, and cards.
+- **Geometry:** output 1080x1920, 30 fps, `SAR 1:1`, H.264 High 4.2, CRF 18, BT.709, `+faststart`; audio `loudnorm=I=-16:TP=-1.5:LRA=11`, AAC 192k 48 kHz. Correct anamorphic source SAR by cover-scale + center crop (e.g. 1080x1080 `SAR 45:73` → scale 1184x1920 → crop 1080x1920); never leave squished proportions.
+- **Illustrated layer (`--spec`):** steady photos only (NO `zoompan`; 0.28 s crossfade, 1.6–3.2 s beats, `cover` or `framed`), original PyCairo 2D scene animations (`armbands`, `free_swim`, `heart_lotus`, `no_tubes` in `scripts/caption_illustrated/render.py`; add new scenes per skill recipe), key-point cards / equations at `y≈1270` lower chest zone so the speaker's face/mic stay clear. Check proof sheet (`--proof-out`) before full render.
+- **Respect & licences:** for spiritual/dharmic talks keep imagery modest — no women, no bare skin, no swimwear, no deity/prophet figures, no real-person likeness; use objects, nature, books, temples, or pure vector icons. Source photos only from Wikimedia Commons / Openverse commercial-safe licences (CC0, CC BY, CC BY-SA; **never** NC/ND), credit authors/licences in `<example>/credits.md`, and tell the user to put credits in the description.
+- **QA:** `--proof-out` proof sheet, 16-frame `qc_sheet.jpg` from encoded MP4, stream/geometry check, ebur128 loudness numbers reported as measured (not heard), dropped-token warning reported.
 
 ## Languages, Channels & Voice
 
@@ -150,7 +162,8 @@ Before declaring any video complete:
 ```bash
 .venv/bin/python scripts/doctor.py
 .venv/bin/python scripts/self_check.py
+.venv/bin/python scripts/caption_video.py --help
 .venv/bin/python scripts/sync_bundle.py        # mirror root -> 2d-animation-gemini-folder/
 ```
 
-When editing `SKILL.md`, `references/`, `scripts/`, or `examples/`, root is the single source of truth; run `scripts/sync_bundle.py` afterward to keep `2d-animation-gemini-folder/` aligned.
+When editing `SKILL.md`, `references/`, `skills/`, `scripts/`, or `examples/`, root is the single source of truth; run `scripts/sync_bundle.py` afterward to keep `2d-animation-gemini-folder/` aligned.

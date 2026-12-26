@@ -1,0 +1,33 @@
+{
+  "duration": 105.11,
+  "progress_bar": true,
+  "meta": {"fade": 0.28, "reference": "Relayvsr 20261226 093611 X2 1080X1920 captioned illustrated 2.mp4"},
+  "photos": [
+    {"start": 15.90, "end": 19.15, "file": "assets/c_mala.jpg", "mode": "framed", "focus": [0.5, 0.5], "kicker": "SĀDHANA", "title": "Daily Practice", "pill": [92, 27, 27]},
+    {"start": 22.25, "end": 25.30, "file": "assets/c_pool_water.jpg", "mode": "cover", "focus": [0.5, 0.5], "kicker": "EXAMPLE", "title": "Learning How to Swim", "pill": [14, 68, 96]},
+    {"start": 49.00, "end": 52.20, "file": "assets/c_sunrise.jpg", "mode": "cover", "focus": [0.48, 0.5], "kicker": "PERFECTION", "title": "Inherent Ability", "pill": [94, 58, 16]},
+    {"start": 61.10, "end": 64.30, "file": "assets/c_lotus_cc0.jpg", "mode": "cover", "focus": [0.5, 0.5], "kicker": "AWAKENING", "title": "Need for Practice", "pill": [86, 26, 48]},
+    {"start": 65.90, "end": 67.55, "file": "assets/c_book_open.jpg", "mode": "cover", "focus": [0.5, 0.5], "kicker": "PRACTICE · 1", "title": "Memorizing Verses", "pill": [74, 42, 18]},
+    {"start": 67.55, "end": 69.85, "file": "assets/c_notes_cc0.jpg", "mode": "cover", "focus": [0.58, 0.46], "kicker": "PRACTICE · 2", "title": "Taking Notes", "pill": [32, 36, 46]},
+    {"start": 69.85, "end": 73.10, "file": "assets/c_mayapur_dome.jpg", "mode": "cover", "focus": [0.5, 0.42], "kicker": "PRACTICE · 3", "title": "Bhāgavatam Classes", "pill": [92, 27, 27]},
+    {"start": 87.20, "end": 90.30, "file": "assets/c_lotus_sacred.jpg", "mode": "cover", "focus": [0.5, 0.5], "kicker": "ALREADY WITHIN", "title": "The Ability to Swim", "pill": [24, 72, 52]}
+  ],
+  "animations": [
+    {"start": 25.90, "end": 30.40, "kind": "armbands"},
+    {"start": 38.80, "end": 42.60, "kind": "free_swim"},
+    {"start": 56.00, "end": 59.80, "kind": "heart_lotus"},
+    {"start": 94.00, "end": 97.50, "kind": "no_tubes"}
+  ],
+  "keypoints": [
+    {"start": 0.30, "end": 4.80, "type": "card", "kicker": "CORE MESSAGE", "title": "Siddhi Requires Sādhana", "pill": [74, 22, 26], "accent": [245, 198, 86]},
+    {"start": 7.70, "end": 10.18, "type": "equation", "kicker": "PATH & PERFECTION", "left": "Śuddha Bhakti", "right": "Sādhana Bhakti", "pill": [28, 20, 38], "accent": [240, 189, 76]},
+    {"start": 10.22, "end": 13.10, "type": "equation", "kicker": "PATH & PERFECTION", "left": "Prema Bhakti", "right": "Sādhana Bhakti", "pill": [28, 20, 38], "accent": [240, 189, 76]},
+    {"start": 30.90, "end": 34.00, "type": "card", "kicker": "SWIMMING LESSON", "title": "Support Helps You Learn", "pill": [14, 68, 96], "accent": [110, 214, 236]},
+    {"start": 36.15, "end": 38.45, "type": "card", "kicker": "REMEMBER", "title": "Not Caused by Armbands", "pill": [112, 28, 28], "accent": [255, 204, 102], "icon": "cross"},
+    {"start": 45.40, "end": 48.65, "type": "card", "kicker": "DEFINITION", "title": "Naturally Develop Within", "pill": [74, 22, 26], "accent": [245, 198, 86]},
+    {"start": 76.30, "end": 82.65, "type": "card", "kicker": "KEY INSIGHT", "title": "Practice Is Not the Cause", "pill": [98, 26, 26], "accent": [245, 198, 86], "icon": "cross"},
+    {"start": 83.15, "end": 85.85, "type": "card", "kicker": "TRUTH", "title": "Perfection Is Already There", "pill": [22, 74, 52], "accent": [245, 198, 86], "icon": "check"},
+    {"start": 98.20, "end": 101.60, "type": "card", "kicker": "ANALOGY", "title": "Not External Support", "pill": [14, 68, 96], "accent": [245, 198, 86]},
+    {"start": 102.05, "end": 105.00, "type": "card", "kicker": "TAKEAWAY", "title": "He Keeps Himself Afloat", "pill": [74, 22, 26], "accent": [245, 198, 86], "icon": "check"}
+  ]
+}

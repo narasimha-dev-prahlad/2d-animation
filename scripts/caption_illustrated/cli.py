@@ -80,9 +80,13 @@ def main(argv=None):
 
     chunks = asr.build_caption_chunks(words, duration=duration)
     srt_out = Path(args.srt_out).resolve() if args.srt_out else out.with_suffix(".srt")
-    asr.write_srt(chunks, str(srt_out))
+    if not args.proof_out or args.srt_out:
+        asr.write_srt(chunks, str(srt_out))
+        srt_msg = str(srt_out)
+    else:
+        srt_msg = "(skipped in proof mode)"
     render.write_word_json(words, str(work / "words.json"))
-    print(f"    {len(chunks)} caption chunks -> {srt_out}")
+    print(f"    {len(chunks)} caption chunks -> {srt_msg}")
 
     try:
         spec = render.load_spec(args.spec, args.caption_file)
@@ -92,6 +96,8 @@ def main(argv=None):
     if args.proof_out:
         p = render.render_proof(str(video), chunks, spec, str(Path(args.proof_out).resolve()), at_sec=args.proof_at)
         print(f"PROOF: {p}")
+        if not args.keep_temp:
+            shutil.rmtree(work, ignore_errors=True)
         return 0
 
     out.parent.mkdir(parents=True, exist_ok=True)
