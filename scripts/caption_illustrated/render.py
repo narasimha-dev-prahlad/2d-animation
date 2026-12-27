@@ -21,6 +21,9 @@ W, H, FPS = 1080, 1920, 30
 FONT_BOLD = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
 if not Path(FONT_BOLD).exists():
     FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT_BENGALI = "/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf"
+if not Path(FONT_BENGALI).exists():
+    FONT_BENGALI = FONT_BOLD
 CAIRO_FAMILY = "Noto Sans" if Path("/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf").exists() else "DejaVu Sans"
 
 
@@ -70,19 +73,21 @@ def surface_to_rgba(surf):
     return out
 
 
-def alpha_blend_rgb(frame_rgb, overlay_rgba, y_offset, opacity=1.0):
+def alpha_blend_rgb(frame_rgb, overlay_rgba, y_offset, opacity=1.0, x_offset=0):
     if opacity <= 0.004:
         return frame_rgb
     oh, ow = overlay_rgba.shape[:2]
     y0 = max(0, y_offset)
     y1 = min(frame_rgb.shape[0], y_offset + oh)
-    if y1 <= y0:
+    x0 = max(0, x_offset)
+    x1 = min(frame_rgb.shape[1], x_offset + ow)
+    if y1 <= y0 or x1 <= x0:
         return frame_rgb
-    ov = overlay_rgba[y0 - y_offset:y1 - y_offset, :ow]
-    region = frame_rgb[y0:y1, :ow].astype(np.float32)
+    ov = overlay_rgba[y0 - y_offset:y1 - y_offset, x0 - x_offset:x1 - x_offset]
+    region = frame_rgb[y0:y1, x0:x1].astype(np.float32)
     a = (ov[..., 3:4].astype(np.float32) / 255.0) * opacity
     rgb = ov[..., :3].astype(np.float32)
-    frame_rgb[y0:y1, :ow] = np.clip(region * (1.0 - a) + rgb * a, 0, 255).astype(np.uint8)
+    frame_rgb[y0:y1, x0:x1] = np.clip(region * (1.0 - a) + rgb * a, 0, 255).astype(np.uint8)
     return frame_rgb
 
 
@@ -247,6 +252,65 @@ def make_caption_rgba(lines, band_h=420, y_bottom=165):
         ty = y0 + pad_y + idx * line_h - bb[1] + 4
         d.text((W / 2 - tw / 2 - bb[0], ty), ln, font=f, fill=(14, 14, 18, 255))
     return np.array(im, dtype=np.uint8)
+
+
+def make_watermark_patch(cfg: dict):
+    """Small constant highlighted watermark pinned bottom-left. Returns (rgba_patch, x, y)."""
+    text = cfg.get("text", "")
+    if not text:
+        return None
+    font_path = cfg.get("font") or FONT_BENGALI
+    font = ImageFont.truetype(font_path, int(cfg.get("size", 34)))
+    probe = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    bb = probe.textbbox((0, 0), text, font=font)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    left = int(cfg.get("left", 22))
+    bottom = int(cfg.get("bottom", 24))
+    opacity = float(cfg.get("opacity", 1.0))
+    style = cfg.get("style", "glass_gold")
+    if style == "glow":
+        pad = 30
+        patch = Image.new("RGBA", (tw + pad * 2 + 12, th + pad * 2 + 18), (0, 0, 0, 0))
+        sh = Image.new("RGBA", patch.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).text((pad - bb[0], pad - bb[1]), text, font=font,
+                                fill=(0, 0, 0, 230), stroke_width=5, stroke_fill=(0, 0, 0, 230))
+        sh = sh.filter(ImageFilter.GaussianBlur(7))
+        patch.alpha_composite(sh)
+        d = ImageDraw.Draw(patch)
+        d.text((pad - bb[0], pad - bb[1]), text, font=font,
+               fill=tuple(cfg.get("text_rgb", (255, 238, 196))) + (250,),
+               stroke_width=1, stroke_fill=(60, 28, 14, 220))
+        patch_x, patch_y = left - pad, H - bottom - th - pad
+    else:
+        pad_x, pad_y = 18, 12
+        bar = 8 if style == "glass_gold" else 0
+        pw, ph = tw + pad_x * 2 + bar, th + pad_y * 2 + 2
+        m = 20
+        base = Image.new("RGBA", (pw + m * 2, ph + m * 2), (0, 0, 0, 0))
+        sh = Image.new("RGBA", base.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([m, m + 5, m + pw, m + ph + 5], radius=16, fill=(0, 0, 0, 95))
+        sh = sh.filter(ImageFilter.GaussianBlur(8))
+        base.alpha_composite(sh)
+        d = ImageDraw.Draw(base)
+        if style == "glass_white":
+            bg = (14, 10, 10, 148)
+            border = (255, 255, 255, 165)
+            tc = tuple(cfg.get("text_rgb", (255, 255, 255))) + (245,)
+        else:
+            bg = (14, 10, 10, 162)
+            border = (245, 205, 120, 200)
+            tc = tuple(cfg.get("text_rgb", (255, 240, 204))) + (255,)
+        d.rounded_rectangle([m, m, m + pw, m + ph], radius=16, fill=bg, outline=border, width=2)
+        if style == "glass_gold":
+            d.rounded_rectangle([m + 11, m + 13, m + 15, m + ph - 13], radius=2, fill=(240, 189, 76, 235))
+        d.text((m + pad_x + bar - bb[0], m + pad_y - bb[1] + 1), text, font=font, fill=tc)
+        patch = base
+        patch_x, patch_y = left - m, H - bottom - ph - m
+    if opacity < 0.999:
+        arr = np.array(patch)
+        arr[..., 3] = (arr[..., 3].astype(np.float32) * opacity).astype(np.uint8)
+        patch = Image.fromarray(arr, "RGBA")
+    return np.array(patch, dtype=np.uint8), int(patch_x), int(patch_y)
 
 
 def make_framed_photo(path, mode="cover", fx=0.5, fy=0.5, card_bg=(32, 16, 20), title="", subtitle="",
@@ -727,7 +791,8 @@ def load_spec(spec_path: str | Path | None, caption_path: str | Path | None = No
 
     max_end = max([x[0] for x in [(ph[1],) for ph in photos] + [(a[1],) for a in anims] + [(k[1],) for k in keypoints]] or [0])
     duration = max(spec.get("duration", 0), max_end + 0.5)
-    return {"photos": photos, "anims": anims, "keypoints": keypoints,
+    watermark = make_watermark_patch(spec["watermark"]) if spec.get("watermark") else None
+    return {"photos": photos, "anims": anims, "keypoints": keypoints, "watermark": watermark,
             "progress_bar": bool(spec.get("progress_bar", True)), "meta": spec.get("meta", {}),
             "asset_dir": base, "duration": duration}
 
@@ -770,6 +835,7 @@ def render_full(video: str, chunks: list[dict], spec: dict, out_path: str,
     photos = spec.get("photos", [])
     anims = spec.get("anims", [])
     keypoints = spec.get("keypoints", [])
+    watermark = spec.get("watermark")
     cap_imgs = [(c["start"], c["end"], make_caption_rgba(c["lines"]), c["lines"]) for c in chunks]
     bar_rgb = np.array([242, 193, 78], dtype=np.uint8)
     use_bar = bool(spec.get("progress_bar", False))
@@ -834,6 +900,9 @@ def render_full(video: str, chunks: list[dict], spec: dict, out_path: str,
                     alpha = min(1.0, ease_out((t - s) / 0.12), ease_out((e - t) / 0.12))
                     alpha_blend_rgb(frame, c_arr, cap_top, alpha)
                     break
+            if watermark:
+                wm_patch, wm_x, wm_y = watermark
+                alpha_blend_rgb(frame, wm_patch, wm_y, 1.0, x_offset=wm_x)
             enc.stdin.write(frame.tobytes())
             fidx += 1
             if fidx % 450 == 0:
@@ -858,24 +927,36 @@ def render_proof(video: str, chunks: list[dict], spec: dict, out_png: str, at_se
                     "-vf", flt, "-frames:v", "1", png], check=True)
     spk = np.array(Image.open(png).convert("RGB"), dtype=np.uint8)
     sample_lines = chunks[0]["lines"] if chunks else ["Sample caption line", "with sādhana & bhakti."]
+    wm = spec.get("watermark")
+
+    def add_wm(fr):
+        if wm:
+            wm_patch, wm_x, wm_y = wm
+            alpha_blend_rgb(fr, wm_patch, wm_y, 1.0, x_offset=wm_x)
+        return fr
+
     thumbs = []
     for s, e, arr in spec.get("photos", []):
         fr = arr.copy()
         alpha_blend_rgb(fr, make_caption_rgba(sample_lines), H - 420, 1.0)
+        add_wm(fr)
         thumbs.append((f"photo {s:.1f}-{e:.1f}s", Image.fromarray(fr)))
     for s, e, fn in spec.get("anims", []):
         dur = e - s
         arr = fn(dur * 0.68, dur)
         alpha_blend_rgb(arr, make_caption_rgba(sample_lines), H - 420, 1.0)
+        add_wm(arr)
         thumbs.append((f"anim {s:.1f}-{e:.1f}s", Image.fromarray(arr)))
     for s, e, ov, y_off in spec.get("keypoints", []):
         fr = spk.copy()
         alpha_blend_rgb(fr, ov, y_off, 1.0)
         alpha_blend_rgb(fr, make_caption_rgba(sample_lines), H - 420, 1.0)
+        add_wm(fr)
         thumbs.append((f"card {s:.1f}-{e:.1f}s", Image.fromarray(fr)))
     if not thumbs:
         fr = spk.copy()
         alpha_blend_rgb(fr, make_caption_rgba(sample_lines), H - 420, 1.0)
+        add_wm(fr)
         thumbs.append(("speaker", Image.fromarray(fr)))
     cols, tw, th = 4, 270, 480
     rows = (len(thumbs) + cols - 1) // cols

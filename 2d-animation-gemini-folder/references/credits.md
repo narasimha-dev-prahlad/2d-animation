@@ -52,6 +52,23 @@ Kit code (`kit/`, `tools/`, `SKILL.md`, `guide/`) shipped in zip with no licence
 | Histórias em Código (© 2026 LABS, `https://github.com/paullabs/historias-em-codigo`) | `historias-em-codigo/` | Free for videos (including monetized/client work), study, modify, and free sharing with credit to `github.com/paullabs`. **Cannot be sold** as product/course/skill/plugin/template; keep `historias-em-codigo/LICENSE` |
 | Archivo Black font | `historias-em-codigo/skills/historias-em-codigo/motor/fontes/ArchivoBlack-Regular.ttf` | SIL OFL 1.1 (`OFL-ArchivoBlack.txt`) |
 
+## Caption-illustrated reference photos (`examples/caption-illustrated/assets/`)
+
+Used by the reference build of `examples/caption-illustrated/spec.json`; all from Wikimedia Commons under commercial-safe licences. Credit author + licence + source link in any public video description.
+
+| Local file | Commons title | Author | Licence |
+|---|---|---|---|
+| `c_mala.jpg` | Japa mala (prayer beads) of Tulasi wood with 108 beads - 20040101-01.jpg | GourangaUK | CC BY-SA 2.5 |
+| `c_pool_water.jpg` | Swimming Pool in a hotel in Tamil Nadu 03.jpg | Kritzolina | CC BY-SA 4.0 |
+| `c_sunrise.jpg` | Dülmen, Umland, Sonnenaufgang -- 2012 -- 8069.jpg | Dietmar Rabich | CC BY-SA 4.0 |
+| `c_lotus_cc0.jpg` | Lotus flower (978659).jpg | Hong Zhang (jennyzhh2008) | CC0 |
+| `c_book_open.jpg` | Aufgeschlagenes Buch -- 2020 -- 4204.jpg | Dietmar Rabich | CC BY-SA 4.0 |
+| `c_notes_cc0.jpg` | Pen-writing-notes-studying.jpg | Tookapic | CC0 |
+| `c_mayapur_dome.jpg` | Dome of Sri Krishna Temple, ISKCON, Mayapur.jpg | Joydeep | CC BY-SA 3.0 |
+| `c_lotus_sacred.jpg` | Nelumbo nucifera (sacred lotus), flowers (SaatPilot).jpg | Steffen Bauer SaatPilot | CC BY 4.0 |
+
+Full source URLs are in `examples/caption-illustrated/credits.md`. The 2D animations are original PyCairo vector art in `scripts/caption_illustrated/render.py`.
+
 ## Adapted
 
 - Stickman look, motion rules, one-world method and the fable script structure are adapted from the `/stickman` skill, MIT licence, (c) 2026 michxlai (`licenses/stickman-MIT.txt`). The stick-figure renderer here is a new Python implementation; the original's browser engine, 3D mode and built-in voice are not included because this skill must run without a browser or downloads.

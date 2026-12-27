@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "2d-animation-gemini-folder"
 COPY_FILES = ("README.md", "LICENSE.txt", "SKILL.md")
-COPY_DIRS = ("examples", "licenses", "references", "scripts")
+COPY_DIRS = ("examples", "licenses", "references", "scripts", "skills")
 
 
 def sync_dir(src: Path, dst: Path, check: bool, diffs: list):

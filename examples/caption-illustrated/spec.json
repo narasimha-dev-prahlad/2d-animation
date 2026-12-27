@@ -1,6 +1,7 @@
 {
   "duration": 105.11,
   "progress_bar": true,
+  "watermark": {"text": "Bhakti Charu Swami", "font": "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf", "size": 34, "left": 22, "bottom": 24, "style": "glass_gold"},
   "meta": {"fade": 0.28, "reference": "Relayvsr 20261226 093611 X2 1080X1920 captioned illustrated 2.mp4"},
   "photos": [
     {"start": 15.90, "end": 19.15, "file": "assets/c_mala.jpg", "mode": "framed", "focus": [0.5, 0.5], "kicker": "SĀDHANA", "title": "Daily Practice", "pill": [92, 27, 27]},

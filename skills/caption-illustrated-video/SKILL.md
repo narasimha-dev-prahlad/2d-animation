@@ -74,7 +74,8 @@ Probe streams: check coded size, SAR/DAR, duration, audio. **Anamorphic SAR is c
 - 48 px (auto-shrinks to fit width 900), 2-line max, line height 62, pad 38×22; 1–2 lines centered.
 - Placement: overlay band `420 px` tall placed at `y = H - 420`; pill bottom edge `165 px` above bottom edge → clears Shorts/Reels/TikTok bottom UI.
 - Chunking: sentences split at `.?!...`; chunks break at punctuation, 4+ words with comma/semicolon, pause > 0.45 s, 6 words, or 38 chars; tiny 1–2 word head/tail merged into neighbor; wrap to 2 lines at ~27 chars; 0.12 s fade in/out; hold end +0.30 s capped before next chunk start −0.04 s.
-- **Compositing order:** speaker → photo/2D cutaway → key-point card → gold progress bar → **captions last**. Captions never hide behind photos, animations, or cards.
+- **Compositing order:** speaker → photo/2D cutaway → key-point card → gold progress bar → **captions** → constant watermark. Captions never hide behind photos, animations, or cards.
+- **Constant watermark (`spec.watermark`):** small pinned bottom-left corner (`left=22`, `bottom=24`), Noto Sans Bengali Bold 34 px with Pillow RAQM shaping, warm cream-gold Bengali text on a frosted dark rounded pill with thin gold border + gold accent bar + soft shadow (`glass_gold` style; also `glass_white`, `glow`). Reference text: `Bhakti Charu Swami` (English, matching the English video; supplied text `ভক্তি চারু স্বামী` was transliterated — use English script for English-language videos). Never fades, never moves; does not collide with the centered caption pill (caption bottom edge is at y=1755, watermark at y≈1825–1896).
 
 ### 4. Photo cutaways — rock-steady, never `zoompan`
 
@@ -137,6 +138,7 @@ See `examples/caption-illustrated/spec.json`.
 {
   "duration": 105.11,
   "progress_bar": true,
+  "watermark": {"text": "ভক্তি চারু স্বামী", "size": 34, "left": 22, "bottom": 24, "style": "glass_gold"},
   "meta": {"fade": 0.28},
   "photos": [{"start": 15.9, "end": 19.15, "file": "assets/x.jpg", "mode": "framed|cover",
               "focus": [0.5, 0.5], "kicker": "SĀDHANA", "title": "Daily Practice", "pill": [92, 27, 27]}],
@@ -201,4 +203,5 @@ See `examples/caption-illustrated/spec.json`.
 | `examples/caption-illustrated/spec.json` | Reference timeline (8 photos, 4 anims, 10 cards) |
 | `examples/caption-illustrated/caption.txt` | Reference exact caption text |
 | `examples/caption-illustrated/assets/` + `credits.md` | Reference photos + attribution |
+| `make_watermark_patch()` in `render.py` | Constant bottom-left highlighted watermark (`glass_gold` / `glass_white` / `glow`) |
 | `docs/plans/caption-illustrated-video-skill-prd.md` / `.md` | PRD + implementation plan |
