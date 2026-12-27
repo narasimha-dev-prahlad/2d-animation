@@ -1,0 +1,234 @@
+{
+ "duration": 61.51,
+ "sentences": [
+  {
+   "i": 0,
+   "text": "One-thousand-dollar question: pay off credit card debt, or park cash in savings?",
+   "start": 0.0,
+   "end": 3.89,
+   "pause_after": 0.5
+  },
+  {
+   "i": 1,
+   "text": "Average card rate: twenty-two point three six percent.",
+   "start": 3.89,
+   "end": 8.9,
+   "pause_after": 0.7
+  },
+  {
+   "i": 2,
+   "text": "Top high-yield savings accounts pay four point six percent.",
+   "start": 8.9,
+   "end": 12.0,
+   "pause_after": 0.77
+  },
+  {
+   "i": 3,
+   "text": "Nearly eighteen points apart.",
+   "start": 12.0,
+   "end": 13.75,
+   "pause_after": 0.81
+  },
+  {
+   "i": 4,
+   "text": "One thousand dollars carried on a card costs about two hundred twenty-four dollars a year.",
+   "start": 13.75,
+   "end": 18.96,
+   "pause_after": 0.74
+  },
+  {
+   "i": 5,
+   "text": "In savings, it earns about forty-six.",
+   "start": 18.96,
+   "end": 21.1,
+   "pause_after": 0.71
+  },
+  {
+   "i": 6,
+   "text": "Paying the card is like earning twenty-two percent, tax-free, with no market risk.",
+   "start": 21.1,
+   "end": 26.8,
+   "pause_after": 0.7
+  },
+  {
+   "i": 7,
+   "text": "But there is a catch.",
+   "start": 26.8,
+   "end": 27.83,
+   "pause_after": 0.42
+  },
+  {
+   "i": 8,
+   "text": "New York Fed: twelve point nine percent of card balances are ninety-plus days delinquent.",
+   "start": 27.83,
+   "end": 34.87,
+   "pause_after": 0.76
+  },
+  {
+   "i": 9,
+   "text": "Personal saving rate: four point two percent.",
+   "start": 34.87,
+   "end": 38.46,
+   "pause_after": 0.72
+  },
+  {
+   "i": 10,
+   "text": "One emergency can turn a card into a trap.",
+   "start": 38.46,
+   "end": 41.49,
+   "pause_after": 0.78
+  },
+  {
+   "i": 11,
+   "text": "Build a one-thousand-dollar starter buffer.",
+   "start": 41.49,
+   "end": 44.52,
+   "pause_after": 0.76
+  },
+  {
+   "i": 12,
+   "text": "Then pay every minimum, and throw every extra dollar at the highest-rate card.",
+   "start": 44.52,
+   "end": 51.05,
+   "pause_after": 0.75
+  },
+  {
+   "i": 13,
+   "text": "Once that debt is gone, build three to six months of expenses.",
+   "start": 51.05,
+   "end": 54.09,
+   "pause_after": 0.5
+  },
+  {
+   "i": 14,
+   "text": "Safety first.",
+   "start": 54.09,
+   "end": 55.51,
+   "pause_after": 0.73
+  },
+  {
+   "i": 15,
+   "text": "Then the twenty-two percent return.",
+   "start": 55.51,
+   "end": 56.91,
+   "pause_after": 0.76
+  },
+  {
+   "i": 16,
+   "text": "That is the one-thousand-dollar rule.",
+   "start": 56.91,
+   "end": 61.51,
+   "pause_after": 0.82
+  }
+ ],
+ "silences": [
+  [
+   1.6,
+   2.11
+  ],
+  [
+   3.38,
+   3.89
+  ],
+  [
+   5.39,
+   6.1
+  ],
+  [
+   6.99,
+   7.57
+  ],
+  [
+   9.31,
+   10.08
+  ],
+  [
+   12.94,
+   13.75
+  ],
+  [
+   15.11,
+   15.85
+  ],
+  [
+   20.39,
+   21.1
+  ],
+  [
+   21.78,
+   22.22
+  ],
+  [
+   23.58,
+   24.28
+  ],
+  [
+   26.46,
+   26.8
+  ],
+  [
+   27.41,
+   27.83
+  ],
+  [
+   28.84,
+   29.59
+  ],
+  [
+   30.46,
+   31.14
+  ],
+  [
+   31.85,
+   32.43
+  ],
+  [
+   36.2,
+   36.93
+  ],
+  [
+   37.9,
+   38.46
+  ],
+  [
+   39.49,
+   40.27
+  ],
+  [
+   42.45,
+   43.21
+  ],
+  [
+   45.25,
+   45.97
+  ],
+  [
+   47.11,
+   47.55
+  ],
+  [
+   50.29,
+   51.05
+  ],
+  [
+   52.24,
+   52.74
+  ],
+  [
+   54.78,
+   55.51
+  ],
+  [
+   56.16,
+   56.91
+  ],
+  [
+   58.36,
+   59.06
+  ],
+  [
+   60.69,
+   61.51
+  ]
+ ]
+}
