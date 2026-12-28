@@ -9,6 +9,8 @@ v3.1
 # Generated film renders (keep scene scripts/timing, ignore media outputs)
 work-*/audio.wav
 work-*/voice.mp3
+work-*/voice.wav
+work-*/voice_parts/
 work-*/final.mp4
 work-*/silent.mp4
 work-*/parts/
