@@ -27,6 +27,7 @@ Project-level operating rules for AI coding agents working in `/home/lnp/PROJECT
 - `scripts/sync_bundle.py` — Mirror root files into `2d-animation-gemini-folder/` so duplicates never drift.
 - `scripts/self_check.py` — Lightweight unit self-checks for core, timing, canvas, color grade, and `board.load_image`.
 - `work-*/` — Individual film projects (keep scripts/timing tracked if desired; media outputs are gitignored).
+- `video-vault/` + `videos/` — Local-only file vault: dependency-free Bun server (`video-vault/server.ts`, port 8911) serving a mobile upload/list/copy-name/rename/replace/delete/download/preview page for the repo-root `videos/` folder only. Chunked 16 MB uploads (works past the tunnel ~100 MB/request ceiling); uploads gitignored (`videos/*` except `.gitkeep`), never commit them. Spec: `docs/plans/video-vault-upload-tunnel-prd.md`.
 
 ## 3D Pro Packs (Business & Finance, Astrology)
 
@@ -137,6 +138,7 @@ No channel is assumed when the request names none. Ask the gate questions instea
 - Upload: YouTube MCP server (`server_name: "youtube"`), account alias `VedaAstro` = channel VedaAstro (`UC5CyY_ByavE_Rg0JHMSI3ZQ`). Copy `final.mp4` into the server base path (`data/youtube/`) first and upload the copy. Settings: `privacy: "private"` with `publish_at` in UTC `Z` form when scheduling (17:30 IST = 12:00Z same day — confirm current IST against the target slot before uploading), `category_id: "22"` (People & Blogs, the rashifal standard; Education `27` only for lecture-style explainers), `default_language: "hi"`, `made_for_kids: false`, `notify_subscribers: true`. Always verify by reading back with `youtube_get_video` on account `VedaAstro` (title, `publishAt`, duration, definition `hd`); processing metadata can lag a few minutes after upload.
 - Custom thumbnail: `film.py thumb` writes a local thumbnail (1080x1920 for Shorts) beside `film.py`. Setting it on YouTube can fail with HTTP 403 until the channel is phone-verified for custom thumbnails in YouTube Studio; if rejected, keep the local file, tell the user, and set it after verification rather than retrying blindly. When the user wants to generate their own, give one copy-paste 9:16 image prompt in chat (golden zodiac wheel, Mesha ram emblem, Shani planet, big date-hook text in the lower third, no deity figures, no faces).
 - Title, description and thumbnail: titles are Hinglish date/event hooks within 100 characters (reference: `Mesha Rashifal 2027 | 3 June Ko Bada Turn, Shani Entry!`). Descriptions follow the reference structure — hook line, bullet breakdown by graha, key chapters from `chapters.txt`, entertainment disclaimer that the video is traditional-jyotish guidance for information/entertainment and not guaranteed prediction or financial/medical advice, hashtags. The finale slide also carries the same disclaimer as one short Roman line.
+- Contact CTA (mandatory, every astrology and numerology film): the last line of the script and the voiceover, and the closing slide, must say `To contact directly, call: +91 89184 77611 / +91 89103 08012` (Roman English, zero Devanagari; constants `CONTACT_NUMBERS`, `CONTACT_LABEL`, `CONTACT_LINE` in `scripts/techcm/astro_2d.py`). Add it to `script.txt` as its own final sentence after the disclaimer/comment line, and include it verbatim in the supplied `voice.mp3`; if the supplied audio ends before this line, ask the user to re-export the voiceover before aligning or rendering. In the video the final slide shows the same wording in full — call `astro_2d.contact_cta(ctx, cx, cy, w, u=...)` on a custom closing slide, or use the `finale_cta` slide template in `astro_slides.py`, which draws it automatically — placed above the Shorts bottom UI zone (keep the block above roughly the bottom 300 px). Put the same line in the YouTube description.
 
 ### Stickman reference film recipe (mandatory starting point)
 
@@ -169,6 +171,12 @@ Before declaring any video complete:
 - Never draw prophets, deities, or holy figures as characters unless the user explicitly requests a reverent devotional depiction; then use original stylised art with no real-person likeness and no mockery. Otherwise show places, books, symbols, ships, and maps.
 - Maps of India always come from bundled `assets/geo.json` (official outline). Always label approximate historical borders (`BORDERS APPROXIMATE`, `~`).
 - Never commit generated media (`*.mp4`, `*.mp3`, `*.wav`, `parts/`, `stills/`, `storyboard/`, `thumbnail.jpg`, `doctor_fonts.png`).
+
+## Video Vault (Local Upload Server)
+
+- Start: `setsid nohup bun video-vault/server.ts >/tmp/video-vault.log 2>&1 &` (stop: `pkill -f video-vault/server.ts`). Serves `http://localhost:8911`, the current LAN IP on 8911, and `https://2dvid.advancequiz.cloud` (ingress in `~/.cloudflared/config.yml`, host has no `cf-tunnel` binary — edit that shared config only with explicit user approval, backup first, ingress before the catch-all, then restart `cloudflared-mcp-router`).
+- Scope fence: names are flat basenames inside `videos/` only; `.uploads/` holds chunk temp state and is hidden from the list; partial files never appear in `videos/` (assemble + atomic rename). Disk guard refuses uploads that would leave under 512 MB free.
+- **No login by explicit user choice (2026-12-30):** anyone with the tunnel URL can upload/rename/replace/delete. Do not share the URL. Revisit only if the user asks.
 
 ## Verification & Sync Commands
 

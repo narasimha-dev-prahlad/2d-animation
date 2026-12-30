@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video Vault — 2D Animation</title>
+<style>
+  :root{--bg:#171310;--card:#241d18;--card2:#1d1712;--line:#453729;--txt:#f7eeda;--mut:#d3ba93;--acc:#e8751a;--gold:#d4a843;--danger:#ff7a6b;--danger-bg:#d63c2a;--ok:#6fce6f;--field:#120e0b;--shadow:0 8px 24px rgba(0,0,0,.35)}
+  @media (prefers-color-scheme:light){:root{--bg:#faf4e8;--card:#fff;--card2:#f6ecdb;--line:#dcc49e;--txt:#2b1d10;--mut:#77582f;--field:#fff;--shadow:0 8px 24px rgba(120,80,20,.12);--danger:#b3261e;--danger-bg:#c92f22;--gold:#87651d;--acc:#b45309;--ok:#1e7d32}button.primary{color:#fff}}
+  *{box-sizing:border-box}
+  html{overscroll-behavior:none}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--txt);padding-bottom:calc(20px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:920px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  header{position:sticky;top:0;z-index:3;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-block:calc(14px + env(safe-area-inset-top)) 10px}
+  h1{margin:0;font-size:clamp(22px,5vw,30px);letter-spacing:-.01em} h1 .sub{display:block;font-size:12.5px;color:var(--mut);font-weight:400;margin-top:3px}
+  #count{color:var(--gold);font-weight:600}
+  main{padding-top:16px}
+  #drop{display:block;border:2px dashed var(--gold);border-radius:16px;padding:26px 16px;text-align:center;color:var(--mut);cursor:pointer;background:var(--card);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  #drop .drop-ic{display:block;font-size:30px;margin-bottom:6px}
+  #drop .drop-t{display:block;font-size:18px;font-weight:700;color:var(--txt)}
+  #drop .drop-s{display:block;font-size:13px;margin-top:4px}
+  #drop.over{border-color:var(--acc);background:var(--card2);color:var(--txt)}
+  #drop:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+  @media (hover:hover) and (pointer:fine){#drop:hover{border-color:var(--acc)}button:hover{border-color:var(--gold)}}
+  #picker{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .toolbar{margin-top:14px} #search{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--txt);padding:0 14px;font-size:16px}
+  #search::placeholder{color:var(--mut)}
+  #queue{display:grid;gap:12px;margin-top:14px} #list{display:grid;gap:12px;margin-top:14px}
+  @media (min-width:700px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .qitem,.fitem{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);min-width:0}
+  .nm{font-weight:650;overflow-wrap:anywhere} .meta{color:var(--mut);font-size:12.5px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .bar{height:10px;background:var(--field);border:1px solid var(--line);border-radius:99px;margin-top:10px;overflow:hidden} .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));width:0%}
+  .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  @media (min-width:700px){.row{display:flex;flex-wrap:wrap}.row button{flex:0 1 auto}}
+  button{min-height:44px;padding:8px 12px;border-radius:11px;border:1px solid var(--line);background:var(--field);color:var(--txt);font-size:14px;font-weight:550;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#241a08;font-weight:700} button.gold{background:var(--gold);border-color:var(--gold);color:#241a08;font-weight:700}
+  button.danger{border-color:var(--danger);color:var(--danger)} button.danger.armed{background:var(--danger-bg);border-color:var(--danger-bg);color:#fff} button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+  .err{color:var(--danger);font-size:13px;margin-top:8px;overflow-wrap:anywhere} .ok{color:var(--ok);font-size:13px;margin-top:6px}
+  input.rename{min-height:48px;width:100%;border-radius:12px;border:1.5px solid var(--acc);background:var(--field);color:var(--txt);padding:0 12px;font-size:16px}
+  video,audio{width:100%;margin-top:12px;border-radius:12px;background:#000}
+  #empty{color:var(--mut);text-align:center;border:1.5px dashed var(--line);border-radius:16px;background:var(--card2);padding:38px 20px;margin-top:14px}
+  #empty .big{font-size:44px;margin-bottom:8px} #empty p{margin:0;font-size:15px}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:#140f0a;color:#fff8ec;border:1px solid var(--gold);border-radius:12px;padding:11px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:min(92vw,480px);text-align:center;z-index:9;overflow-wrap:anywhere;box-shadow:var(--shadow)}
+  #toast.show{opacity:1} .hidden{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  .links{display:grid;gap:8px;margin-bottom:14px}
+  @media (min-width:700px){.links{grid-template-columns:1fr 1fr auto}}
+  .linkchip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+  .lk-label{font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
+  .linkchip code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+  .linkchip button{min-height:44px;padding:6px 12px;font-size:13px;flex:none}
+  #routeHint{font-size:12.5px;font-weight:650;color:var(--gold);white-space:nowrap}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>🎬 Video Vault<span class="sub">2D Animation · videos/ · no login — do not share this URL<span id="count"></span></span></h1></div></header>
+<main class="wrap">
+<div class="links" aria-label="Vault links">
+  <div class="linkchip"><span class="lk-label">🌐 Tunnel</span><code id="tunnelUrl">https://2dvid.advancequiz.cloud</code><button type="button" id="copyTunnel">Copy</button></div>
+  <div class="linkchip"><span class="lk-label">📶 Wi-Fi</span><code id="wifiUrl">http://…</code><button type="button" id="copyWifi">Copy</button></div>
+  <div class="linkchip"><span class="lk-label">Upload route</span><span id="routeHint">…</span></div>
+</div>
+<label id="drop" for="picker"><span class="drop-ic" aria-hidden="true">⬆️</span><span class="drop-t">Tap / drop files here</span><span class="drop-s">Any file type · max 5 GB per file · 16 MB chunks</span><input id="picker" type="file" multiple aria-label="Choose files to upload"></label>
+<div class="toolbar"><input id="search" type="search" placeholder="🔎 Search file name…" autocomplete="off" aria-label="Search file names"></div>
+<div id="queue"></div>
+<div id="list"></div>
+<div id="empty" class="hidden"><div class="big" aria-hidden="true">🎬</div><p id="emptyText">No files yet in videos/. Upload one above.</p></div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const CHUNK = 16 << 20;
+const $ = (s) => document.querySelector(s);
+const listEl = $('#list'), queueEl = $('#queue'), emptyEl = $('#empty'), toastEl = $('#toast');
+let toastTimer;
+function toast(msg, ms = 2500) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms); }
+const fmt = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n/1024).toFixed(1) + ' KB' : n < 1073741824 ? (n/1048576).toFixed(1) + ' MB' : (n/1073741824).toFixed(2) + ' GB';
+const isMedia = (t) => /^(video|audio)\//.test(t) || t.startsWith('image/') || t === 'application/pdf';
+
+let files = [];
+async function refresh() {
+  try { const r = await fetch('/api/files'); const j = await r.json(); files = j.files || []; render(); }
+  catch (e) { toast('Cannot load file list'); }
+}
+function render() {
+  const q = $('#search').value.trim().toLowerCase();
+  const shown = files.filter(f => !q || f.name.toLowerCase().includes(q));
+  emptyEl.classList.toggle('hidden', shown.length > 0);
+  document.getElementById('emptyText').textContent = files.length ? 'No files match your search.' : 'No files yet in videos/. Upload one above.';
+  const countEl = document.getElementById('count'); if (countEl) countEl.textContent = files.length ? ' · ' + files.length + (files.length === 1 ? ' file' : ' files') : '';
+  listEl.innerHTML = '';
+  for (const f of shown) listEl.appendChild(rowEl(f));
+}
+function btn(label, cls, fn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.addEventListener('click', fn); return b; }
+function copyText(text, okMsg) {
+  const done = () => toast(okMsg);
+  if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+  ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); if (ok) done(); else toast('Copy failed — long-press the name to copy', 4000);
+}
+function rowEl(f) {
+  const box = document.createElement('div'); box.className = 'fitem';
+  const nameEl = document.createElement('div'); nameEl.className = 'nm'; nameEl.textContent = f.name;
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.textContent = fmt(f.size) + ' · ' + new Date(f.modified).toLocaleString();
+  const row = document.createElement('div'); row.className = 'row';
+  row.append(btn('📋 Copy name', 'gold', () => copyText(f.name, 'Name copied: ' + f.name)));
+  row.append(btn('⛓️ Copy path', '', () => copyText('videos/' + f.name, 'Path copied')));
+  const dl = document.createElement('a'); dl.href = '/api/download?name=' + encodeURIComponent(f.name); dl.download = f.name;
+  const dlb = btn('⬇️ Download', '', () => dl.click()); row.append(dlb);
+  if (isMedia(f.type)) {
+    const pv = btn('▶️ Preview', '', () => {
+      const old = box.querySelector('video,audio,iframe'); if (old) { old.remove(); pv.textContent = '▶️ Preview'; return; }
+      pv.textContent = '⏹ Close';
+      let media;
+      if (f.type.startsWith('video/')) { media = document.createElement('video'); media.controls = true; media.playsInline = true; media.preload = 'metadata'; }
+      else if (f.type.startsWith('audio/')) { media = document.createElement('audio'); media.controls = true; media.preload = 'metadata'; }
+      else { media = document.createElement('iframe'); media.style.minHeight = '420px'; }
+      media.title = f.name;
+      media.src = '/api/stream?name=' + encodeURIComponent(f.name); box.appendChild(media);
+    }); row.append(pv);
+  }
+  const rb = btn('✏️ Rename', '', () => startRename(box, f, nameEl, rb)); row.append(rb);
+  const replaceInput = document.createElement('input'); replaceInput.type = 'file'; replaceInput.className = 'hidden';
+  replaceInput.addEventListener('change', () => { const nf = replaceInput.files[0]; if (nf) enqueue(nf, { name: f.name, overwrite: true }); replaceInput.value = ''; });
+  row.append(btn('🔄 Replace', '', () => replaceInput.click()));
+  const del = btn('🗑️ Delete', 'danger', async () => {
+    if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = '⚠️ Tap again to delete'; setTimeout(() => { del.classList.remove('armed'); del.textContent = '🗑️ Delete'; }, 3000); return; }
+    del.disabled = true;
+    try { const r = await fetch('/api/file?name=' + encodeURIComponent(f.name), { method: 'DELETE' }); if (!r.ok) throw 0; files = files.filter(x => x.name !== f.name); render(); toast('Deleted ' + f.name); }
+    catch (e) { del.disabled = false; toast('Delete failed'); }
+  }); row.append(del);
+  box.append(nameEl, meta, row, replaceInput);
+  return box;
+}
+function startRename(box, f, nameEl, rb) {
+  if (box.querySelector('input.rename')) return;
+  const input = document.createElement('input'); input.className = 'rename'; input.value = f.name; input.setAttribute('aria-label', 'New file name');
+  nameEl.replaceWith(input); input.focus(); input.select();
+  rb.disabled = true;
+  const restore = () => { input.replaceWith(nameEl); rb.disabled = false; };
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = f.name; restore(); } });
+  input.addEventListener('blur', async () => {
+    const to = input.value.trim();
+    if (!to || to === f.name) { restore(); return; }
+    input.disabled = true;
+    try {
+      const r = await fetch('/api/rename', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ from: f.name, to }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Rename failed');
+      toast('Renamed to ' + to); await refresh();
+    } catch (e) { toast(e.message || 'Rename failed'); restore(); }
+  });
+}
+// ---- upload queue: sequential, one chunk at a time, chunk files are idempotent on retry ----
+const queue = []; let pumping = false;
+function enqueue(file, opts = {}) { queue.push({ file, name: opts.name || file.name, overwrite: !!opts.overwrite, id: null, acked: 0, ctrl: null, el: null, cancelled: false }); pump(); }
+async function pump() {
+  if (pumping) return; pumping = true;
+  while (queue.length) { const job = queue[0]; try { await runJob(job); } catch (e) {} queue.shift(); }
+  pumping = false;
+}
+function jobEl(job) {
+  const box = document.createElement('div'); box.className = 'qitem';
+  const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = job.name;
+  const st = document.createElement('div'); st.className = 'meta'; st.textContent = 'Queued · ' + fmt(job.file.size);
+  const bar = document.createElement('div'); bar.className = 'bar'; bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Upload progress for ' + job.name); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
+  const fill = document.createElement('i'); bar.appendChild(fill);
+  const row = document.createElement('div'); row.className = 'row';
+  const cancel = btn('✖ Cancel', 'danger', async () => {
+    job.cancelled = true; if (job.ctrl) job.ctrl.abort();
+    if (job.id) fetch('/api/uploads/' + job.id, { method: 'DELETE' }).catch(() => {});
+    box.remove(); toast('Cancelled ' + job.name);
+  });
+  row.append(cancel); box.append(nm, st, bar, row); queueEl.appendChild(box);
+  return { box, st, fill, bar };
+}
+async function apiJson(url, opts) { const r = await fetch(url, opts); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }
+const MAX_FILE = 5 << 30;
+let uploadBase = '';
+let routeReady = Promise.resolve();
+async function probeRoute(wifi) {
+  const hint = document.getElementById('routeHint');
+  if (!location.hostname.endsWith('advancequiz.cloud')) { if (hint) hint.textContent = 'Wi-Fi / local (fast)'; return; }
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 1800);
+  try { const r = await fetch(wifi + '/api/health', { signal: ctrl.signal }); if (!r.ok) throw 0; uploadBase = wifi; if (hint) hint.textContent = 'Wi-Fi (fast)'; }
+  catch (e) { uploadBase = ''; if (hint) hint.textContent = 'Tunnel'; }
+  finally { clearTimeout(t); }
+}
+async function runJob(job) {
+  const ui = jobEl(job); job.el = ui;
+  if (job.file.size > MAX_FILE) { const er = document.createElement('div'); er.className = 'err'; er.textContent = 'Too large: max 5 GB per file (this file is ' + fmt(job.file.size) + ')'; ui.box.appendChild(er); ui.st.textContent = 'Error'; return; }
+  await routeReady;
+  const setPct = (done) => { const pct = job.file.size ? Math.round(done / job.file.size * 100) : 100; ui.fill.style.width = pct + '%'; ui.bar.setAttribute('aria-valuenow', String(pct)); };
+  try {
+    const created = await apiJson(uploadBase + '/api/uploads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: job.name, size: job.file.size, overwrite: job.overwrite }) });
+    job.id = created.uploadId;
+    if (job.cancelled) { fetch('/api/uploads/' + job.id, { method: 'DELETE' }).catch(() => {}); return; }
+    ui.st.textContent = 'Uploading…';
+    const n = Math.ceil(job.file.size / CHUNK);
+    for (let i = 0; i < n; i++) {
+      if (job.cancelled) return;
+      const start = i * CHUNK, end = Math.min(start + CHUNK, job.file.size);
+      let ok = false, lastErr;
+      for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+        job.ctrl = new AbortController();
+        try {
+          const r = await fetch(`${uploadBase}/api/uploads/${job.id}/chunks/${i}`, { method: 'PUT', headers: { 'content-type': 'application/octet-stream', 'content-range': `bytes ${start}-${end-1}/${job.file.size}` }, body: job.file.slice(start, end), signal: job.ctrl.signal });
+          if (r.ok) { ok = true; job.acked = end; setPct(end); }
+          else { const j = await r.json().catch(() => ({})); lastErr = new Error(j.error || ('HTTP ' + r.status)); if (r.status === 507 || r.status === 400) break; }
+        } catch (e) { if (job.cancelled) return; if (uploadBase) { uploadBase = ''; const h = document.getElementById('routeHint'); if (h) h.textContent = 'Tunnel (fallback)'; } lastErr = e; }
+      }
+      if (!ok) throw lastErr || new Error('chunk failed');
+    }
+    if (job.cancelled) return;
+    ui.st.textContent = 'Finishing…'; setPct(job.file.size);
+    const done = await apiJson(`${uploadBase}/api/uploads/${job.id}/complete`, { method: 'POST' });
+    if (job.cancelled) { await refresh(); return; }
+    ui.box.remove(); toast('Uploaded ' + done.name); await refresh();
+  } catch (e) {
+    if (job.cancelled) return;
+    if (e.message === 'file exists') {
+      const er = document.createElement('div'); er.className = 'err'; er.textContent = '“' + job.name + '” already exists.';
+      const row = ui.box.querySelector('.row');
+      const ow = btn('Replace existing', 'primary', () => { ui.box.remove(); enqueue(job.file, { name: job.name, overwrite: true }); });
+      row.appendChild(ow); ui.box.appendChild(er); ui.st.textContent = 'Needs decision';
+    } else {
+      const er = document.createElement('div'); er.className = 'err'; er.textContent = 'Failed: ' + e.message; ui.box.appendChild(er); ui.st.textContent = 'Error';
+    }
+    if (job.id) fetch('/api/uploads/' + job.id, { method: 'DELETE' }).catch(() => {});
+  }
+}
+$('#picker').addEventListener('change', (e) => { for (const f of e.target.files) enqueue(f); e.target.value = ''; });
+const drop = $('#drop');
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => { for (const f of (e.dataTransfer && e.dataTransfer.files) || []) enqueue(f); });
+$('#search').addEventListener('input', render);
+fetch('/api/links').then(r => r.json()).then(j => {
+  if (!j || !j.tunnel) return;
+  const tEl = document.getElementById('tunnelUrl'), wEl = document.getElementById('wifiUrl');
+  if (tEl) tEl.textContent = j.tunnel; if (wEl) wEl.textContent = j.wifi;
+  const bT = document.getElementById('copyTunnel'), bW = document.getElementById('copyWifi');
+  if (bT) bT.addEventListener('click', () => copyText(j.tunnel, 'Tunnel URL copied'));
+  if (bW) bW.addEventListener('click', () => copyText(j.wifi, 'Wi-Fi URL copied'));
+  routeReady = probeRoute(j.wifi);
+}).catch(() => {});
+refresh();
+</script>
+</body>
+</html>

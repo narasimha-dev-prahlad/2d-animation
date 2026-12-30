@@ -352,13 +352,16 @@ def draw_slide(cfg, ctx, t, S, dur=3.0):
         _badge(cfg.get("badge"))
 
     elif kind == "finale_cta":
-        wr = 360 if portrait else 255
-        a2.draw_mandala_2d(ctx, cx, mid_y - 25, wr * 1.24, T_abs, u1, az.GOLD, az.CYAN)
-        az.zodiac_wheel(ctx, cx, mid_y - 25, wr, T_abs, active=cfg.get("rashi"), rot_speed=-0.045, u=u1)
-        ae.lotus_2d(ctx, cx, mid_y - 25, wr * 0.34, T_abs, u2)
-        _crisp_text(ctx, cfg.get("headline", "SAVE & SHARE"), cx, 1365 if portrait else h - 160, 82 if portrait else 50, az.GOLD_LT, u2, safe_mw)
+        wr = 340 if portrait else 196
+        wy = mid_y - 55 if portrait else mid_y - 138
+        a2.draw_mandala_2d(ctx, cx, wy, wr * 1.24, T_abs, u1, az.GOLD, az.CYAN)
+        az.zodiac_wheel(ctx, cx, wy, wr, T_abs, active=cfg.get("rashi"), rot_speed=-0.045, u=u1)
+        ae.lotus_2d(ctx, cx, wy, wr * 0.34, T_abs, u2)
+        _crisp_text(ctx, cfg.get("headline", "SAVE & SHARE"), cx, 1310 if portrait else 736, 82 if portrait else 46, az.GOLD_LT, u2, safe_mw)
         _crisp_text(ctx, cfg.get("note", "PARAMPARIK MARGDARSHAN · MANORANJAN KE LIYE"),
-                    cx, 1465 if portrait else h - 102, 36 if portrait else 26, az.CYAN, u2, safe_mw, role="cond")
+                    cx, 1392 if portrait else 800, 36 if portrait else 24, az.CYAN, u2, safe_mw, role="cond")
+        # Contact CTA is mandatory on the closing slide for every astrology / numerology film.
+        a2.contact_cta(ctx, cx, 1520 if portrait else 906, min(w - 80, 980), u=u2, numbers=cfg.get("contact"))
 
 
 def make_scene(cfg, dur=3.0):

@@ -13,6 +13,11 @@ from . import astro as az
 
 TAU = 2.0 * pi
 
+# Mandatory closing contact CTA for every astrology / numerology film (see AGENTS.md).
+CONTACT_NUMBERS = "+91 89184 77611 / +91 89103 08012"
+CONTACT_LABEL = "TO CONTACT DIRECTLY, CALL"
+CONTACT_LINE = "To contact directly, call: " + CONTACT_NUMBERS
+
 EXTRA_PALETTES = dict(
     aqua_jade=dict(
         SKY_TOP="#03161B", SKY_MID="#062B34", SKY_LOW="#0A4852",
@@ -88,6 +93,14 @@ def pill(ctx, cx, cy, w, h, label, fg, bgc, border, u=1.0, sz=36):
         return
     crisp_card(ctx, cx - w / 2, cy - h / 2, w, h, bgc, border, r=h / 2, lw=3.5, u=u, alpha=0.96)
     text(ctx, label, cx, cy + sz * 0.34, sz, fg, "cond", align="center", bold=True, a=u, max_w=w - 36)
+
+
+def contact_cta(ctx, cx, cy, w, u=1.0, label=None, numbers=None):
+    """Closing contact block: label pill over a large gold numbers pill (mobile legible)."""
+    if u <= 0.01:
+        return
+    pill(ctx, cx, cy - 56, min(w, 880), 72, label or CONTACT_LABEL, az.TEXT, az.CARD_BG, az.GOLD, u=u, sz=30)
+    pill(ctx, cx, cy + 46, min(w, 980), 104, numbers or CONTACT_NUMBERS, "#04181E", az.GOLD, az.GOLD_LT, u=u, sz=46)
 
 
 def progress_bar(ctx, t_now, end_t, width=1080, y=26, pad=40):

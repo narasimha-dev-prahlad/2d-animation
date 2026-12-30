@@ -61,3 +61,8 @@ work-*/_final/
 
 # Oversized local archive (exceeds GitHub 100 MB limit)
 images_astro2.zip
+
+# Video vault uploads (server code tracked, user files local-only, never commit)
+videos/*
+!videos/.gitkeep
+videos/.uploads/
