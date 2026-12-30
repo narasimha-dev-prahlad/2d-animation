@@ -24,7 +24,7 @@ function json(obj: unknown, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "x-content-type-options": "nosniff", "cache-control": "no-store", ...CORS } });
 }
 function lanIP(): string {
-  const nets = Object.values(networkInterfaces()).flat().filter(Boolean) as { family: string; internal: boolean; address: string }[];
+  const nets = Object.entries(networkInterfaces()).flatMap(([name, list]) => (list ?? []).filter(() => !/^(docker|veth|br-)/.test(name))) as { family: string; internal: boolean; address: string }[];
   const pick = (re: RegExp) => nets.find((n) => n.family === "IPv4" && !n.internal && re.test(n.address))?.address;
   return pick(/^192\.168\./) ?? pick(/^10\./) ?? pick(/./) ?? "127.0.0.1";
 }
@@ -123,18 +123,18 @@ async function handle(req: Request): Promise<Response> {
       try {
         for (let i = 0; i < nChunks; i++) {
           const cp = join(dir, `chunk-${i}`);
-          if (!existsSync(cp)) return err(`missing chunk ${i}`);
+          if (!existsSync(cp)) { rmSync(dir, { recursive: true, force: true }); return err(`missing chunk ${i}`); }
           const fd = openSync(cp, "r");
           try { for (;;) { const r = readSync(fd, tmp, 0, tmp.length, null); if (r === 0) break; writeSync(out, tmp, 0, r); total += r; } }
           finally { closeSync(fd); }
           try { unlinkSync(cp); } catch {} // free chunk space as assembly advances (5 GB peak ~= file size)
         }
-        if (total !== meta.size) return err("size mismatch", 400);
+        if (total !== meta.size) { rmSync(dir, { recursive: true, force: true }); return err("size mismatch", 400); }
         fsyncSync(out);
       } finally { closeSync(out); }
-      if (existsSync(dest) && rejectSymlink(dest)) return err("refusing symlink target");
+      if (existsSync(dest) && rejectSymlink(dest)) { rmSync(dir, { recursive: true, force: true }); return err("refusing symlink target"); }
       if (meta.overwrite) renameSync(assembled, dest);
-      else { try { linkSync(assembled, dest); } catch { return err("file exists", 409); } try { unlinkSync(assembled); } catch {} }
+      else { try { linkSync(assembled, dest); } catch { rmSync(dir, { recursive: true, force: true }); return err("file exists", 409); } try { unlinkSync(assembled); } catch {} }
       rmSync(dir, { recursive: true, force: true });
       const s = statSync(dest);
       return json({ name: meta.name, size: s.size, modified: s.mtime.toISOString() }, 201);
