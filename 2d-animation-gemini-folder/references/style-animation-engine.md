@@ -9,7 +9,7 @@ Stylized 3D toon bean characters (`dew`, `pip`, `ren`, `skier`, `guest`, `fur`, 
 Native 9:16 portrait:
 - `draft`: 540x960
 - `preview`: 1080x1920
-- `final`: 2160x3840 (4K, slow)
+- `final`: maps to 1080x1920 (Full HD; 4K 2160x3840 removed, never render)
 
 ## Environment
 
@@ -47,7 +47,7 @@ Language gate from `AGENTS.md` applies first (video language + audio language; s
    ```bash
    .venv/bin/python -m engine render ../work-<slug> --quality preview
    ```
-   (`--quality final` renders 2160x3840 4K — use only on explicit request.)
+   (`--quality final` maps to Full HD 1080x1920; 4K 2160x3840 is banned.)
 
 ## Measured QA (`python -m engine check`)
 

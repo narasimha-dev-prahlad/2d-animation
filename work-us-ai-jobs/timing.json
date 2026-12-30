@@ -1,0 +1,287 @@
+{
+ "duration": 66.78,
+ "sentences": [
+  {
+   "i": 0,
+   "text": "Jobs fell.",
+   "start": 0.0,
+   "end": 0.25,
+   "pause_after": 0
+  },
+  {
+   "i": 1,
+   "text": "Profits hit a record.",
+   "start": 0.25,
+   "end": 2.13,
+   "pause_after": 0.33
+  },
+  {
+   "i": 2,
+   "text": "Everyone blames AI.",
+   "start": 2.13,
+   "end": 3.49,
+   "pause_after": 0.32
+  },
+  {
+   "i": 3,
+   "text": "November lost six thousand jobs.",
+   "start": 3.49,
+   "end": 5.63,
+   "pause_after": 0.39
+  },
+  {
+   "i": 4,
+   "text": "September and October were revised down by seventy-eight thousand combined.",
+   "start": 5.63,
+   "end": 9.67,
+   "pause_after": 0.38
+  },
+  {
+   "i": 5,
+   "text": "Yet third-quarter profits hit four point nine one trillion dollars, up twenty-one percent in a year.",
+   "start": 9.67,
+   "end": 14.66,
+   "pause_after": 0.38
+  },
+  {
+   "i": 6,
+   "text": "A record share of the economy went to profits.",
+   "start": 14.66,
+   "end": 17.15,
+   "pause_after": 0.39
+  },
+  {
+   "i": 7,
+   "text": "Real wages fell zero point seven percent.",
+   "start": 17.15,
+   "end": 19.69,
+   "pause_after": 0.39
+  },
+  {
+   "i": 8,
+   "text": "So who is cutting?",
+   "start": 19.69,
+   "end": 21.65,
+   "pause_after": 0.43
+  },
+  {
+   "i": 9,
+   "text": "Through November, announced layoffs fell to the lowest since twenty twenty-three.",
+   "start": 21.65,
+   "end": 24.71,
+   "pause_after": 0.38
+  },
+  {
+   "i": 10,
+   "text": "But one in five cuts, one hundred forty-two thousand, was blamed on AI.",
+   "start": 24.71,
+   "end": 30.79,
+   "pause_after": 0.39
+  },
+  {
+   "i": 11,
+   "text": "Up one hundred sixty percent in a year.",
+   "start": 30.79,
+   "end": 32.22,
+   "pause_after": 0
+  },
+  {
+   "i": 12,
+   "text": "Oracle cut twenty-one thousand jobs and told the SEC that AI played a part.",
+   "start": 32.22,
+   "end": 36.85,
+   "pause_after": 0.39
+  },
+  {
+   "i": 13,
+   "text": "The squeeze is at the entry level.",
+   "start": 36.85,
+   "end": 38.08,
+   "pause_after": 0
+  },
+  {
+   "i": 14,
+   "text": "Stanford found young workers in AI-exposed jobs nineteen percent below trend.",
+   "start": 38.08,
+   "end": 41.32,
+   "pause_after": 0.4
+  },
+  {
+   "i": 15,
+   "text": "Fewer juniors are hired, not fired.",
+   "start": 41.32,
+   "end": 43.71,
+   "pause_after": 0.39
+  },
+  {
+   "i": 16,
+   "text": "Yet the Federal Reserve found no evidence AI-adopting firms posted fewer jobs.",
+   "start": 43.71,
+   "end": 48.35,
+   "pause_after": 0.38
+  },
+  {
+   "i": 17,
+   "text": "Only four percent of service firms blame AI for layoffs.",
+   "start": 48.35,
+   "end": 51.64,
+   "pause_after": 0.39
+  },
+  {
+   "i": 18,
+   "text": "Electricians top the hardest-to-fill list.",
+   "start": 51.64,
+   "end": 53.94,
+   "pause_after": 0.39
+  },
+  {
+   "i": 19,
+   "text": "Skilled trades grew twenty-two percent across top data-center markets.",
+   "start": 53.94,
+   "end": 57.4,
+   "pause_after": 0.39
+  },
+  {
+   "i": 20,
+   "text": "AI-skilled workers earn a sixty-two percent pay premium.",
+   "start": 57.4,
+   "end": 60.64,
+   "pause_after": 0.39
+  },
+  {
+   "i": 21,
+   "text": "AI is not firing people.",
+   "start": 60.64,
+   "end": 62.37,
+   "pause_after": 0.38
+  },
+  {
+   "i": 22,
+   "text": "It is quietly not hiring them.",
+   "start": 62.37,
+   "end": 64.09,
+   "pause_after": 0.39
+  },
+  {
+   "i": 23,
+   "text": "Learn the tools before the tools learn your job.",
+   "start": 64.09,
+   "end": 66.78,
+   "pause_after": 0.6
+  }
+ ],
+ "silences": [
+  [
+   0.58,
+   0.91
+  ],
+  [
+   1.8,
+   2.13
+  ],
+  [
+   3.17,
+   3.49
+  ],
+  [
+   5.23,
+   5.63
+  ],
+  [
+   9.29,
+   9.67
+  ],
+  [
+   12.76,
+   13.01
+  ],
+  [
+   14.28,
+   14.66
+  ],
+  [
+   16.76,
+   17.15
+  ],
+  [
+   19.3,
+   19.69
+  ],
+  [
+   20.38,
+   20.81
+  ],
+  [
+   21.39,
+   21.65
+  ],
+  [
+   24.32,
+   24.71
+  ],
+  [
+   27.09,
+   27.31
+  ],
+  [
+   28.29,
+   28.68
+  ],
+  [
+   30.4,
+   30.79
+  ],
+  [
+   34.67,
+   35.06
+  ],
+  [
+   36.46,
+   36.85
+  ],
+  [
+   40.92,
+   41.32
+  ],
+  [
+   42.49,
+   42.76
+  ],
+  [
+   43.32,
+   43.71
+  ],
+  [
+   47.97,
+   48.35
+  ],
+  [
+   51.25,
+   51.64
+  ],
+  [
+   53.55,
+   53.94
+  ],
+  [
+   57.01,
+   57.4
+  ],
+  [
+   60.26,
+   60.64
+  ],
+  [
+   61.99,
+   62.37
+  ],
+  [
+   63.7,
+   64.09
+  ],
+  [
+   66.18,
+   66.78
+  ]
+ ]
+}

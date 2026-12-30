@@ -9,7 +9,7 @@ Project-level operating rules for AI coding agents working in `/home/lnp/PROJECT
 - `scripts/caption_illustrated/` + `scripts/caption_video.py` — Reusable caption/illustration engine + CLI (`--video`, optional `--caption-file`, optional `--spec`, `--proof-out`). Reference example: `examples/caption-illustrated/` (`spec.json`, `caption.txt`, 8 credited assets, `credits.md`).
 - `scripts/techcm/` — Offline Python rendering engine (`numpy`, `pycairo`, `ffmpeg` via PATH or `imageio_ffmpeg`):
   - `core.py` — Motion maths, vector helpers, text (`text_shaped` for Indic when `gi`/Pango is installed), `Cam`, `set_canvas()`, `color_grade()`, `FINISH` presets.
-  - `film.py` — `Film` timeline, canvas presets (`yt1080`, `yt1440`, `shorts`, `square`), transitions, chunked resumable rendering, YouTube encoding profiles (`youtube`, `fast`, `small`), two-pass `-14 LUFS` `loudnorm`, `thumb`, `srt`, `chapters`.
+  - `film.py` — `Film` timeline, canvas presets (`yt1080`, `shorts`, `square`; never `yt1440`/4K), transitions, chunked resumable rendering, YouTube encoding profiles (`youtube`, `fast`, `small`), two-pass `-14 LUFS` `loudnorm`, `thumb`, `srt`, `chapters`.
   - `audio.py` — Synthesized SFX, ambience/music beds, CC0 foley (`assets/sfx.json`), ducking, mix report.
   - `timing.py` — Sentence timing alignment (`weight()` supports Roman, Devanagari `\u0900-\u097f`, and Bengali `\u0980-\u09ff`) and `export_srt()`.
   - `water.py`, `board.py`, `vintage.py`, `stick.py`, `empire.py`, `astro.py`, `geo.py` — The five visual styles (water, documentary, stickman, empire, astrology) and offline Natural Earth maps (India official outline). Stickman scene/action kit: `stick_scenes.py`; audio lip sync: `lipsync.py` (+ `scripts/make_lipsync.py`). Reusable astrology prop kits: `astro_2d.py` (pure flat 2D editorial vectors + crisp card/pill/month helpers + `register_palettes()` adding `aqua_jade`, `amber_bronze`, `crimson_slate`, `jade_champagne`), `astro_3d.py` (cached ray-shaded Navagraha spheres + perspective 3D props), `astro_elements.py` (27 Nakshatras, Vimshottari/Parashari/BPHS registries, 4 more palettes, 22+ animated flat-2D Vedic diagrams/props, 36 total icons, traversal-safe `assets/astro_custom/` alpha-preserving image slots with vector fallback), and `astro_slides.py` (32 config-driven mobile-readable animated 2D slide templates). Guides: `references/astro-asset-kits.md`, `references/astrology-element-prompts.md`.
@@ -51,18 +51,31 @@ Project-level operating rules for AI coding agents working in `/home/lnp/PROJECT
   - Style 9 (`historias-em-codigo`): Blender 5 (not yet installed on host).
 - Use `/home/lnp/PROJECTS/2d-animation/.venv/bin/python` (has `numpy`, `cairo`, `PIL`, `imageio_ffmpeg`).
 - Run `ffmpeg` through `techcm.film.ffmpeg()` so `imageio_ffmpeg` fallback works when system `ffmpeg` is absent.
+- HandBrake CLI: `/home/lnp/.local/bin/HandBrakeCLI` (1.11.0, local prefix `~/.local/opt/handbrake-cli`); global skill `handbrake`. Use only when the user explicitly asks to compress a video.
 - Bengali fonts (`Noto Sans Bengali`, `Noto Serif Bengali`) are installed on the host. Complex Bengali/Devanagari glyph shaping directly on video frames requires `python3-gi` + `gir1.2-pango-1.0` (`doctor.py` reports `gi yes/no`). Keep on-screen text in short Roman-script labels when `gi` is absent. Devanagari shaping is legacy engine capability only; never author Devanagari text for a new film (see `## Languages, Channels & Voice`).
+
+## Video Compression (HandBrake)
+
+- **Install:** `/home/lnp/.local/bin/HandBrakeCLI` (HandBrake 1.11.0, apt package + shared libs extracted under `~/.local/opt/handbrake-cli`, no root needed). Skill: `handbrake` in `~/.config/opencode/skills/handbrake/SKILL.md`.
+- **When:** compress only when the user explicitly asks. Never compress a render or deliverable by default; keep the master untouched and write a new file such as `final-handbrake.mp4`.
+- **Resolution cap (binding):** every render and compression is Full HD max — 1080p; 9:16 = 1080x1920, 16:9 = 1920x1080. Never 4K/2160x3840/1440p, no override. Downscale larger sources; Web Optimized (`-O` / `+faststart`) mandatory.
+- **Fixed defaults (user's Windows HandBrake screenshots):** MP4 (`-f av_mp4 -O`), H.264 x264, PFR same fps, Constant Quality RF 24, preset medium, tune none (omit flag), Decomb only, all other filters off; 9:16 uses `--maxWidth 1080 --maxHeight 1920` (16:9 `--maxWidth 1920 --maxHeight 1080`), no crop/resize for square pixels. Multi-Pass/Turbo are no-ops under RF in CLI 1.11.0.
+- **Profile/level:** Full HD 1080p30 → Main 4.0 (High 4.2 acceptable only when the render master already uses High 4.2). Never High 5.1/5.2.
+- **Preserve tracks:** audio copied unchanged (`-E copy:aac`), subtitles and chapters kept; never re-encode audio or burn/drop tracks unless asked.
+- **GPU:** try NVENC only when CUDA works (`nvidia-smi` and a short test pass); otherwise x264 CPU. Current host fails NVENC with `cuInit(0) failed -> CUDA_ERROR_UNKNOWN`, so use x264 and say so.
+- **QA:** verify streams, duration/frame count, audio copied (decoded PCM matches at lag 0; first priming frame ≤1e-4, trailing padding ≤1024 samples; raw packet MD5 can differ from MP4 rewrap), faststart, size reduction, SSIM/PSNR, and one text-heavy frame at 100%. Report measured numbers only.
+- **Delivery:** serve the file behind the tunnel and give localhost, current Wi-Fi IP and `https://<slug>.advancequiz.cloud`; verify HTTP 200.
 
 ## Video Defaults & Consistency
 
 - **Visual Look**: Default new YouTube films to vibrant presets (`vibrant_water`, `vibrant_board`, `vibrant_stick`, `vibrant_empire`, `vibrant_astro`, or `golden_hour`). Preserve classic presets (`water`, `board`, `stick`, `empire`, `astro`) for muted/archival requests. Use `finish="crisp_astro"` (`bloom=0.0`) whenever pure flat-2D or razor-sharp halo-free text is wanted (`vibrant_astro` sets `bloom=0.30` and blurs bright text).
-- **Aspect Ratios**: Binding user decision 2026-12-22: every new film is `9:16` Full HD — `Film(preset="shorts")`, `1080x1920`. Use another preset (`yt1080`/`yt1440`/`square`) only when the user explicitly asks for that film. Always use `Film(preset=...)` (or `core.set_canvas(w, h)`). Never monkey-patch module globals like `_C.W, _C.H`.
+- **Aspect Ratios & Resolution Cap**: Binding user decisions 2026-12-22 and 2026-12-28: every new film is `9:16` Full HD — `Film(preset="shorts")`, `1080x1920`; 16:9 only on explicit request via `yt1080` (1920x1080); `square` only on explicit request. **Never 4K / 2160x3840 / `yt1440`; no override.** Every render and compression is Full HD max and Web Optimized (`+faststart` / `-O`) mandatory. Always use `Film(preset=...)` (or `core.set_canvas(w, h)`). Never monkey-patch module globals like `_C.W, _C.H`.
 - **Empire Palette**: Call `em.set_palette("vibrant")` (or `"classic"`) before building scenes.
 - **Board Surfaces**: Use `cork_warm`, `dossier_navy`, `paper_bright`, or `slate_teal` for brighter YouTube contrast, and `grade="warm"` or `"color"` on cards where full color helps retention.
 - **Water Palettes**: `tropical`, `sunset`, `biolum`, and `emerald_river` are available alongside `ocean`, `deep`, `polar`, `dusk`, `night`, and `river`.
 - **Stickman Skies**: `golden`, `festival`, and `neon_night` are available alongside `dusk`, `day`, `night`, `dawn`, and `storm`.
 - **Narration Languages**: Follow `## Languages, Channels & Voice` below. Always align narration with `scripts/align.py` (Roman branch covers Hinglish and English; Bengali akshara weights remain supported; Devanagari weights remain legacy engine capability only).
-- **YouTube Export**: Default `--profile youtube` (H.264 High Level 4.2, BT.709 tags, `crf 19`, `maxrate 12M`, two-pass `-14 LUFS` / `-1.0 dBTP` AAC 48 kHz, `+faststart`).
+- **YouTube Export**: Default `--profile youtube` (H.264 High Level 4.2, BT.709 tags, `crf 19`, `maxrate 12M`, two-pass `-14 LUFS` / `-1.0 dBTP` AAC 48 kHz, `+faststart`). Full HD max; never 4K; `+faststart` mandatory.
 
 ## Caption-Illustrated Video (User-Supplied Video)
 
@@ -153,7 +166,7 @@ Before declaring any video complete:
 ## Safety, Factuality & Care
 
 - Never fetch photos of real people; use silhouettes, illustrated figures, or user-supplied/generated images.
-- Never draw prophets, deities, or holy figures as characters; show places, books, symbols, ships, and maps.
+- Never draw prophets, deities, or holy figures as characters unless the user explicitly requests a reverent devotional depiction; then use original stylised art with no real-person likeness and no mockery. Otherwise show places, books, symbols, ships, and maps.
 - Maps of India always come from bundled `assets/geo.json` (official outline). Always label approximate historical borders (`BORDERS APPROXIMATE`, `~`).
 - Never commit generated media (`*.mp4`, `*.mp3`, `*.wav`, `parts/`, `stills/`, `storyboard/`, `thumbnail.jpg`, `doctor_fonts.png`).
 

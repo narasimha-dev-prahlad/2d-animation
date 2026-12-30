@@ -44,7 +44,6 @@ TAU = math.tau
 
 CANVAS_PRESETS = dict(
     yt1080=(1920, 1080),
-    yt1440=(2560, 1440),
     shorts=(1080, 1920),
     square=(1080, 1080),
 )
@@ -54,7 +53,10 @@ def set_canvas(w, h, fps=None):
     """Set canvas size (and optional fps) across core and any already-imported techcm modules."""
     import sys
     global W, H, FPS
-    W, H = int(w), int(h)
+    w, h = int(w), int(h)
+    if max(w, h) > 1920 or min(w, h) > 1080:
+        raise ValueError(f"Full HD max 1080p only (got {w}x{h}); 4K/1440p renders are banned")
+    W, H = w, h
     if fps is not None: FPS = int(fps)
     _GRAIN.clear(); _VIG.clear()
     for mod_name in ("techcm", "techcm.film", "techcm.water", "techcm.board", "techcm.stick", "techcm.empire", "techcm.vintage", "techcm.astro"):

@@ -1,6 +1,6 @@
 ---
 name: 2d-animation
-description: TechCM Creative 2D/3D animation studio for YouTube and Shorts. Generates vibrant, high-contrast 1080p/1440p/9:16 animated videos from code in nine styles - 2D water documentary, evidence-board documentary, stickman story, animated-map empire history, Vedic astrology/Rashifal, and four local-only 3D engines (not Gemini): 3D cutout Shorts (three.js), 3D toon Shorts (ModernGL), 3D explainer Shorts (AI with Shane), and Histórias em Código (Blender 5 2D-in-3D) - supporting Bengali, Hinglish, Hindi, and English narration with sound effects, thumbnails, SRT captions, and chapters.
+description: TechCM Creative 2D/3D animation studio for YouTube and Shorts. Generates vibrant, high-contrast 1080p/9:16 (Full HD max, never 4K) animated videos from code in nine styles - 2D water documentary, evidence-board documentary, stickman story, animated-map empire history, Vedic astrology/Rashifal, and four local-only 3D engines (not Gemini): 3D cutout Shorts (three.js), 3D toon Shorts (ModernGL), 3D explainer Shorts (AI with Shane), and Histórias em Código (Blender 5 2D-in-3D) - supporting Bengali, Hinglish, Hindi, and English narration with sound effects, thumbnails, SRT captions, and chapters.
 ---
 
 # **TECHCM CREATIVE - 2D ANIMATION STUDIO**
@@ -17,7 +17,7 @@ One skill, nine video styles, one YouTube-ready pipeline (styles 6–9 are local
 | 4 | **Empire** (animated map history) | Living parchment map with real coastlines, coastal glow, spreading ink territory, campaign arrows, battles, rolling year, plus illustrated scenes | `techcm.empire` | `vibrant_empire` (`em.set_palette("vibrant")`) | `references/style-empire.md` |
 | 5 | **Astrology** (Vedic Rashifal & Kundli) | Deep twinkling cosmos, rotating 12-sector Rashi Chakra, custom vector icons for all 12 Rashis, North Indian Kundli, Navagraha orbits, bhagya meters (mixes with styles 1–4) | `techcm.astro` | `vibrant_astro` (`cosmic`, `vedic_gold`, `midnight`) | `references/style-astrology.md` |
 | 6 | **3D Cutout Shorts** (local only) | Flat 2D card characters acting in code-built 3D worlds, moving camera, word captions, glTF hero props; pro packs add Business & Finance (dark studio, 3D charts, ProFigure) and Astrology (cosmic wheel, kundli, planets) looks; 1080x1920@30 only, voice mux only (no SFX/thumbnail tooling in kit) | `3d-cutout-shorts/` (three.js) | `lit` look default (`--look flat` alt) | `references/style-3d-cutout.md`, `references/style-3d-business.md`, `references/style-3d-astrology.md` |
-| 7 | **3D Toon Shorts** (`animation-engine`, local GPU only) | Stylized 3D toon bean characters (`dew`, `pip`, `ren`, custom rigs), moving spline camera, ink outline, rim light, motion blur, snow/powder particles, synth SFX + music bed, Fredoka word-timed captions, measured checks (`head`/`rim`/`feet`/`camera`); 540p draft, 1080p preview, 4K final | `animation-engine/` (Python + ModernGL) | `dawn` / `noon` / `dusk` / `night` / `alpine` | `references/style-animation-engine.md` |
+| 7 | **3D Toon Shorts** (`animation-engine`, local GPU only) | Stylized 3D toon bean characters (`dew`, `pip`, `ren`, custom rigs), moving spline camera, ink outline, rim light, motion blur, snow/powder particles, synth SFX + music bed, Fredoka word-timed captions, measured checks (`head`/`rim`/`feet`/`camera`); 540p draft, 1080p preview/final; never 4K | `animation-engine/` (Python + ModernGL) | `dawn` / `noon` / `dusk` / `night` / `alpine` | `references/style-animation-engine.md` |
 | 8 | **3D Explainer Shorts** (`3d-explainer-shorts`, local only) | Bright toy-realistic 3D engineering/geography "why" explainers, **one continuous drone shot with no cuts**, grow/sink/destroy/rebuild arcs, color-flash reveals (`red`/`orange`/`yellow`/`pink`), synth SFX, optional red arrow; 1080x1920@30 | `3d-explainer-shorts/` (three.js + Chrome) | daylight default (sunset/night per story) | `references/style-3d-explainer.md` |
 | 9 | **Histórias em Código** (`historias-em-codigo`, local Blender 5 only) | 2D oval-head brown-outline characters inside **hand-painted 3D Blender worlds**, 37 characters, 20 expressions, continuous moving camera, wipe-object transitions (`EMENDAS`), Archivo Black word captions, synth music/SFX; `otis`/`emus`/`simples` | `historias-em-codigo/` (Python + Blender 5) | painted story world | `references/style-historias.md` |
 
@@ -48,7 +48,7 @@ Confirm all three before writing the script:
 | Format | Preset | Resolution | Best for |
 |---|---|---|---|
 | **YouTube Shorts / Reels** *(default)* | `shorts` | 1080x1920 (9:16) | 30-60 s vertical hooks |
-| **YouTube Long-Form** | `yt1080` (or `yt1440`) | 1920x1080 (16:9) | only on explicit request: 1m, 3m, 6m stories & explainers |
+| **YouTube Long-Form** | `yt1080` (Full HD max, never `yt1440`/4K) | 1920x1080 (16:9) | only on explicit request: 1m, 3m, 6m stories & explainers |
 
 | Length | Approximate words | Scenes | Rough render time |
 |---|---|---|---|
@@ -86,7 +86,7 @@ Read `references/engine.md` and `references/voiceover-and-sound.md`:
 2. **Start the project:** `python3 SKILL/scripts/new_film.py <water|documentary|stickman|empire|astrology|3d|3d-business|3d-astrology|animation-engine|3d-explainer|historias> work`. Stickman prebuilt templates: `new_film.py stickman work demo|balloon|wallet|talk|gallery|sampler`. Style 6 (`3d`) copies NASA example; `3d-business`/`3d-astrology` copy 10 s pro sample scenes. Style 7 (`animation-engine`) copies `quick-test`/`character-swap`/`avalanche`. Style 8 (`3d-explainer`) copies `tacoma`/`pisa`. Style 9 (`historias`) copies `simples`/`otis`/`emus`.
 3. **Align the voiceover:** save exact spoken text as `work/script.txt`, then run `python3 SKILL/scripts/align.py voice.mp3 work/script.txt --out work/timing.json`. Bengali (`\u0980-\u09ff`) and Devanagari (`\u0900-\u097f`) akshara weighting are built in. Show the user a concise timing table.
 4. **Build `work/film.py`:**
-   - Use `Film(preset="shorts"|"yt1080"|"yt1440", finish="vibrant_<style>")` (never monkey-patch `_C.W, _C.H`).
+   - Use `Film(preset="shorts"|"yt1080", finish="vibrant_<style>")` only — Full HD max, never `yt1440`/4K (never monkey-patch `_C.W, _C.H`).
    - For Empire films, call `em.set_palette("vibrant")` (or `"classic"`).
    - For Board films, prefer `cork_warm` / `dossier_navy` / `paper_bright` / `slate_teal` and `grade="warm"` or `"color"` when color helps storytelling.
    - Pin every scene and mark to `timing.json` (`T[i].start`, `T.at("phrase")`). Add `film.voice("voice.mp3")`, beds, and cues.
@@ -97,7 +97,7 @@ Read `references/engine.md` and `references/voiceover-and-sound.md`:
    - Sparse/empty flat frames lacking depth, light source, or motion.
    - Text overflow or unreadable font size (<34 px on 1080p).
    Repeat until clean (two rounds is normal).
-6. **Render (YouTube-ready):** `python3 film.py all --out final.mp4` (defaults to `--profile youtube`: H.264 High Level 4.2, BT.709 color tags, `crf 19`, `maxrate 12M`, two-pass `-14 LUFS` / `-1.0 dBTP`, `+faststart`). Chunked and resumable: re-run the same command after a timeout. Use `--redo a-b` after targeted fixes, or `--profile small` for compact previews.
+6. **Render (YouTube-ready):** `python3 film.py all --out final.mp4` (defaults to `--profile youtube`: H.264 High Level 4.2, BT.709 color tags, `crf 19`, `maxrate 12M`, two-pass `-14 LUFS` / `-1.0 dBTP`, `+faststart`). Full HD max; never 4K/`yt1440`; `+faststart` mandatory. Chunked and resumable: re-run the same command after a timeout. Use `--redo a-b` after targeted fixes, or `--profile small` for compact previews.
 
 ### Stage 6 - Check and YouTube Delivery Pack
 
@@ -111,6 +111,7 @@ Read `references/engine.md` and `references/voiceover-and-sound.md`:
    - **3 high-CTR YouTube title options** + **description template with chapters & sources**.
    - `thumbnail.jpg` and `captions.srt` paths.
    - Optional: offer burned-in styled captions only if the user explicitly asks (SRT upload is preferred for long-form YouTube).
+4. **Optional compression (only on explicit request):** keep `final.mp4` untouched and compress a copy with `/home/lnp/.local/bin/HandBrakeCLI` via the global `handbrake` skill: MP4, H.264 x264, PFR same fps, RF 24, preset medium, tune none, Decomb only, Web Optimized, audio/subs/chapters unchanged. Resolution cap: Full HD max only (9:16 1080x1920, 16:9 1920x1080) via `--maxWidth 1080 --maxHeight 1920` (or `1920x1080`); downscale 4K sources; never 4K/1440p. Profile/level 1080p30 Main 4.0 (High 4.2 only from High 4.2 masters). Web Optimized mandatory. Output `final-fhd-web.mp4`; QA streams, decoded PCM match (raw packet MD5 may differ from rewrap/padding), SSIM/PSNR and faststart before delivery.
 
 ## User-supplied video captioning & illustration
 

@@ -57,7 +57,7 @@ def main():
     sub.add_parser("doctor")
     sub.add_parser("voices")
     sub.add_parser("sheet").add_argument("video", type=Path)
-    sizes = {"draft": 540, "preview": 1080, "final": 2160}
+    sizes = {"draft": 540, "preview": 1080, "final": 1080}  # Full HD max; never 4K
     for cmd in ("new", "voice", "still", "render", "check"):
         p = sub.add_parser(cmd)
         p.add_argument("dir", type=Path)

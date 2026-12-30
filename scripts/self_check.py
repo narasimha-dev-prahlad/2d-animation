@@ -344,6 +344,13 @@ def check_astro_elements_and_slides():
             assert ae.draw_arch_portrait(ctx, d_slug, 540, 900, 400, 520, label=d_slug.upper()) is True, f"missing deity portrait {d_slug}"
             assert ae.draw_medallion_image(ctx, d_slug, 540, 800, 180) is True, f"missing deity medallion {d_slug}"
 
+    # Full HD cap: 4K/1440p banned
+    assert "yt1440" not in CANVAS_PRESETS
+    try:
+        set_canvas(2160, 3840)
+        raise AssertionError("4K should be rejected")
+    except ValueError as e:
+        assert "Full HD" in str(e)
     # Render all components + all 26 pre-made slide templates in portrait and landscape
     S = SimpleNamespace(T=2.2)
     for preset in ("shorts", "yt1080"):

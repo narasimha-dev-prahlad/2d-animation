@@ -12,6 +12,7 @@ Everything renders with `python3 + numpy + pycairo + ffmpeg`, offline. The engin
 | `python3 film.py storyboard` | One frame per scene -> `storyboard.png`, plus a scene table |
 | `python3 film.py stills 3,8.5,12` | Those moments -> `stills/*.png` and `sheet.png` |
 | `python3 film.py all --out final.mp4` | Render + sound + final MP4 (`--profile youtube`) + `qc_sheet.jpg` |
+| `/home/lnp/.local/bin/HandBrakeCLI ...` | Optional user-requested compression via the global `handbrake` skill; new `final-handbrake.mp4`, master untouched |
 | `python3 film.py thumb --at 12 --title "HOOK"` | High-contrast YouTube thumbnail (`1280x720` or `1080x1920`) -> `thumbnail.jpg` |
 | `python3 film.py srt --out captions.srt` | Export SRT subtitles from `timing.json` for YouTube CC |
 | `python3 film.py chapters --out chapters.txt` | Export YouTube chapter timestamps from scenes |
@@ -40,7 +41,7 @@ from techcm import *                               # core: motion, drawing, text
 from techcm import water as wt                     # or board, vintage, stick, empire, astro, geo
 
 T = Timing.load("timing.json")                     # T[i].start / .end / .dur / .text ; T.at("spoken phrase")
-film = Film(preset="yt1080", finish="vibrant_water") # preset: yt1080 | yt1440 | shorts | square
+film = Film(preset="yt1080", finish="vibrant_water") # preset: yt1080 | shorts | square (Full HD max; never yt1440/4K)
                                                    # finish: vibrant_<style> | golden_hour | water | board | stick | empire | astro | clean
 
 cam = Cam([(0, 960, 540, 1.0, 0), (6, 1000, 560, 1.12, 0, "io")], hand=6)
@@ -95,7 +96,7 @@ Voice: `film.voice("voice.mp3", at=0.0, gain_db=0)`. Effects and beds duck under
 - **Arcs after text.** Use `ell()` for circles, or call `ctx.new_path()` before `ctx.arc(...)`; otherwise a stray line can appear from the last text position.
 - **Text overflow.** Always pass `max_w=` for text inside a card, stamp or plate.
 - **Devanagari / Bengali on screen.** Cairo's simple text call does not shape Indic conjuncts/matras. Default to short Roman-script labels. If `doctor.py` shows `gi yes`, use `text_shaped(ctx, s, ...)` (PangoCairo) and test a still before full render. `Noto Sans Bengali` / `Noto Serif Bengali` are detected automatically when installed.
-- **Native 9:16 Shorts.** Use `Film(preset="shorts")` (or `set_canvas(1080, 1920)` before creating scenes/cameras) — never monkey-patch `_C.W, _C.H`.
+- **Native 9:16 Shorts — Full HD max.** Use `Film(preset="shorts")` (or `set_canvas(1080, 1920)` before creating scenes/cameras) — never monkey-patch `_C.W, _C.H`. Never render 4K/2160x3840 or `yt1440`; every output is Full HD max and Web Optimized (`+faststart`).
 - **YouTube color & audio.** `--profile youtube` (default) uses H.264 High Level 4.2, BT.709 color tags, `crf 19`, `maxrate 12M`, and two-pass `-14 LUFS` / `-1.0 dBTP` loudness normalization.
 - **Camera edges.** `Cam` keeps the view inside its world (`bounds`, default one 1920x1080 screen). A zoom below 1 on a screen-sized scene is ignored; build wider worlds with the kit's own scrolling (`cam_x`) or the board.
 - **Transitions need overlap.** A scene must still draw sensibly for `td` seconds after its end.
